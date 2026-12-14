@@ -1,0 +1,21 @@
+.app-logo {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.app-logo-bg {
+  fill: var(--color-primary);
+}
+
+.app-logo-letter {
+  fill: #fff;
+}
+
+.app-logo-inverse .app-logo-bg {
+  fill: #fff;
+}
+
+.app-logo-inverse .app-logo-letter {
+  fill: var(--color-primary);
+}
