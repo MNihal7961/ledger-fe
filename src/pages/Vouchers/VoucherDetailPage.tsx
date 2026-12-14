@@ -66,6 +66,9 @@ const amountColumn = <T,>(title: string, key: keyof T & string) => ({
   ),
 });
 
+// Lines and entries have no ids of their own; their order never changes.
+const withKeys = <T,>(rows: T[]) => rows.map((row, key) => ({ ...row, key }));
+
 const LINE_COLUMNS: TableColumnsType<VoucherLine> = [
   {
     title: "Item",
@@ -359,9 +362,8 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
                 Items
               </Typography.Title>
               <Table<VoucherLine>
-                rowKey={(_, index) => String(index)}
                 columns={LINE_COLUMNS}
-                dataSource={data.lines}
+                dataSource={withKeys(data.lines)}
                 pagination={false}
                 size="middle"
                 scroll={{ x: "max-content" }}
@@ -376,9 +378,8 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
                 Entries
               </Typography.Title>
               <Table<VoucherEntry>
-                rowKey={(_, index) => String(index)}
                 columns={ENTRY_COLUMNS}
-                dataSource={data.entries}
+                dataSource={withKeys(data.entries)}
                 pagination={false}
                 size="middle"
                 scroll={{ x: "max-content" }}

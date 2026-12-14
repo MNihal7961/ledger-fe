@@ -425,6 +425,29 @@
   margin-inline-start: auto;
 }
 
+// Phones: keep the bar to one row of buttons so it covers less of the form.
+@media (max-width: $screen-xs-max) {
+  .voucher-form-bar {
+    bottom: 8px;
+    padding: 8px;
+  }
+
+  .voucher-form-bar-text.ant-typography {
+    display: none;
+  }
+
+  .voucher-form-bar-actions {
+    flex-wrap: nowrap;
+    width: 100%;
+
+    .ant-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-inline: 8px;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .voucher-form-stale {
     transition: none;

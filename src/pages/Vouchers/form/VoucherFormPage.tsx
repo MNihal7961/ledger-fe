@@ -35,6 +35,7 @@ import { ApiError } from "../../../services/api/ApiError.ts";
 import { fromDayjs } from "../../../utils/calendarDate.ts";
 import { fromMinor, sumJournal } from "../../../utils/voucherMath.ts";
 import { splitFieldErrors, type NamePath } from "../../../utils/fieldPaths.ts";
+import { readableMessage } from "../../../utils/readableMessage.ts";
 import { formatAmount, isValidAmount } from "../../../utils/money.ts";
 import ItemLinesEditor from "./ItemLinesEditor.tsx";
 import JournalEntriesEditor from "./JournalEntriesEditor.tsx";
@@ -167,10 +168,16 @@ const VoucherFormPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
       navigate(`${type.path}/${voucher.id}`, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
-        const { onFields, other } = splitFieldErrors(err.fields, isFormField);
+        const { onFields, other } = splitFieldErrors(
+          err.fields,
+          isFormField,
+          readableMessage,
+        );
         form.setFields(onFields as Parameters<typeof form.setFields>[0]);
         setFormErrors(
-          onFields.length === 0 && other.length === 0 ? [err.message] : other,
+          onFields.length === 0 && other.length === 0
+            ? [readableMessage(err.message)]
+            : other,
         );
       }
     } finally {
@@ -287,6 +294,7 @@ const VoucherFormPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
                   ]}
                 >
                   <Select
+                    showSearch={{ optionFilterProp: "label" }}
                     loading={accounts.isPending}
                     options={cashBankAccounts.map((account) => ({
                       value: account.id,
