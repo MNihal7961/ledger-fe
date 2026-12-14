@@ -7,7 +7,7 @@ import {
   NAVIGATION,
   type NavLink,
 } from "../../config/navigation.tsx";
-import { useAuth } from "../../context/auth/useAuth.ts";
+import { usePermission } from "../../hooks/usePermission.ts";
 
 type MenuItem = Required<MenuProps>["items"][number];
 
@@ -52,14 +52,24 @@ interface SideMenuProps {
  * Only one section is open at a time: opening one closes the other.
  */
 const SideMenu: FC<SideMenuProps> = ({ collapsed = false, onNavigate }) => {
-  const { hasPermission } = useAuth();
+  const can = usePermission();
   const { pathname } = useLocation();
   const activePath = findActivePath(pathname);
+  const activeGroup = findGroupKey(activePath);
 
-  const [openKeys, setOpenKeys] = useState<string[]>(() => {
-    const groupKey = findGroupKey(activePath);
-    return !collapsed && groupKey ? [groupKey] : [];
-  });
+  const [openKeys, setOpenKeys] = useState<string[]>(() =>
+    !collapsed && activeGroup ? [activeGroup] : [],
+  );
+
+  // Follow the URL: however the user got to a page (menu, quick link, branch
+  // switcher, back button), open the section that holds it. Done while rendering,
+  // not in an effect, so the menu never draws with the old section open.
+  const [shownGroup, setShownGroup] = useState(activeGroup);
+  if (activeGroup !== shownGroup) {
+    setShownGroup(activeGroup);
+    // A page outside every section (the dashboard) leaves the open one as it is.
+    if (!collapsed && activeGroup) setOpenKeys([activeGroup]);
+  }
 
   const handleOpenChange: MenuProps["onOpenChange"] = (keys) => {
     // antd passes every open key. Keep only the one just opened; when a section
@@ -69,22 +79,26 @@ const SideMenu: FC<SideMenuProps> = ({ collapsed = false, onNavigate }) => {
   };
 
   const items = useMemo<MenuItem[]>(() => {
-    // TODO: pass the active branch once the branch switcher exists.
-    const allowed = (permission?: NavLink["permission"]) =>
-      !permission || hasPermission(permission);
+    const allowed = ({ permission, scope }: Pick<NavLink, "permission" | "scope">) =>
+      !permission || can(permission, scope);
 
     return NAVIGATION.flatMap((item): MenuItem[] => {
-      if (!isNavGroup(item)) return allowed(item.permission) ? [toMenuLink(item)] : [];
+      if (!isNavGroup(item)) return allowed(item) ? [toMenuLink(item)] : [];
 
       const children = item.children
-        .filter((link) => allowed(link.permission ?? item.permission))
+        .filter((link) =>
+          allowed({
+            permission: link.permission ?? item.permission,
+            scope: link.scope ?? item.scope,
+          }),
+        )
         .map(toMenuLink);
       // Hide a section when the user can open none of its pages.
       return children.length
         ? [{ key: item.key, icon: item.icon, label: item.label, children }]
         : [];
     });
-  }, [hasPermission]);
+  }, [can]);
 
   return (
     <Menu

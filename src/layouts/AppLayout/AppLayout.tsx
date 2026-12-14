@@ -17,24 +17,43 @@ import {
   Typography,
   type MenuProps,
 } from "antd";
-import { useState, type FC } from "react";
-import { Link, Outlet, useNavigate } from "react-router";
+import { useLayoutEffect, useRef, useState, type FC } from "react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import AppWordmark from "../../components/common/AppWordmark.tsx";
 import { useAuth } from "../../context/auth/useAuth.ts";
 import { useLogoutMutation } from "../../hooks/api/useAuthApi.ts";
 import { useConfirmLogoutAll } from "../../hooks/useConfirmLogoutAll.tsx";
 import { PATHS } from "../../routes/paths.ts";
 import { getInitials } from "../../utils/format.ts";
+import { useBranch } from "../../context/branch/useBranch.ts";
+import BranchSwitcher from "./BranchSwitcher.tsx";
 import SideMenu from "./SideMenu.tsx";
 import "./AppLayout.scss";
 
+/** Square tile with the company's first letter, in place of the app logo. */
+const CompanyMark: FC<{ name: string; size: number }> = ({ name, size }) => (
+  <div
+    className="app-layout-company-mark"
+    style={{ width: size, height: size, fontSize: Math.round(size * 0.5) }}
+    aria-hidden="true"
+  >
+    <Typography.Text className="app-layout-company-letter">
+      {name.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? "?"}
+    </Typography.Text>
+  </div>
+);
+
 /**
- * Layout for logged-in pages: header, side menu, the page, footer.
+ * Layout for logged-in pages: header, side menu (branch switcher on top), the page, footer.
  * Only the page area (with the footer at its end) scrolls. From 992px the menu is a sidebar with a
  * collapse bar at its bottom; below that the header button opens it in a drawer.
  */
 const AppLayout: FC = () => {
   const { user, roles } = useAuth();
+  const { activeBranch } = useBranch();
+  // The role that applies right now: in the active branch, else the global one.
+  const currentRole =
+    activeBranch?.roles.join(", ") || roles[0]?.role.name || "No role";
   const logout = useLogoutMutation();
   const confirmLogoutAll = useConfirmLogoutAll();
   const navigate = useNavigate();
@@ -43,6 +62,14 @@ const AppLayout: FC = () => {
 
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // The page area scrolls on its own (not the window), so the browser won't reset
+  // it: start each new page at the top instead of where the last one was left.
+  const { pathname } = useLocation();
+  const contentRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    contentRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
 
   const menuItems: MenuProps["items"] = [
     { key: "profile", icon: <UserOutlined />, label: "Profile" },
@@ -74,8 +101,22 @@ const AppLayout: FC = () => {
             aria-label="Open menu"
             className="app-layout-menu-toggle"
           />
+          {/* The company the user is working in; the app's wordmark until one is chosen. */}
           <Link to={PATHS.home} className="app-layout-brand">
-            <AppWordmark size={32} />
+            {activeBranch ? (
+              <>
+                <CompanyMark name={activeBranch.company.name} size={32} />
+                <Typography.Text
+                  strong
+                  className="app-layout-company"
+                  ellipsis={{ tooltip: activeBranch.company.name }}
+                >
+                  {activeBranch.company.name}
+                </Typography.Text>
+              </>
+            ) : (
+              <AppWordmark size={32} />
+            )}
           </Link>
         </div>
 
@@ -97,7 +138,7 @@ const AppLayout: FC = () => {
                 {user?.name}
               </Typography.Text>
               <Typography.Text type="secondary" className="app-layout-user-role">
-                {roles[0]?.role.name ?? "No role"}
+                {currentRole}
               </Typography.Text>
             </div>
             <DownOutlined className="app-layout-user-caret" />
@@ -115,6 +156,11 @@ const AppLayout: FC = () => {
           trigger={null}
         >
           <div className="app-layout-sider-inner">
+            {/* Branch first: everything below it works in this branch. */}
+            <div className="app-layout-sider-top">
+              <BranchSwitcher collapsed={collapsed} />
+            </div>
+
             <div className="app-layout-sider-menu">
               {/* Remount on collapse/expand so open sections reset (see SideMenu). */}
               <SideMenu key={String(collapsed)} collapsed={collapsed} />
@@ -154,7 +200,7 @@ const AppLayout: FC = () => {
 
         <Layout className="app-layout-main">
           {/* Scrolls as one: the page, then the footer under it. */}
-          <Layout.Content className="app-layout-content">
+          <Layout.Content ref={contentRef} className="app-layout-content">
             <div className="app-layout-page">
               <Outlet />
             </div>
@@ -178,9 +224,23 @@ const AppLayout: FC = () => {
         size={280}
         open={drawerOpen && !isDesktop}
         onClose={() => setDrawerOpen(false)}
-        title={<AppWordmark size={28} />}
+        title={
+          activeBranch ? (
+            <div className="app-layout-brand">
+              <CompanyMark name={activeBranch.company.name} size={28} />
+              <Typography.Text strong className="app-layout-company" ellipsis>
+                {activeBranch.company.name}
+              </Typography.Text>
+            </div>
+          ) : (
+            <AppWordmark size={28} />
+          )
+        }
         styles={{ body: { padding: 0 } }}
       >
+        <div className="app-layout-sider-top">
+          <BranchSwitcher onSwitch={() => setDrawerOpen(false)} />
+        </div>
         <SideMenu onNavigate={() => setDrawerOpen(false)} />
       </Drawer>
     </Layout>

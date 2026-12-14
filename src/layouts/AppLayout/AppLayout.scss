@@ -20,6 +20,11 @@
   line-height: normal;
   border-bottom: 1px solid var(--color-border);
 
+  // With the sidebar showing, the company tile sits over the branch tile below it.
+  @media (min-width: $screen-lg-min) {
+    padding: 0 24px 0 23px; // 32px tile centred at 39px, as the branch tile and menu icons
+  }
+
   @media (max-width: $screen-xs-max) {
     padding: 0 12px;
   }
@@ -29,6 +34,35 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+}
+
+// Same blue tile as the app logo, with the company's first letter.
+.app-layout-company-mark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22%;
+  background: var(--color-primary);
+}
+
+.app-layout-company-letter {
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+
+.app-layout-company {
+  max-width: 320px;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+
+  @media (max-width: $screen-xs-max) {
+    max-width: 160px;
+    font-size: 15px;
+  }
 }
 
 // Mobile only: the desktop sidebar has its own collapse bar.
@@ -41,6 +75,8 @@
 .app-layout-brand {
   display: flex;
   align-items: center;
+  gap: 10px;
+  min-width: 0;
   color: var(--color-foreground); // the wordmark text inherits this, not the link colour
 }
 
@@ -97,7 +133,7 @@
   }
 }
 
-// Menu on top (scrolls when long), collapse bar pinned to the bottom.
+// Branch switcher on top, the menu (scrolls when long), collapse bar pinned to the bottom.
 .app-layout-sider-inner {
   display: flex;
   flex-direction: column;
@@ -111,15 +147,33 @@
   overflow-y: auto;
 }
 
+// Branch switcher above the menu, set off by a rule. Same 8px side inset as the
+// menu items (Menu.itemMarginInline), so they line up edge to edge.
+.app-layout-sider-top {
+  flex-shrink: 0;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-layout-sider-menu .side-menu {
+  padding-block: 8px;
+}
+
+// Collapse bar, same inset as the menu items, set off from the menu by a rule.
 .app-layout-sider-footer {
   flex-shrink: 0;
   padding: 8px;
+  border-top: 1px solid var(--color-border);
 }
 
 // Left-aligned with the menu items while expanded; centred when only the arrow shows.
+// Arrow and text on the menu's grid: icon at 24px in, label 10px after it,
+// exactly like the menu items.
 .app-layout-collapse {
   justify-content: flex-start;
-  padding-inline: 16px;
+  gap: 10px;
+  height: 40px;
+  padding-inline: 23px; // + the 1px button border = 24px, as the menu items
   color: var(--color-muted);
 }
 
@@ -184,6 +238,7 @@
   gap: 4px 16px;
   padding: 14px 32px;
   border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 
   @media (max-width: $screen-md-max) {
     padding: 14px 24px;
