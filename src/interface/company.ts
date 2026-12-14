@@ -1,0 +1,76 @@
+export interface Company {
+  id: string;
+  name: string;
+  /** 2–10 letters or digits. Can't change after creation. */
+  code: string;
+  /** ISO currency code such as AED. Can't change after creation. */
+  baseCurrency: string;
+  trn: string;
+  address: string;
+  phone: string;
+  email: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Branch {
+  id: string;
+  companyId: string;
+  name: string;
+  /** 2–5 letters or digits; goes into voucher numbers. Can't change after creation. */
+  code: string;
+  address: string;
+  phone: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** A branch the logged-in user can switch to, from GET /branches/mine. */
+export interface MyBranch {
+  id: string;
+  code: string;
+  name: string;
+  company: { id: string; code: string; name: string };
+  roles: string[];
+  /** Exactly what the server allows in this branch (global roles included). */
+  permissions: string[];
+}
+
+export interface CompaniesResponse {
+  companies: Company[];
+}
+
+export interface BranchesResponse {
+  branches: Branch[];
+}
+
+export interface MyBranchesResponse {
+  branches: MyBranch[];
+}
+
+export interface CreateCompanyRequest {
+  name: string;
+  code: string;
+  baseCurrency?: string;
+  trn?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+}
+
+export type UpdateCompanyRequest = Partial<
+  Pick<Company, "name" | "trn" | "address" | "phone" | "email" | "isActive">
+>;
+
+export interface CreateBranchRequest {
+  name: string;
+  code: string;
+  address?: string;
+  phone?: string;
+}
+
+export type UpdateBranchRequest = Partial<
+  Pick<Branch, "name" | "address" | "phone" | "isActive">
+>;

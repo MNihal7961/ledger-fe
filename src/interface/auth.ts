@@ -11,7 +11,14 @@ export type PermissionKey =
   | "report.view"
   | "user.view"
   | "user.manage"
-  | "permission.manage";
+  | "permission.manage"
+  | "company.manage";
+
+/**
+ * Where the server checks a permission. "branch": the active branch's role plus
+ * global roles. "global": global roles only (companies, roles and permissions).
+ */
+export type PermissionScope = "branch" | "global";
 
 export interface RoleAssignment {
   scope: "global" | "branch";
