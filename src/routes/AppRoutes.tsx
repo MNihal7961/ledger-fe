@@ -13,11 +13,15 @@ import ProfilePage from "../pages/Profile/ProfilePage.tsx";
 import HomePage from "../pages/Home/HomePage.tsx";
 import LoginPage from "../pages/Login/LoginPage.tsx";
 import PlaceholderPage from "../pages/Placeholder/PlaceholderPage.tsx";
+import RolesPage from "../pages/Roles/RolesPage.tsx";
+import UsersPage from "../pages/Users/UsersPage.tsx";
 import { PATHS } from "./paths.ts";
 
 const PAGES: Record<string, ReactNode> = {
   [PATHS.home]: <HomePage />,
   [PATHS.companies]: <CompaniesPage />,
+  [PATHS.users]: <UsersPage />,
+  [PATHS.roles]: <RolesPage />,
 };
 
 const AppRoutes: FC = () => (
