@@ -1,0 +1,18 @@
+.home-page {
+  max-width: 960px;
+}
+
+// Colours and weight come from antd Typography; only spacing here.
+.home-page-title {
+  margin: 0 0 4px;
+}
+
+.home-page-subtitle {
+  margin: 0 0 24px;
+}
+
+.home-page-permissions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
