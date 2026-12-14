@@ -1,0 +1,164 @@
+@use "../../styles/breakpoints" as *;
+@use "../../styles/mixins" as *;
+
+// One full-width card per role, stacked.
+.role-access-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.role-access-card {
+  @include surface;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.role-access-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--color-border);
+  background:
+    radial-gradient(circle at 0% 0%, var(--color-primary-bg), transparent 45%),
+    var(--color-surface);
+
+  @media (max-width: $screen-xs-max) {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+}
+
+// Rounded square with the role's icon: grey for one branch, blue for all branches.
+.role-access-card-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 20px;
+  color: var(--color-muted);
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+}
+
+.role-access-card-icon-global {
+  color: var(--color-primary);
+  background: var(--color-surface);
+  box-shadow: 0 4px 12px rgb(37 99 235 / 0.12);
+}
+
+// Takes the free space, so the count tag sits at the far right.
+.role-access-card-heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.role-access-card-role {
+  font-size: 16px;
+}
+
+.role-access-card-scope {
+  font-size: 13px;
+}
+
+.role-access-card-count {
+  flex-shrink: 0;
+  margin-inline-end: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 500;
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+// ---- One row per module: name on the left, its actions on the right ----
+
+.role-access-row {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px 24px;
+
+  @media (max-width: $screen-sm-max) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+}
+
+.role-access-row + .role-access-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.role-access-module {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.role-access-module-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 16px;
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+.role-access-module-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.role-access-module-label {
+  font-size: 14px;
+}
+
+.role-access-summary {
+  font-size: 12px;
+}
+
+.role-access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.role-access-action {
+  margin-inline-end: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.role-access-action-allowed {
+  color: var(--color-foreground);
+  border-color: rgb(22 163 74 / 0.25);
+  background: rgb(22 163 74 / 0.06);
+
+  .anticon {
+    color: var(--color-success);
+  }
+}
+
+// Not allowed: faded and dashed, so it reads as missing rather than as an error.
+.role-access-action-denied {
+  color: var(--color-muted);
+  border-style: dashed;
+  border-color: var(--color-border);
+  background: transparent;
+}
