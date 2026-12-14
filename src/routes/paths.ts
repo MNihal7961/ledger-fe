@@ -7,6 +7,7 @@ export const PATHS = {
   companies: "/admin/companies",
   users: "/admin/users",
   roles: "/admin/roles",
+  financialYears: "/admin/financial-years",
   accounts: "/masters/accounts",
   customers: "/masters/customers",
   suppliers: "/masters/suppliers",
