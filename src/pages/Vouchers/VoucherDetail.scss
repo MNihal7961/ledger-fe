@@ -1,0 +1,80 @@
+@use "../../styles/breakpoints" as *;
+@use "../../styles/mixins" as *;
+
+.voucher-detail-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.voucher-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.voucher-detail-panel {
+  @include surface;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px 24px;
+
+  @media (max-width: $screen-xs-max) {
+    padding: 16px;
+  }
+
+  .ant-table-wrapper {
+    min-width: 0;
+  }
+}
+
+.voucher-detail-title.ant-typography {
+  margin: 0;
+}
+
+.voucher-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px 24px;
+}
+
+.voucher-detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.voucher-detail-label.ant-typography {
+  font-size: 12px;
+}
+
+.voucher-detail-value {
+  min-width: 0;
+}
+
+.voucher-detail-status {
+  margin-inline-end: 0;
+}
+
+.voucher-detail-amount.ant-typography {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.voucher-detail-vat {
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.voucher-detail-narration.ant-typography {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.voucher-detail-totals {
+  align-self: flex-end;
+  width: min(320px, 100%);
+}
