@@ -477,6 +477,7 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
               allowClear
               maxTagCount="responsive"
               placeholder="All types"
+              showSearch={{ optionFilterProp: "label" }}
               value={search.types}
               onChange={(types) => update({ types })}
               options={VOUCHER_TYPES.map((info) => ({
@@ -492,6 +493,7 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
             allowClear
             maxTagCount="responsive"
             placeholder="All statuses"
+            showSearch={{ optionFilterProp: "label" }}
             value={search.statuses}
             onChange={(statuses) => update({ statuses })}
             options={STATUS_OPTIONS}

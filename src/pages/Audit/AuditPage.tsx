@@ -134,6 +134,13 @@ const AuditPage: FC = () => {
     Boolean(search.userId || search.branchId) ||
     Boolean(search.dateFrom || search.dateTo);
 
+  // Drafts deleted later have no page to open (as far as this page of entries shows).
+  const deletedIds = new Set(
+    (logs.data?.logs ?? [])
+      .filter((log) => log.action === "voucher.delete" && log.entity.id)
+      .map((log) => log.entity.id),
+  );
+
   const entityCell = (log: AuditLog) => {
     const type =
       log.entity.type === "voucher"
@@ -143,7 +150,7 @@ const AuditPage: FC = () => {
     const linkable =
       type &&
       log.entity.id &&
-      log.action !== "voucher.delete" &&
+      !deletedIds.has(log.entity.id) &&
       log.branch?.id === activeBranch?.id;
     return (
       <div className="list-cell-main audit-entity">
@@ -291,6 +298,7 @@ const AuditPage: FC = () => {
               allowClear
               maxTagCount="responsive"
               placeholder="All actions"
+              showSearch={{ optionFilterProp: "label" }}
               value={search.actions}
               onChange={(actions) => update({ actions })}
               options={ACTION_OPTIONS}
