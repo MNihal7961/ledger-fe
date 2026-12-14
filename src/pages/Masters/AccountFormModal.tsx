@@ -2,7 +2,11 @@ import { ApartmentOutlined, EditOutlined } from "@ant-design/icons";
 import { Form, Input, Select, Switch, Typography } from "antd";
 import { useEffect, type FC } from "react";
 import FormModal from "../../components/common/FormModal.tsx";
-import { ACCOUNT_GROUPS, codeRules, toUpperCase } from "../../config/masters.ts";
+import {
+  ACCOUNT_GROUPS,
+  codeRules,
+  toUpperCase,
+} from "../../config/masters.ts";
 import {
   useCreateAccountMutation,
   useUpdateAccountMutation,
@@ -13,7 +17,7 @@ import type {
   UpdateAccountRequest,
 } from "../../interface/master.ts";
 import { ApiError } from "../../services/api/ApiError.ts";
-import { applyFieldErrors } from "../../utils/formErrors.ts";
+import { applyFieldErrors, validateForm } from "../../utils/formErrors.ts";
 
 interface AccountFormValues {
   code: string;
@@ -33,7 +37,10 @@ const EMPTY: AccountFormValues = {
   description: "",
 };
 
-const GROUP_OPTIONS = ACCOUNT_GROUPS.map(({ value, label }) => ({ value, label }));
+const GROUP_OPTIONS = ACCOUNT_GROUPS.map(({ value, label }) => ({
+  value,
+  label,
+}));
 
 interface AccountFormModalProps {
   open: boolean;
@@ -46,7 +53,11 @@ interface AccountFormModalProps {
  * Create an account, or edit one. A system account (Cash, Sales, VAT Output, …)
  * can be renamed, but its group and cash/bank flag are locked: posting relies on them.
  */
-const AccountFormModal: FC<AccountFormModalProps> = ({ open, account, onClose }) => {
+const AccountFormModal: FC<AccountFormModalProps> = ({
+  open,
+  account,
+  onClose,
+}) => {
   const [form] = Form.useForm<AccountFormValues>();
   const group = Form.useWatch("group", form);
   const create = useCreateAccountMutation();
@@ -68,7 +79,7 @@ const AccountFormModal: FC<AccountFormModalProps> = ({ open, account, onClose })
   const handleOk = async () => {
     let values: AccountFormValues;
     try {
-      values = await form.validateFields();
+      values = await validateForm(form);
     } catch {
       return;
     }
@@ -79,7 +90,8 @@ const AccountFormModal: FC<AccountFormModalProps> = ({ open, account, onClose })
         const name = values.name.trim();
         const description = values.description.trim();
         if (name !== account.name) changes.name = name;
-        if (description !== account.description) changes.description = description;
+        if (description !== account.description)
+          changes.description = description;
         if (!isSystem) {
           if (values.group !== account.group) changes.group = values.group;
           if (values.isCashBank !== account.isCashBank) {
@@ -128,7 +140,12 @@ const AccountFormModal: FC<AccountFormModalProps> = ({ open, account, onClose })
         disabled={saving}
       >
         <div className="form-modal-grid">
-          <Form.Item name="code" label="Code" normalize={toUpperCase} rules={codeRules(20)}>
+          <Form.Item
+            name="code"
+            label="Code"
+            normalize={toUpperCase}
+            rules={codeRules(20)}
+          >
             <Input placeholder="1020" maxLength={20} disabled={!!account} />
           </Form.Item>
 
@@ -163,7 +180,9 @@ const AccountFormModal: FC<AccountFormModalProps> = ({ open, account, onClose })
                 <Switch disabled={isSystem || group !== "asset"} />
               </Form.Item>
               <Typography.Text type="secondary">
-                {group === "asset" ? "Money comes in and goes out of it" : "Not an asset account"}
+                {group === "asset"
+                  ? "Money comes in and goes out of it"
+                  : "Not an asset account"}
               </Typography.Text>
             </div>
           </Form.Item>

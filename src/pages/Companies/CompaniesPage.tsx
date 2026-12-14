@@ -122,7 +122,9 @@ const CompaniesPage: FC = () => {
                     },
               ],
               onClick: ({ key }) =>
-                key === "edit" ? setFormTarget(company) : confirmStatus(company),
+                key === "edit"
+                  ? setFormTarget(company)
+                  : confirmStatus(company),
             }}
           >
             <Button
@@ -160,7 +162,9 @@ const CompaniesPage: FC = () => {
             status="error"
             title="Couldn't load companies"
             subTitle={companies.error.message}
-            extra={<Button onClick={() => companies.refetch()}>Try again</Button>}
+            extra={
+              <Button onClick={() => companies.refetch()}>Try again</Button>
+            }
           />
         ) : (
           <Table<Company>

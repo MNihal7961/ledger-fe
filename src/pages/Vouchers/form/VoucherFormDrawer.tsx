@@ -46,6 +46,11 @@ import { ApiError } from "../../../services/api/ApiError.ts";
 import { fromDayjs } from "../../../utils/calendarDate.ts";
 import { fromMinor, sumJournal } from "../../../utils/voucherMath.ts";
 import { splitFieldErrors, type NamePath } from "../../../utils/fieldPaths.ts";
+import {
+  errorScrollOptions,
+  scrollToFirstError,
+  validateForm,
+} from "../../../utils/formErrors.ts";
 import { readableMessage } from "../../../utils/readableMessage.ts";
 import { formatAmount, isValidAmount } from "../../../utils/money.ts";
 import ItemLinesEditor from "./ItemLinesEditor.tsx";
@@ -111,6 +116,17 @@ const VoucherForm: FC<VoucherFormProps> = ({
   const [form] = Form.useForm<VoucherFormValues>();
   const create = useCreateVoucherMutation();
   const [formErrors, setFormErrors] = useState<string[]>([]);
+  const errorsRef = useRef<HTMLDivElement>(null);
+  // Errors that belong to no field (an unbalanced journal, say): show where they are,
+  // unless a field error is there to scroll to instead.
+  useEffect(() => {
+    const onAField = form
+      .getFieldsError()
+      .some((field) => field.errors.length > 0);
+    if (formErrors.length > 0 && !onAField) {
+      errorsRef.current?.scrollIntoView(errorScrollOptions());
+    }
+  }, [formErrors, form]);
   // Blocks a second save while the first is on its way (double clicks, Enter).
   const saving = useRef(false);
 
@@ -174,7 +190,7 @@ const VoucherForm: FC<VoucherFormProps> = ({
     setFormErrors([]);
     let checked: VoucherFormValues;
     try {
-      checked = await form.validateFields();
+      checked = await validateForm(form);
     } catch {
       return;
     }
@@ -204,6 +220,7 @@ const VoucherForm: FC<VoucherFormProps> = ({
           readableMessage,
         );
         form.setFields(onFields as Parameters<typeof form.setFields>[0]);
+        scrollToFirstError(form);
         setFormErrors(
           onFields.length === 0 && other.length === 0
             ? [readableMessage(err.message)]
@@ -398,6 +415,10 @@ const VoucherForm: FC<VoucherFormProps> = ({
               loading={mastersLoading}
               disabled={busy}
             />
+            {/* The foot of the invoice: totals right under the lines they add up. */}
+            <div className="voucher-form-totals">
+              <VoucherTotals form={form} taxes={taxes.data ?? []} />
+            </div>
           </section>
         )}
 
@@ -418,82 +439,71 @@ const VoucherForm: FC<VoucherFormProps> = ({
         )}
 
         {formErrors.length > 0 && (
-          <Alert
-            type="error"
-            showIcon
-            title="The voucher wasn't saved"
-            description={
-              formErrors.length === 1 ? (
-                formErrors[0]
-              ) : (
-                <ul className="voucher-form-errors">
-                  {formErrors.map((message) => (
-                    <li key={message}>{message}</li>
-                  ))}
-                </ul>
-              )
-            }
-          />
+          <div ref={errorsRef}>
+            <Alert
+              type="error"
+              showIcon
+              title="The voucher wasn't saved"
+              description={
+                formErrors.length === 1 ? (
+                  formErrors[0]
+                ) : (
+                  <ul className="voucher-form-errors">
+                    {formErrors.map((message) => (
+                      <li key={message}>{message}</li>
+                    ))}
+                  </ul>
+                )
+              }
+            />
+          </div>
         )}
 
-        <div
-          className={`voucher-form-summary${kind === "item" ? "" : " voucher-form-summary-single"}`}
-        >
-          <section className="voucher-form-panel">
-            <div className="voucher-form-panel-head">
-              <Typography.Title level={5} className="voucher-form-panel-title">
-                Ledger entries
-              </Typography.Title>
-              <Typography.Text
-                type="secondary"
-                className="voucher-form-panel-note"
-              >
-                {previewStale && previewInput
-                  ? "Updating…"
-                  : "What posting will write"}
-              </Typography.Text>
+        <section className="voucher-form-panel">
+          <div className="voucher-form-panel-head">
+            <Typography.Title level={5} className="voucher-form-panel-title">
+              Ledger entries
+            </Typography.Title>
+            <Typography.Text
+              type="secondary"
+              className="voucher-form-panel-note"
+            >
+              {previewStale && previewInput
+                ? "Updating…"
+                : "What posting will write"}
+            </Typography.Text>
+          </div>
+          {!previewInput ? (
+            <Typography.Text type="secondary">
+              {kind === "item"
+                ? `Pick the ${partyType} and add an item to see the debits and credits.`
+                : kind === "payment"
+                  ? `Pick the ${partyType}, the account and the amount to see the debits and credits.`
+                  : "Balance the debits and credits to see the entries."}
+            </Typography.Text>
+          ) : preview.isError ? (
+            <Alert
+              type="error"
+              showIcon
+              title={preview.error.message}
+              description={
+                Object.keys(preview.error.fields).length > 0 ? (
+                  <ul className="voucher-form-errors">
+                    {Object.values(preview.error.fields).map((message) => (
+                      <li key={message}>{message}</li>
+                    ))}
+                  </ul>
+                ) : undefined
+              }
+            />
+          ) : preview.data ? (
+            <div className={previewStale ? "voucher-form-stale" : undefined}>
+              <LedgerRows {...preview.data.voucher.ledger} />
             </div>
-            {!previewInput ? (
-              <Typography.Text type="secondary">
-                {kind === "item"
-                  ? `Pick the ${partyType} and add an item to see the debits and credits.`
-                  : kind === "payment"
-                    ? `Pick the ${partyType}, the account and the amount to see the debits and credits.`
-                    : "Balance the debits and credits to see the entries."}
-              </Typography.Text>
-            ) : preview.isError ? (
-              <Alert
-                type="error"
-                showIcon
-                title={preview.error.message}
-                description={
-                  Object.keys(preview.error.fields).length > 0 ? (
-                    <ul className="voucher-form-errors">
-                      {Object.values(preview.error.fields).map((message) => (
-                        <li key={message}>{message}</li>
-                      ))}
-                    </ul>
-                  ) : undefined
-                }
-              />
-            ) : preview.data ? (
-              <div className={previewStale ? "voucher-form-stale" : undefined}>
-                <LedgerRows {...preview.data.voucher.ledger} />
-              </div>
-            ) : (
-              <Skeleton active paragraph={{ rows: 3 }} title={false} />
-            )}
-          </section>
-
-          {kind === "item" && (
-            <section className="voucher-form-panel">
-              <Typography.Title level={5} className="voucher-form-panel-title">
-                Totals
-              </Typography.Title>
-              <VoucherTotals form={form} taxes={taxes.data ?? []} />
-            </section>
+          ) : (
+            <Skeleton active paragraph={{ rows: 3 }} title={false} />
           )}
-        </div>
+        </section>
       </div>
     </Form>
   );
@@ -558,11 +568,11 @@ const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
       // Fixed at the bottom; only the form above it scrolls.
       footer={
         <div className="voucher-form-bar">
-          <Typography.Text type="secondary" className="voucher-form-bar-text">
-            {canPost
-              ? "Posting numbers the voucher and writes it to the ledger."
-              : "You can save drafts; someone with posting rights posts them."}
-          </Typography.Text>
+          {!canPost && (
+            <Typography.Text type="secondary" className="voucher-form-bar-text">
+              Drafts only: someone with posting rights posts them.
+            </Typography.Text>
+          )}
           <div className="voucher-form-bar-actions">
             <Button onClick={requestClose} disabled={saving !== null}>
               Cancel

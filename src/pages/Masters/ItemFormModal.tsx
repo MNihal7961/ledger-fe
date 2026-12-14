@@ -15,7 +15,7 @@ import {
 } from "../../hooks/api/useMasterApi.ts";
 import type { Item, UpdateItemRequest } from "../../interface/master.ts";
 import { ApiError } from "../../services/api/ApiError.ts";
-import { applyFieldErrors } from "../../utils/formErrors.ts";
+import { applyFieldErrors, validateForm } from "../../utils/formErrors.ts";
 import { formatAmount, normalizeAmount } from "../../utils/money.ts";
 
 interface ItemFormValues {
@@ -27,7 +27,14 @@ interface ItemFormValues {
   description: string;
 }
 
-const FIELDS = ["code", "name", "unit", "price", "taxId", "description"] as const;
+const FIELDS = [
+  "code",
+  "name",
+  "unit",
+  "price",
+  "taxId",
+  "description",
+] as const;
 
 const EMPTY: ItemFormValues = {
   code: "",
@@ -93,7 +100,7 @@ const ItemFormModal: FC<ItemFormModalProps> = ({ open, item, onClose }) => {
   const handleOk = async () => {
     let values: ItemFormValues;
     try {
-      values = await form.validateFields();
+      values = await validateForm(form);
     } catch {
       return;
     }
@@ -110,7 +117,8 @@ const ItemFormModal: FC<ItemFormModalProps> = ({ open, item, onClose }) => {
         if (unit !== item.unit) changes.unit = unit;
         if (description !== item.description) changes.description = description;
         // "99.9" and "99.90" are the same price: compare them formatted, as strings.
-        if (formatAmount(price) !== formatAmount(item.price)) changes.price = price;
+        if (formatAmount(price) !== formatAmount(item.price))
+          changes.price = price;
         if (taxId !== item.tax?.id) changes.taxId = taxId;
         if (Object.keys(changes).length > 0) {
           await update.mutateAsync({ id: item.id, input: changes });
@@ -146,9 +154,20 @@ const ItemFormModal: FC<ItemFormModalProps> = ({ open, item, onClose }) => {
       onOk={handleOk}
       onCancel={onClose}
     >
-      <Form form={form} name="item" layout="vertical" requiredMark="optional" disabled={saving}>
+      <Form
+        form={form}
+        name="item"
+        layout="vertical"
+        requiredMark="optional"
+        disabled={saving}
+      >
         <div className="form-modal-grid">
-          <Form.Item name="code" label="Code" normalize={toUpperCase} rules={codeRules(30)}>
+          <Form.Item
+            name="code"
+            label="Code"
+            normalize={toUpperCase}
+            rules={codeRules(30)}
+          >
             <Input placeholder="ITEM-D" maxLength={30} disabled={!!item} />
           </Form.Item>
 

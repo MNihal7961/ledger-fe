@@ -14,7 +14,7 @@ import {
   toDayjs,
   todayUtc,
 } from "../../utils/calendarDate.ts";
-import { applyFieldErrors } from "../../utils/formErrors.ts";
+import { applyFieldErrors, validateForm } from "../../utils/formErrors.ts";
 
 interface LockDateFormValues {
   lockDate: Dayjs | null;
@@ -92,7 +92,7 @@ const LockDateModal: FC<LockDateModalProps> = ({ open, lockDate, onClose }) => {
   const handleOk = async () => {
     let values: LockDateFormValues;
     try {
-      values = await form.validateFields();
+      values = await validateForm(form);
     } catch {
       return;
     }

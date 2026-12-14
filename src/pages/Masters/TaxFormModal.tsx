@@ -9,7 +9,7 @@ import {
 } from "../../hooks/api/useMasterApi.ts";
 import type { Tax } from "../../interface/master.ts";
 import { ApiError } from "../../services/api/ApiError.ts";
-import { applyFieldErrors } from "../../utils/formErrors.ts";
+import { applyFieldErrors, validateForm } from "../../utils/formErrors.ts";
 
 interface TaxFormValues {
   code: string;
@@ -44,7 +44,7 @@ const TaxFormModal: FC<TaxFormModalProps> = ({ open, tax, onClose }) => {
   const handleOk = async () => {
     let values: TaxFormValues;
     try {
-      values = await form.validateFields();
+      values = await validateForm(form);
     } catch {
       return;
     }
@@ -52,9 +52,14 @@ const TaxFormModal: FC<TaxFormModalProps> = ({ open, tax, onClose }) => {
     try {
       const name = values.name.trim();
       if (tax) {
-        if (name !== tax.name) await update.mutateAsync({ id: tax.id, input: { name } });
+        if (name !== tax.name)
+          await update.mutateAsync({ id: tax.id, input: { name } });
       } else {
-        await create.mutateAsync({ code: values.code, name, rate: values.rate.trim() });
+        await create.mutateAsync({
+          code: values.code,
+          name,
+          rate: values.rate.trim(),
+        });
       }
       onClose();
     } catch (err) {
@@ -78,14 +83,30 @@ const TaxFormModal: FC<TaxFormModalProps> = ({ open, tax, onClose }) => {
       onCancel={onClose}
       width={480}
     >
-      <Form form={form} name="tax" layout="vertical" requiredMark="optional" disabled={saving}>
+      <Form
+        form={form}
+        name="tax"
+        layout="vertical"
+        requiredMark="optional"
+        disabled={saving}
+      >
         <div className="form-modal-grid">
-          <Form.Item name="code" label="Code" normalize={toUpperCase} rules={codeRules(20)}>
+          <Form.Item
+            name="code"
+            label="Code"
+            normalize={toUpperCase}
+            rules={codeRules(20)}
+          >
             <Input placeholder="VAT5" maxLength={20} disabled={!!tax} />
           </Form.Item>
 
           <Form.Item name="rate" label="Rate" rules={percentRules}>
-            <Input placeholder="5" suffix="%" inputMode="decimal" disabled={!!tax} />
+            <Input
+              placeholder="5"
+              suffix="%"
+              inputMode="decimal"
+              disabled={!!tax}
+            />
           </Form.Item>
 
           <Form.Item

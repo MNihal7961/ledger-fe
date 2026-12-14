@@ -70,7 +70,10 @@ const ProfilePage: FC = () => {
               <Typography.Title level={4} className="profile-hero-name">
                 {user.name}
               </Typography.Title>
-              <UserStatusTag status={user.status} className="profile-hero-tag" />
+              <UserStatusTag
+                status={user.status}
+                className="profile-hero-tag"
+              />
             </div>
             <div className="profile-hero-line">
               <MailOutlined className="profile-hero-line-icon" />
@@ -177,7 +180,11 @@ const ProfilePage: FC = () => {
                   Ends every session, including this one.
                 </Typography.Text>
               </div>
-              <Button danger icon={<LogoutOutlined />} onClick={confirmLogoutAll}>
+              <Button
+                danger
+                icon={<LogoutOutlined />}
+                onClick={confirmLogoutAll}
+              >
                 Log out everywhere
               </Button>
             </div>

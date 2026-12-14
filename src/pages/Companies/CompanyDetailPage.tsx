@@ -147,7 +147,11 @@ const CompanyDetailPage: FC = () => {
             <div className="companies-cell-title">
               <Typography.Text strong>{branch.name}</Typography.Text>
               {branch.id === activeBranch?.id && (
-                <Tag color="blue" variant="filled" className="companies-current">
+                <Tag
+                  color="blue"
+                  variant="filled"
+                  className="companies-current"
+                >
                   Current
                 </Tag>
               )}
@@ -239,7 +243,9 @@ const CompanyDetailPage: FC = () => {
               size="small"
               type="text"
               danger={branch.isActive}
-              icon={branch.isActive ? <StopOutlined /> : <CheckCircleOutlined />}
+              icon={
+                branch.isActive ? <StopOutlined /> : <CheckCircleOutlined />
+              }
               aria-label={`${branch.isActive ? "Deactivate" : "Activate"} ${branch.name}`}
               onClick={() => confirmBranchStatus(branch)}
             />
@@ -272,8 +278,8 @@ const CompanyDetailPage: FC = () => {
                   {data.code}
                 </Tag>
                 <Typography.Text type="secondary" className="company-hero-sub">
-                  {currencyLabel(data.baseCurrency)} ·{" "}
-                  {activeCount} of {branchList.length}{" "}
+                  {currencyLabel(data.baseCurrency)} · {activeCount} of{" "}
+                  {branchList.length}{" "}
                   {branchList.length === 1 ? "branch" : "branches"} active
                 </Typography.Text>
               </div>

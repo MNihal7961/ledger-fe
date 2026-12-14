@@ -14,7 +14,10 @@ import ListPanel from "../../components/common/ListPanel.tsx";
 import PageHeader from "../../components/common/PageHeader.tsx";
 import RowActions from "../../components/common/RowActions.tsx";
 import StatusTag from "../../components/common/StatusTag.tsx";
-import { useTaxesQuery, useUpdateTaxMutation } from "../../hooks/api/useMasterApi.ts";
+import {
+  useTaxesQuery,
+  useUpdateTaxMutation,
+} from "../../hooks/api/useMasterApi.ts";
 import { useConfirmActiveToggle } from "../../hooks/useConfirmActiveToggle.tsx";
 import { useListControls } from "../../hooks/useListControls.ts";
 import { usePermission } from "../../hooks/usePermission.ts";
@@ -80,7 +83,9 @@ const TaxesPage: FC = () => {
     ...(canManage
       ? [
           {
-            title: <Typography.Text className="sr-only">Actions</Typography.Text>,
+            title: (
+              <Typography.Text className="sr-only">Actions</Typography.Text>
+            ),
             key: "actions",
             align: "right" as const,
             render: (_: unknown, tax: Tax) => (
@@ -95,7 +100,11 @@ const TaxesPage: FC = () => {
                     // A tax active items still use can't be turned off: the API says
                     // so (409 TAX_IN_USE) and apiClient shows its message.
                     onConfirm: (isActive, successMessage) =>
-                      update.mutateAsync({ id: tax.id, input: { isActive }, successMessage }),
+                      update.mutateAsync({
+                        id: tax.id,
+                        input: { isActive },
+                        successMessage,
+                      }),
                   })
                 }
               />
@@ -147,7 +156,10 @@ const TaxesPage: FC = () => {
             rowClassName={(tax) => (tax.isActive ? "" : "list-row-inactive")}
             locale={{
               emptyText: (
-                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="No tax rates" />
+                <Empty
+                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                  description="No tax rates"
+                />
               ),
             }}
           />

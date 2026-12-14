@@ -10,12 +10,18 @@ import {
 } from "antd";
 import { useState, type FC } from "react";
 import CodeTag from "../../components/common/CodeTag.tsx";
-import { ActiveSelect, SearchInput } from "../../components/common/ListFilters.tsx";
+import {
+  ActiveSelect,
+  SearchInput,
+} from "../../components/common/ListFilters.tsx";
 import ListPanel from "../../components/common/ListPanel.tsx";
 import PageHeader from "../../components/common/PageHeader.tsx";
 import RowActions from "../../components/common/RowActions.tsx";
 import StatusTag from "../../components/common/StatusTag.tsx";
-import { useItemsQuery, useUpdateItemMutation } from "../../hooks/api/useMasterApi.ts";
+import {
+  useItemsQuery,
+  useUpdateItemMutation,
+} from "../../hooks/api/useMasterApi.ts";
 import { useConfirmActiveToggle } from "../../hooks/useConfirmActiveToggle.tsx";
 import { useListControls } from "../../hooks/useListControls.ts";
 import { usePermission } from "../../hooks/usePermission.ts";
@@ -104,7 +110,9 @@ const ItemsPage: FC = () => {
     ...(canManage
       ? [
           {
-            title: <Typography.Text className="sr-only">Actions</Typography.Text>,
+            title: (
+              <Typography.Text className="sr-only">Actions</Typography.Text>
+            ),
             key: "actions",
             align: "right" as const,
             render: (_: unknown, item: Item) => (
@@ -117,7 +125,11 @@ const ItemsPage: FC = () => {
                     name: item.name,
                     isActive: item.isActive,
                     onConfirm: (isActive, successMessage) =>
-                      update.mutateAsync({ id: item.id, input: { isActive }, successMessage }),
+                      update.mutateAsync({
+                        id: item.id,
+                        input: { isActive },
+                        successMessage,
+                      }),
                   })
                 }
               />
@@ -172,7 +184,9 @@ const ItemsPage: FC = () => {
             rowKey="id"
             columns={columns}
             dataSource={items.data?.items}
-            loading={items.isPending || (items.isFetching && items.isPlaceholderData)}
+            loading={
+              items.isPending || (items.isFetching && items.isPlaceholderData)
+            }
             scroll={{ x: "max-content" }}
             rowClassName={(item) => (item.isActive ? "" : "list-row-inactive")}
             pagination={{
@@ -188,7 +202,9 @@ const ItemsPage: FC = () => {
               emptyText: (
                 <Empty
                   image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  description={list.filtered ? "No items match" : "No items yet"}
+                  description={
+                    list.filtered ? "No items match" : "No items yet"
+                  }
                 />
               ),
             }}

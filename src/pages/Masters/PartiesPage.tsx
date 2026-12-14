@@ -9,7 +9,10 @@ import {
 } from "antd";
 import { useState, type FC } from "react";
 import CodeTag from "../../components/common/CodeTag.tsx";
-import { ActiveSelect, SearchInput } from "../../components/common/ListFilters.tsx";
+import {
+  ActiveSelect,
+  SearchInput,
+} from "../../components/common/ListFilters.tsx";
 import ListPanel from "../../components/common/ListPanel.tsx";
 import PageHeader from "../../components/common/PageHeader.tsx";
 import RowActions from "../../components/common/RowActions.tsx";
@@ -28,10 +31,14 @@ import "./Masters.scss";
 
 const PAGE_SIZE = 20;
 
-const COPY: Record<PartyType, { title: string; description: string; noun: string }> = {
+const COPY: Record<
+  PartyType,
+  { title: string; description: string; noun: string }
+> = {
   customer: {
     title: "Customers",
-    description: "Who you sell to: their contact details and how much credit they get.",
+    description:
+      "Who you sell to: their contact details and how much credit they get.",
     noun: "customer",
   },
   supplier: {
@@ -95,7 +102,8 @@ const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
       title: "TRN",
       dataIndex: "trn",
       responsive: ["lg"],
-      render: (trn: string) => trn || <Typography.Text type="secondary">—</Typography.Text>,
+      render: (trn: string) =>
+        trn || <Typography.Text type="secondary">—</Typography.Text>,
     },
     {
       title: "Credit limit",
@@ -106,7 +114,9 @@ const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
         limit === null ? (
           <Typography.Text type="secondary">No limit</Typography.Text>
         ) : (
-          <Typography.Text className="list-amount">{formatAmount(limit)}</Typography.Text>
+          <Typography.Text className="list-amount">
+            {formatAmount(limit)}
+          </Typography.Text>
         ),
     },
     {
@@ -118,7 +128,9 @@ const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
     ...(canManage
       ? [
           {
-            title: <Typography.Text className="sr-only">Actions</Typography.Text>,
+            title: (
+              <Typography.Text className="sr-only">Actions</Typography.Text>
+            ),
             key: "actions",
             align: "right" as const,
             render: (_: unknown, party: Party) => (
@@ -131,7 +143,11 @@ const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
                     name: party.name,
                     isActive: party.isActive,
                     onConfirm: (isActive, successMessage) =>
-                      update.mutateAsync({ id: party.id, input: { isActive }, successMessage }),
+                      update.mutateAsync({
+                        id: party.id,
+                        input: { isActive },
+                        successMessage,
+                      }),
                   })
                 }
               />
@@ -186,9 +202,14 @@ const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
             rowKey="id"
             columns={columns}
             dataSource={parties.data?.parties}
-            loading={parties.isPending || (parties.isFetching && parties.isPlaceholderData)}
+            loading={
+              parties.isPending ||
+              (parties.isFetching && parties.isPlaceholderData)
+            }
             scroll={{ x: "max-content" }}
-            rowClassName={(party) => (party.isActive ? "" : "list-row-inactive")}
+            rowClassName={(party) =>
+              party.isActive ? "" : "list-row-inactive"
+            }
             pagination={{
               current: list.page,
               pageSize: PAGE_SIZE,
@@ -203,7 +224,9 @@ const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
                 <Empty
                   image={Empty.PRESENTED_IMAGE_SIMPLE}
                   description={
-                    list.filtered ? `No ${copy.title.toLowerCase()} match` : `No ${copy.title.toLowerCase()} yet`
+                    list.filtered
+                      ? `No ${copy.title.toLowerCase()} match`
+                      : `No ${copy.title.toLowerCase()} yet`
                   }
                 />
               ),

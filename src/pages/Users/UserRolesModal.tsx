@@ -80,7 +80,8 @@ const UserRolesModal: FC<UserRolesModalProps> = ({ open, user, onClose }) => {
     const groups = new Map<string, CompanyGroup>();
     const add = (company: { id: string; name: string }, row: BranchRow) => {
       const group = groups.get(company.id) ?? { ...company, branches: [] };
-      if (!group.branches.some((item) => item.id === row.id)) group.branches.push(row);
+      if (!group.branches.some((item) => item.id === row.id))
+        group.branches.push(row);
       groups.set(company.id, group);
     };
     for (const branch of branches) {
@@ -94,10 +95,7 @@ const UserRolesModal: FC<UserRolesModalProps> = ({ open, user, onClose }) => {
     return [...groups.values()];
   }, [branches, user]);
 
-  const initial = useMemo(
-    () => toRoleDraft(user?.assignments ?? []),
-    [user],
-  );
+  const initial = useMemo(() => toRoleDraft(user?.assignments ?? []), [user]);
 
   // The user's current roles every time it opens.
   useEffect(() => {
@@ -139,7 +137,10 @@ const UserRolesModal: FC<UserRolesModalProps> = ({ open, user, onClose }) => {
       optionRender={(option) => (
         <div className="user-roles-option">
           <Typography.Text>{option.data.label}</Typography.Text>
-          <Typography.Text type="secondary" className="user-roles-option-description">
+          <Typography.Text
+            type="secondary"
+            className="user-roles-option-description"
+          >
             {option.data.description}
           </Typography.Text>
         </div>
@@ -161,7 +162,12 @@ const UserRolesModal: FC<UserRolesModalProps> = ({ open, user, onClose }) => {
       onCancel={onClose}
       width={620}
     >
-      <Form form={form} name="userRoles" disabled={saving} className="user-roles-form">
+      <Form
+        form={form}
+        name="userRoles"
+        disabled={saving}
+        className="user-roles-form"
+      >
         <div className="user-roles-section">
           <div className="user-roles-section-head">
             <div className="user-roles-section-icon" aria-hidden="true">
@@ -169,7 +175,10 @@ const UserRolesModal: FC<UserRolesModalProps> = ({ open, user, onClose }) => {
             </div>
             <div className="user-roles-section-text">
               <Typography.Text strong>Every branch</Typography.Text>
-              <Typography.Text type="secondary" className="user-roles-section-hint">
+              <Typography.Text
+                type="secondary"
+                className="user-roles-section-hint"
+              >
                 Applies in all branches, including ones added later.
               </Typography.Text>
             </div>
@@ -186,7 +195,10 @@ const UserRolesModal: FC<UserRolesModalProps> = ({ open, user, onClose }) => {
             </div>
             <div className="user-roles-section-text">
               <Typography.Text strong>Per branch</Typography.Text>
-              <Typography.Text type="secondary" className="user-roles-section-hint">
+              <Typography.Text
+                type="secondary"
+                className="user-roles-section-hint"
+              >
                 Adds to the global role in that branch only.
               </Typography.Text>
             </div>
@@ -199,7 +211,10 @@ const UserRolesModal: FC<UserRolesModalProps> = ({ open, user, onClose }) => {
           ) : (
             companies.map((company) => (
               <div key={company.id} className="user-roles-company">
-                <Typography.Text type="secondary" className="user-roles-company-name">
+                <Typography.Text
+                  type="secondary"
+                  className="user-roles-company-name"
+                >
                   {company.name}
                 </Typography.Text>
                 {company.branches.map((branch) => (
@@ -211,7 +226,9 @@ const UserRolesModal: FC<UserRolesModalProps> = ({ open, user, onClose }) => {
                       <Typography.Text ellipsis={{ tooltip: branch.name }}>
                         {branch.name}
                       </Typography.Text>
-                      {branch.inactive && <Tag className="user-roles-inactive">Inactive</Tag>}
+                      {branch.inactive && (
+                        <Tag className="user-roles-inactive">Inactive</Tag>
+                      )}
                     </div>
                     <Form.Item name={["branches", branch.id]} noStyle>
                       {roleSelect("No role")}

@@ -12,7 +12,10 @@ import {
 } from "antd";
 import { useMemo, useState, type FC } from "react";
 import CodeTag from "../../components/common/CodeTag.tsx";
-import { ActiveSelect, SearchInput } from "../../components/common/ListFilters.tsx";
+import {
+  ActiveSelect,
+  SearchInput,
+} from "../../components/common/ListFilters.tsx";
 import ListPanel from "../../components/common/ListPanel.tsx";
 import PageHeader from "../../components/common/PageHeader.tsx";
 import RowActions from "../../components/common/RowActions.tsx";
@@ -136,7 +139,9 @@ const AccountsPage: FC = () => {
     ...(canManage
       ? [
           {
-            title: <Typography.Text className="sr-only">Actions</Typography.Text>,
+            title: (
+              <Typography.Text className="sr-only">Actions</Typography.Text>
+            ),
             key: "actions",
             align: "right" as const,
             render: (_: unknown, account: Account) => (
@@ -144,7 +149,9 @@ const AccountsPage: FC = () => {
                 name={account.name}
                 isActive={account.isActive}
                 onEdit={() => setFormTarget(account)}
-                lockedReason={account.isSystem ? "System accounts stay active" : undefined}
+                lockedReason={
+                  account.isSystem ? "System accounts stay active" : undefined
+                }
                 onToggleActive={() =>
                   confirmToggle({
                     name: account.name,
@@ -198,7 +205,10 @@ const AccountsPage: FC = () => {
             label: (
               <div className="accounts-group-option">
                 <Typography.Text>{label}</Typography.Text>
-                <Typography.Text type="secondary" className="accounts-group-count">
+                <Typography.Text
+                  type="secondary"
+                  className="accounts-group-count"
+                >
                   {countByGroup.get(value) ?? 0}
                 </Typography.Text>
               </div>
@@ -226,7 +236,9 @@ const AccountsPage: FC = () => {
             status="error"
             title="Couldn't load accounts"
             subTitle={accounts.error.message}
-            extra={<Button onClick={() => accounts.refetch()}>Try again</Button>}
+            extra={
+              <Button onClick={() => accounts.refetch()}>Try again</Button>
+            }
           />
         ) : (
           <Table<Account>
@@ -236,7 +248,9 @@ const AccountsPage: FC = () => {
             loading={accounts.isPending}
             pagination={false}
             scroll={{ x: "max-content" }}
-            rowClassName={(account) => (account.isActive ? "" : "list-row-inactive")}
+            rowClassName={(account) =>
+              account.isActive ? "" : "list-row-inactive"
+            }
             locale={{
               emptyText: (
                 <Empty

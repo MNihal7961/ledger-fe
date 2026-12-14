@@ -106,7 +106,10 @@ const RolesPage: FC = () => {
   const confirm = useConfirmDialog();
   const [draft, setDraft] = useState<RoleDraft>({});
 
-  const roles = useMemo(() => sortRoles(rolesQuery.data ?? []), [rolesQuery.data]);
+  const roles = useMemo(
+    () => sortRoles(rolesQuery.data ?? []),
+    [rolesQuery.data],
+  );
   const groups = useMemo(
     () => groupPermissions(permissionsQuery.data ?? []),
     [permissionsQuery.data],
@@ -210,7 +213,9 @@ const RolesPage: FC = () => {
           <div className="roles-cards">
             {roles.map((role) => {
               const count = effectivePermissions(role, draft).length;
-              const changed = changes.some((change) => change.role.id === role.id);
+              const changed = changes.some(
+                (change) => change.role.id === role.id,
+              );
               return (
                 <div key={role.id} className="roles-card">
                   <div className="roles-card-top">
@@ -222,7 +227,11 @@ const RolesPage: FC = () => {
                       }
                       aria-hidden="true"
                     >
-                      {role.editable ? <SafetyCertificateOutlined /> : <LockOutlined />}
+                      {role.editable ? (
+                        <SafetyCertificateOutlined />
+                      ) : (
+                        <LockOutlined />
+                      )}
                     </div>
                     <Typography.Text strong className="roles-card-name">
                       {role.name}
@@ -237,7 +246,10 @@ const RolesPage: FC = () => {
                       )
                     )}
                   </div>
-                  <Typography.Text type="secondary" className="roles-card-description">
+                  <Typography.Text
+                    type="secondary"
+                    className="roles-card-description"
+                  >
                     {role.description}
                   </Typography.Text>
                   <div className="roles-card-meter" aria-hidden="true">
@@ -246,7 +258,10 @@ const RolesPage: FC = () => {
                       style={{ width: total ? `${(count / total) * 100}%` : 0 }}
                     />
                   </div>
-                  <Typography.Text type="secondary" className="roles-card-count">
+                  <Typography.Text
+                    type="secondary"
+                    className="roles-card-count"
+                  >
                     {count} of {total} permissions
                   </Typography.Text>
                 </div>
@@ -260,7 +275,10 @@ const RolesPage: FC = () => {
                 <Typography.Title level={5} className="roles-panel-title">
                   Permissions by role
                 </Typography.Title>
-                <Typography.Text type="secondary" className="roles-panel-description">
+                <Typography.Text
+                  type="secondary"
+                  className="roles-panel-description"
+                >
                   Tick what each role may do. A module's row turns all of its
                   permissions on or off at once.
                 </Typography.Text>
@@ -276,11 +294,15 @@ const RolesPage: FC = () => {
                   <div className="roles-legend-swatch roles-legend-locked">
                     <CheckOutlined />
                   </div>
-                  <Typography.Text type="secondary">Always (Admin)</Typography.Text>
+                  <Typography.Text type="secondary">
+                    Always (Admin)
+                  </Typography.Text>
                 </div>
                 <div className="roles-legend-item">
                   <div className="roles-legend-swatch roles-legend-changed" />
-                  <Typography.Text type="secondary">Not saved yet</Typography.Text>
+                  <Typography.Text type="secondary">
+                    Not saved yet
+                  </Typography.Text>
                 </div>
               </div>
             </div>
@@ -294,19 +316,32 @@ const RolesPage: FC = () => {
               >
                 <div className="roles-grid-row roles-grid-head" role="row">
                   <div className="roles-grid-label" role="columnheader">
-                    <Typography.Text type="secondary" className="roles-grid-head-text">
+                    <Typography.Text
+                      type="secondary"
+                      className="roles-grid-head-text"
+                    >
                       Permission
                     </Typography.Text>
                   </div>
                   {roles.map((role) => (
-                    <div key={role.id} className="roles-grid-role" role="columnheader">
+                    <div
+                      key={role.id}
+                      className="roles-grid-role"
+                      role="columnheader"
+                    >
                       <div className="roles-grid-role-name">
                         {!role.editable && (
-                          <LockOutlined className="roles-grid-lock" aria-label="Locked" />
+                          <LockOutlined
+                            className="roles-grid-lock"
+                            aria-label="Locked"
+                          />
                         )}
                         <Typography.Text strong>{role.name}</Typography.Text>
                       </div>
-                      <Typography.Text type="secondary" className="roles-grid-role-count">
+                      <Typography.Text
+                        type="secondary"
+                        className="roles-grid-role-count"
+                      >
                         {effectivePermissions(role, draft).length} of {total}
                       </Typography.Text>
                     </div>
@@ -316,31 +351,61 @@ const RolesPage: FC = () => {
                 {groups.map(({ module, permissions }) => {
                   const keys = permissions.map((item) => item.key);
                   return (
-                    <div key={module.key} className="roles-grid-group" role="rowgroup">
-                      <div className="roles-grid-row roles-grid-module" role="row">
+                    <div
+                      key={module.key}
+                      className="roles-grid-group"
+                      role="rowgroup"
+                    >
+                      <div
+                        className="roles-grid-row roles-grid-module"
+                        role="row"
+                      >
                         <div className="roles-grid-label" role="rowheader">
-                          <div className="roles-grid-module-icon" aria-hidden="true">
+                          <div
+                            className="roles-grid-module-icon"
+                            aria-hidden="true"
+                          >
                             {module.icon}
                           </div>
-                          <Typography.Text strong className="roles-grid-module-name">
+                          <Typography.Text
+                            strong
+                            className="roles-grid-module-name"
+                          >
                             {module.label}
                           </Typography.Text>
-                          <Typography.Text type="secondary" className="roles-grid-module-count">
+                          <Typography.Text
+                            type="secondary"
+                            className="roles-grid-module-count"
+                          >
                             {permissions.length}
                           </Typography.Text>
                         </div>
                         {roles.map((role) => {
                           if (!role.editable) {
                             return (
-                              <div key={role.id} className="roles-grid-cell" role="cell">
-                                <LockedTick label={`${role.name}: every ${module.label} permission, always`} />
+                              <div
+                                key={role.id}
+                                className="roles-grid-cell"
+                                role="cell"
+                              >
+                                <LockedTick
+                                  label={`${role.name}: every ${module.label} permission, always`}
+                                />
                               </div>
                             );
                           }
-                          const granted = new Set(effectivePermissions(role, draft));
-                          const have = keys.filter((key) => granted.has(key)).length;
+                          const granted = new Set(
+                            effectivePermissions(role, draft),
+                          );
+                          const have = keys.filter((key) =>
+                            granted.has(key),
+                          ).length;
                           return (
-                            <div key={role.id} className="roles-grid-cell" role="cell">
+                            <div
+                              key={role.id}
+                              className="roles-grid-cell"
+                              role="cell"
+                            >
                               <Checkbox
                                 checked={have === keys.length}
                                 indeterminate={have > 0 && have < keys.length}
@@ -356,7 +421,11 @@ const RolesPage: FC = () => {
                       </div>
 
                       {permissions.map((permission) => (
-                        <div key={permission.key} className="roles-grid-row" role="row">
+                        <div
+                          key={permission.key}
+                          className="roles-grid-row"
+                          role="row"
+                        >
                           <div
                             className="roles-grid-label roles-grid-permission"
                             role="rowheader"
@@ -368,22 +437,31 @@ const RolesPage: FC = () => {
                               type="secondary"
                               className="roles-grid-permission-key"
                             >
-                              {actionLabel(permission.action)} · {permission.key}
+                              {actionLabel(permission.action)} ·{" "}
+                              {permission.key}
                             </Typography.Text>
                           </div>
                           {roles.map((role) => {
                             if (!role.editable) {
                               return (
-                                <div key={role.id} className="roles-grid-cell" role="cell">
-                                  <LockedTick label={`${role.name}: ${permission.description}, always`} />
+                                <div
+                                  key={role.id}
+                                  className="roles-grid-cell"
+                                  role="cell"
+                                >
+                                  <LockedTick
+                                    label={`${role.name}: ${permission.description}, always`}
+                                  />
                                 </div>
                               );
                             }
-                            const checked = effectivePermissions(role, draft).includes(
-                              permission.key,
-                            );
+                            const checked = effectivePermissions(
+                              role,
+                              draft,
+                            ).includes(permission.key);
                             const changed =
-                              checked !== role.permissions.includes(permission.key);
+                              checked !==
+                              role.permissions.includes(permission.key);
                             return (
                               <div
                                 key={role.id}
@@ -398,7 +476,11 @@ const RolesPage: FC = () => {
                                   checked={checked}
                                   disabled={saving}
                                   onChange={(event) =>
-                                    toggle(role, [permission.key], event.target.checked)
+                                    toggle(
+                                      role,
+                                      [permission.key],
+                                      event.target.checked,
+                                    )
                                   }
                                   aria-label={`${role.name}: ${permission.description}`}
                                 />
@@ -418,9 +500,13 @@ const RolesPage: FC = () => {
             <div className="roles-savebar" role="status">
               <div className="roles-savebar-text">
                 <Typography.Text strong>
-                  {changeCount} unsaved {changeCount === 1 ? "change" : "changes"}
+                  {changeCount} unsaved{" "}
+                  {changeCount === 1 ? "change" : "changes"}
                 </Typography.Text>
-                <Typography.Text type="secondary" className="roles-savebar-roles">
+                <Typography.Text
+                  type="secondary"
+                  className="roles-savebar-roles"
+                >
                   {joinNames(changes.map(({ role }) => role.name))}
                 </Typography.Text>
               </div>

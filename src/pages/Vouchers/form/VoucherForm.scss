@@ -4,7 +4,6 @@
 // The form lives in a drawer whose width isn't the screen's (half of it on
 // desktop), so its layout follows the form's own width: container queries.
 $form-narrow: 575.98px; // phone-sized: stacked fields
-$form-medium: 719.98px; // ledger entries and totals stack
 $form-compact: 959.98px; // item and journal rows become labelled cards
 
 .voucher-drawer .ant-drawer-body,
@@ -349,19 +348,21 @@ $form-compact: 959.98px; // item and journal rows become labelled cards
 
 // ---- Ledger preview and totals ----
 
-.voucher-form-summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
-  gap: 16px;
-  align-items: start;
-
-  @container voucher-form (max-width: #{$form-medium}) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+// Totals sit at the foot of the items panel, right-aligned like an invoice's.
+.voucher-form-totals {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
 }
 
-.voucher-form-summary-single {
-  grid-template-columns: minmax(0, 1fr);
+.voucher-form-totals .voucher-totals {
+  width: 100%;
+  max-width: 340px;
+
+  @container voucher-form (max-width: #{$form-narrow}) {
+    max-width: none;
+  }
 }
 
 .voucher-form-stale {

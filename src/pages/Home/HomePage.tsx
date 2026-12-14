@@ -173,7 +173,9 @@ const HomePage: FC = () => {
   // branch only global roles count, as on the server.
   const roleNames = activeBranch
     ? activeBranch.roles
-    : roles.filter((role) => role.scope === "global").map((role) => role.role.name);
+    : roles
+        .filter((role) => role.scope === "global")
+        .map((role) => role.role.name);
   const permissions = activeBranch
     ? activeBranch.permissions
     : [
@@ -183,8 +185,7 @@ const HomePage: FC = () => {
             .flatMap((role) => role.permissions),
         ),
       ];
-  const moduleCount = new Set(permissions.map((key) => key.split(".")[0]))
-    .size;
+  const moduleCount = new Set(permissions.map((key) => key.split(".")[0])).size;
 
   const shortcuts = SHORTCUTS.filter((shortcut) => {
     const link = NAV_LINKS.find((item) => item.path === shortcut.path);

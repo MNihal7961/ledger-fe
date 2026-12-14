@@ -13,7 +13,7 @@ import type {
   UpdatePartyRequest,
 } from "../../interface/master.ts";
 import { ApiError } from "../../services/api/ApiError.ts";
-import { applyFieldErrors } from "../../utils/formErrors.ts";
+import { applyFieldErrors, validateForm } from "../../utils/formErrors.ts";
 import { formatAmount, normalizeAmount } from "../../utils/money.ts";
 
 interface PartyFormValues {
@@ -26,7 +26,15 @@ interface PartyFormValues {
   creditLimit: string;
 }
 
-const FIELDS = ["code", "name", "email", "phone", "trn", "address", "creditLimit"] as const;
+const FIELDS = [
+  "code",
+  "name",
+  "email",
+  "phone",
+  "trn",
+  "address",
+  "creditLimit",
+] as const;
 const TEXT_FIELDS = ["name", "email", "phone", "trn", "address"] as const;
 
 const EMPTY: PartyFormValues = {
@@ -51,7 +59,12 @@ interface PartyFormModalProps {
 }
 
 /** Create or edit a customer or supplier: contact details and credit limit. */
-const PartyFormModal: FC<PartyFormModalProps> = ({ open, type, party, onClose }) => {
+const PartyFormModal: FC<PartyFormModalProps> = ({
+  open,
+  type,
+  party,
+  onClose,
+}) => {
   const [form] = Form.useForm<PartyFormValues>();
   const create = useCreatePartyMutation();
   const update = useUpdatePartyMutation();
@@ -62,14 +75,16 @@ const PartyFormModal: FC<PartyFormModalProps> = ({ open, type, party, onClose })
     if (!open) return;
     form.resetFields();
     form.setFieldsValue(
-      party ? { ...EMPTY, ...party, creditLimit: party.creditLimit ?? "" } : EMPTY,
+      party
+        ? { ...EMPTY, ...party, creditLimit: party.creditLimit ?? "" }
+        : EMPTY,
     );
   }, [open, party, form]);
 
   const handleOk = async () => {
     let values: PartyFormValues;
     try {
-      values = await form.validateFields();
+      values = await validateForm(form);
     } catch {
       return;
     }
@@ -83,7 +98,8 @@ const PartyFormModal: FC<PartyFormModalProps> = ({ open, type, party, onClose })
           if (value !== party[key]) changes[key] = value;
         }
         // "50000" and "50000.00" are the same limit: compare them formatted, as strings.
-        const asText = (value: string | null) => (value === null ? null : formatAmount(value));
+        const asText = (value: string | null) =>
+          value === null ? null : formatAmount(value);
         if (asText(creditLimit) !== asText(party.creditLimit)) {
           changes.creditLimit = creditLimit;
         }
@@ -111,17 +127,40 @@ const PartyFormModal: FC<PartyFormModalProps> = ({ open, type, party, onClose })
   return (
     <FormModal
       open={open}
-      icon={party ? <EditOutlined /> : type === "customer" ? <UserAddOutlined /> : <ShopOutlined />}
+      icon={
+        party ? (
+          <EditOutlined />
+        ) : type === "customer" ? (
+          <UserAddOutlined />
+        ) : (
+          <ShopOutlined />
+        )
+      }
       title={party ? `Edit ${party.name}` : `New ${noun}`}
-      description={party ? "The code can't be changed." : "The code can't be changed later."}
+      description={
+        party
+          ? "The code can't be changed."
+          : "The code can't be changed later."
+      }
       okText={party ? "Save changes" : `Create ${noun}`}
       saving={saving}
       onOk={handleOk}
       onCancel={onClose}
     >
-      <Form form={form} name="party" layout="vertical" requiredMark="optional" disabled={saving}>
+      <Form
+        form={form}
+        name="party"
+        layout="vertical"
+        requiredMark="optional"
+        disabled={saving}
+      >
         <div className="form-modal-grid">
-          <Form.Item name="code" label="Code" normalize={toUpperCase} rules={codeRules(20)}>
+          <Form.Item
+            name="code"
+            label="Code"
+            normalize={toUpperCase}
+            rules={codeRules(20)}
+          >
             <Input
               placeholder={type === "customer" ? "C010" : "S010"}
               maxLength={20}
@@ -152,7 +191,11 @@ const PartyFormModal: FC<PartyFormModalProps> = ({ open, type, party, onClose })
               { max: 150, message: "At most 150 characters" },
             ]}
           >
-            <Input placeholder={type === "customer" ? "Al Noor Trading" : "Desert Wholesale"} />
+            <Input
+              placeholder={
+                type === "customer" ? "Al Noor Trading" : "Desert Wholesale"
+              }
+            />
           </Form.Item>
 
           <Form.Item
