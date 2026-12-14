@@ -3,6 +3,7 @@ import type {
   PagedListParams,
 } from "../../interface/master.ts";
 import type { ListUsersParams } from "../../interface/user.ts";
+import type { NextVoucherNumberParams } from "../../interface/voucher.ts";
 
 export const queryKeys = {
   myBranches: ["branches", "mine"] as const,
@@ -27,4 +28,7 @@ export const queryKeys = {
   periods: ["periods"] as const,
   lockDate: ["periods", "lockDate"] as const,
   periodCheck: (date: string) => ["periods", "check", date] as const,
+  vouchers: ["vouchers"] as const,
+  nextVoucherNumber: (params: NextVoucherNumberParams) =>
+    ["vouchers", "next-number", params] as const,
 };
