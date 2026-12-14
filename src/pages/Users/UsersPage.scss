@@ -1,0 +1,166 @@
+@use "../../styles/breakpoints" as *;
+@use "../../styles/mixins" as *;
+
+.users-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 16px;
+  }
+}
+
+.users-panel {
+  @include surface;
+  min-width: 0;
+  overflow: hidden;
+
+  .ant-table {
+    border-radius: 0;
+  }
+
+  .ant-table-pagination.ant-pagination {
+    margin: 0;
+    padding: 14px 24px;
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+// ---- Title, search and status filter above the table ----
+
+.users-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-border);
+
+  @media (max-width: $screen-xs-max) {
+    padding: 16px;
+  }
+}
+
+.users-toolbar-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.users-toolbar-title {
+  margin: 0;
+}
+
+.users-count {
+  margin-inline-end: 0;
+  border-radius: 999px;
+}
+
+.users-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  @media (max-width: $screen-xs-max) {
+    width: 100%;
+  }
+}
+
+.users-search {
+  width: 260px;
+
+  @media (max-width: $screen-xs-max) {
+    flex: 1 1 100%;
+    width: auto;
+  }
+}
+
+.users-search-icon {
+  color: var(--color-muted);
+}
+
+.users-status-filter {
+  width: 160px;
+
+  @media (max-width: $screen-xs-max) {
+    flex: 1;
+  }
+}
+
+// ---- Table cells ----
+
+.users-cell-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+}
+
+.users-avatar {
+  flex-shrink: 0;
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary-active));
+}
+
+.users-cell-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.users-cell-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.users-cell-sub {
+  font-size: 12px;
+}
+
+.users-you {
+  margin-inline-end: 0;
+}
+
+.users-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 420px;
+}
+
+.users-role {
+  margin-inline-end: 0;
+}
+
+.users-no-roles {
+  font-size: 13px;
+}
+
+.users-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+// Phones: the Roles button goes; "Manage roles" in the menu stays.
+.users-roles-button {
+  @media (max-width: $screen-xs-max) {
+    display: none;
+  }
+}
+
+.users-roles-menu-item {
+  @media (min-width: $screen-xs-max) {
+    display: none;
+  }
+}
+
+// Inactive and suspended users are greyed out.
+.users-row-inactive .users-cell-main {
+  opacity: 0.6;
+}
