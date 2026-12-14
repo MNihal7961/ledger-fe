@@ -1,18 +1,189 @@
+@use "../../styles/breakpoints" as *;
+@use "../../styles/mixins" as *;
+
 .home-page {
-  max-width: 960px;
-}
-
-// Colours and weight come from antd Typography; only spacing here.
-.home-page-title {
-  margin: 0 0 4px;
-}
-
-.home-page-subtitle {
-  margin: 0 0 24px;
-}
-
-.home-page-permissions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  flex-direction: column;
+  gap: 28px;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 20px;
+  }
+}
+
+// ---- Coloured icon tile, shared by stats and shortcuts ----
+
+.home-tone-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-size: 18px;
+  // The tint is the icon colour at 10%, so each tone needs only one colour.
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.home-tone-blue {
+  color: var(--color-primary);
+}
+
+.home-tone-green {
+  color: var(--color-success);
+}
+
+.home-tone-amber {
+  color: var(--color-warning);
+}
+
+.home-tone-violet {
+  color: #7c3aed;
+}
+
+.home-tone-slate {
+  color: var(--color-muted);
+}
+
+// ---- Stat tiles: four across, two on tablets, one on phones ----
+
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: $screen-md-max) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: $screen-xs-max) {
+    gap: 12px;
+  }
+}
+
+// On phones the icon sits above the text so two tiles fit side by side.
+.home-stat {
+  @include surface;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 20px;
+
+  @media (max-width: $screen-xs-max) {
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+  }
+}
+
+.home-stat-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home-stat-label {
+  font-size: 13px;
+}
+
+.home-stat-value {
+  font-size: 18px;
+  line-height: 1.4;
+
+  @media (max-width: $screen-xs-max) {
+    font-size: 15px;
+  }
+}
+
+.home-stat-hint {
+  font-size: 12px;
+}
+
+// ---- Titled section without a panel around it ----
+
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.home-section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.home-section-title {
+  margin: 0;
+}
+
+.home-section-description {
+  font-size: 13px;
+}
+
+// ---- Shortcut links ----
+
+.home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.home-shortcut {
+  @include surface;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-primary);
+    box-shadow: 0 4px 14px rgb(37 99 235 / 0.1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.home-shortcut-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.home-shortcut-description {
+  font-size: 13px;
+}
+
+.home-shortcut-arrow {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--color-muted);
+  transition:
+    transform 0.15s ease,
+    color 0.15s ease;
+}
+
+.home-shortcut:hover .home-shortcut-arrow,
+.home-shortcut:focus-visible .home-shortcut-arrow {
+  color: var(--color-primary);
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-shortcut,
+  .home-shortcut-arrow {
+    transition: none;
+  }
 }
