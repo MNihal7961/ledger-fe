@@ -1,14 +1,11 @@
-import { Typography } from 'antd'
 import type { FC } from 'react'
-import AppLogo from './AppLogo.tsx'
+import AppWordmark from './AppWordmark.tsx'
 import './FullPageLoader.scss'
 
+/** Shown while the app checks the session on load: logo plus an indeterminate bar. */
 const FullPageLoader: FC = () => (
   <div className="full-page-loader" role="status" aria-label="Loading">
-    <div className="full-page-loader-brand" aria-hidden="true">
-      <AppLogo size={48} />
-      <Typography.Text className="full-page-loader-name">edger</Typography.Text>
-    </div>
+    <AppWordmark size={48} className="full-page-loader-brand" />
 
     <div className="full-page-loader-track" aria-hidden="true">
       <div className="full-page-loader-bar" />

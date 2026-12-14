@@ -9,18 +9,8 @@
 }
 
 .full-page-loader-brand {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  animation: full-page-loader-pulse 1.6s ease-in-out infinite;
-}
-
-.full-page-loader-name {
-  font-size: 32px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.5px;
   color: var(--color-foreground);
+  animation: full-page-loader-pulse 1.6s ease-in-out infinite;
 }
 
 .full-page-loader-track {
