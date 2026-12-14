@@ -101,7 +101,11 @@
 .users-avatar {
   flex-shrink: 0;
   font-weight: 600;
-  background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary-active));
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-hover),
+    var(--color-primary-active)
+  );
 }
 
 .users-cell-text {

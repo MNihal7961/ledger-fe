@@ -96,10 +96,7 @@ const ChangePasswordForm: FC = () => {
       </Form.Item>
 
       <div className="change-password-actions">
-        <Button
-          onClick={() => form.resetFields()}
-          disabled={submitting}
-        >
+        <Button onClick={() => form.resetFields()} disabled={submitting}>
           Clear
         </Button>
         <Button type="primary" htmlType="submit" loading={submitting}>

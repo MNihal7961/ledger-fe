@@ -9,7 +9,7 @@ import {
 } from "../../hooks/api/useCompanyApi.ts";
 import type { Branch, UpdateBranchRequest } from "../../interface/company.ts";
 import { ApiError } from "../../services/api/ApiError.ts";
-import { applyFieldErrors } from "../../utils/formErrors.ts";
+import { applyFieldErrors, validateForm } from "../../utils/formErrors.ts";
 
 interface BranchFormValues {
   name: string;
@@ -61,7 +61,7 @@ const BranchFormModal: FC<BranchFormModalProps> = ({
   const handleOk = async () => {
     let values: BranchFormValues;
     try {
-      values = await form.validateFields();
+      values = await validateForm(form);
     } catch {
       return;
     }
@@ -145,7 +145,10 @@ const BranchFormModal: FC<BranchFormModalProps> = ({
               disabled
               value={companyCurrency}
               options={[
-                { value: companyCurrency, label: currencyLabel(companyCurrency) },
+                {
+                  value: companyCurrency,
+                  label: currencyLabel(companyCurrency),
+                },
               ]}
             />
           </Form.Item>

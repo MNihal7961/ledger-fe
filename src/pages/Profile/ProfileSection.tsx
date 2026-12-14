@@ -22,7 +22,10 @@ const ProfileSection: FC<ProfileSectionProps> = ({
         {title}
       </Typography.Title>
       {description && (
-        <Typography.Text type="secondary" className="profile-section-description">
+        <Typography.Text
+          type="secondary"
+          className="profile-section-description"
+        >
           {description}
         </Typography.Text>
       )}

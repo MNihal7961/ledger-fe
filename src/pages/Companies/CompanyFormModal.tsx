@@ -7,12 +7,9 @@ import {
   useCreateCompanyMutation,
   useUpdateCompanyMutation,
 } from "../../hooks/api/useCompanyApi.ts";
-import type {
-  Company,
-  UpdateCompanyRequest,
-} from "../../interface/company.ts";
+import type { Company, UpdateCompanyRequest } from "../../interface/company.ts";
 import { ApiError } from "../../services/api/ApiError.ts";
-import { applyFieldErrors } from "../../utils/formErrors.ts";
+import { applyFieldErrors, validateForm } from "../../utils/formErrors.ts";
 
 interface CompanyFormValues {
   name: string;
@@ -82,7 +79,7 @@ const CompanyFormModal: FC<CompanyFormModalProps> = ({
   const handleOk = async () => {
     let values: CompanyFormValues;
     try {
-      values = await form.validateFields();
+      values = await validateForm(form);
     } catch {
       return; // antd shows the errors under the fields
     }

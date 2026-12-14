@@ -3,6 +3,7 @@ import type { FC } from "react";
 import { usePeriodCheckQuery } from "../../hooks/api/usePeriodApi.ts";
 import type { CalendarDate, PeriodProblem } from "../../interface/period.ts";
 import { formatCalendarDate } from "../../utils/calendarDate.ts";
+import { readableMessage } from "../../utils/readableMessage.ts";
 
 const PROBLEM_HINTS: Record<PeriodProblem, string> = {
   PERIOD_LOCKED:
@@ -69,7 +70,7 @@ const PeriodStatusAlert: FC<PeriodStatusAlertProps> = ({
       showIcon
       className={className}
       title={
-        message?.replace(/\d{4}-\d{2}-\d{2}/g, formatCalendarDate) ??
+        (message && readableMessage(message)) ??
         "Vouchers can't be posted on this date"
       }
       description={reason ? PROBLEM_HINTS[reason] : undefined}

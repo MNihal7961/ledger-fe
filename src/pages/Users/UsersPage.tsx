@@ -91,10 +91,22 @@ const RoleTags: FC<{ assignments: UserAssignment[] }> = ({ assignments }) => {
 /** Status changes offered for a user, as menu items. */
 const statusItems = (status: UserStatus): NonNullable<MenuProps["items"]> => [
   ...(status !== "active"
-    ? [{ key: "status:active", icon: <CheckCircleOutlined />, label: "Activate" }]
+    ? [
+        {
+          key: "status:active",
+          icon: <CheckCircleOutlined />,
+          label: "Activate",
+        },
+      ]
     : []),
   ...(status !== "inactive"
-    ? [{ key: "status:inactive", icon: <PauseCircleOutlined />, label: "Deactivate" }]
+    ? [
+        {
+          key: "status:inactive",
+          icon: <PauseCircleOutlined />,
+          label: "Deactivate",
+        },
+      ]
     : []),
   ...(status !== "suspended"
     ? [
@@ -110,7 +122,12 @@ const statusItems = (status: UserStatus): NonNullable<MenuProps["items"]> => [
 
 const STATUS_CONFIRM: Record<
   UserStatus,
-  { verb: string; done: string; note: string; tone: "primary" | "warning" | "danger" }
+  {
+    verb: string;
+    done: string;
+    note: string;
+    tone: "primary" | "warning" | "danger";
+  }
 > = {
   active: {
     verb: "Activate",
@@ -153,7 +170,9 @@ const UsersPage: FC = () => {
   });
 
   // null = closed; "new" = creating; a user = editing them.
-  const [formTarget, setFormTarget] = useState<ManagedUser | "new" | null>(null);
+  const [formTarget, setFormTarget] = useState<ManagedUser | "new" | null>(
+    null,
+  );
   const [rolesTarget, setRolesTarget] = useState<ManagedUser | null>(null);
 
   const confirmStatus = (user: ManagedUser, next: UserStatus) => {
@@ -234,14 +253,20 @@ const UsersPage: FC = () => {
     ...(canManage
       ? [
           {
-            title: <Typography.Text className="sr-only">Actions</Typography.Text>,
+            title: (
+              <Typography.Text className="sr-only">Actions</Typography.Text>
+            ),
             key: "actions",
             align: "right" as const,
             render: (_: unknown, user: ManagedUser) => {
               const isSelf = user.id === me?.id;
               return (
                 <div className="users-actions">
-                  <Tooltip title={isSelf ? "You can't change your own roles" : undefined}>
+                  <Tooltip
+                    title={
+                      isSelf ? "You can't change your own roles" : undefined
+                    }
+                  >
                     <Button
                       size="small"
                       icon={<SafetyCertificateOutlined />}
@@ -257,7 +282,11 @@ const UsersPage: FC = () => {
                     placement="bottomRight"
                     menu={{
                       items: [
-                        { key: "edit", icon: <EditOutlined />, label: "Edit details" },
+                        {
+                          key: "edit",
+                          icon: <EditOutlined />,
+                          label: "Edit details",
+                        },
                         // Phones hide the Roles button; offer it here instead.
                         ...(isSelf
                           ? []
@@ -370,7 +399,9 @@ const UsersPage: FC = () => {
             rowKey="id"
             columns={columns}
             dataSource={users.data?.users}
-            loading={users.isPending || (users.isFetching && users.isPlaceholderData)}
+            loading={
+              users.isPending || (users.isFetching && users.isPlaceholderData)
+            }
             scroll={{ x: "max-content" }}
             rowClassName={(user) =>
               user.status === "active" ? "" : "users-row-inactive"

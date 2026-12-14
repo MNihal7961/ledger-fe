@@ -20,12 +20,21 @@ import TaxesPage from "../pages/Masters/TaxesPage.tsx";
 import PlaceholderPage from "../pages/Placeholder/PlaceholderPage.tsx";
 import RolesPage from "../pages/Roles/RolesPage.tsx";
 import UsersPage from "../pages/Users/UsersPage.tsx";
+import VoucherDetailPage from "../pages/Vouchers/VoucherDetailPage.tsx";
+import VoucherTypePage from "../pages/Vouchers/VoucherTypePage.tsx";
 import VouchersPage from "../pages/Vouchers/VouchersPage.tsx";
+import { newVoucherPath, VOUCHER_TYPES } from "../config/voucherTypes.tsx";
 import { PATHS } from "./paths.ts";
 
 const PAGES: Record<string, ReactNode> = {
   [PATHS.home]: <HomePage />,
   [PATHS.vouchers]: <VouchersPage />,
+  ...Object.fromEntries(
+    VOUCHER_TYPES.map((type) => [
+      type.path,
+      <VoucherTypePage key={type.code} type={type} />,
+    ]),
+  ),
   [PATHS.companies]: <CompaniesPage />,
   [PATHS.users]: <UsersPage />,
   [PATHS.roles]: <RolesPage />,
@@ -67,6 +76,27 @@ const AppRoutes: FC = () => (
             }
           />
         ))}
+        {VOUCHER_TYPES.flatMap((type) => [
+          // The form is a drawer on the type's page now; keep old links working.
+          <Route
+            key={`${type.code}-new`}
+            path={`${type.path}/new`}
+            element={
+              <RequirePermission permission="voucher.create">
+                <Navigate to={newVoucherPath(type)} replace />
+              </RequirePermission>
+            }
+          />,
+          <Route
+            key={`${type.code}-detail`}
+            path={`${type.path}/:voucherId`}
+            element={
+              <RequirePermission permission="voucher.view">
+                <VoucherDetailPage key={type.code} type={type} />
+              </RequirePermission>
+            }
+          />,
+        ])}
         <Route
           path={`${PATHS.companies}/:companyId`}
           element={

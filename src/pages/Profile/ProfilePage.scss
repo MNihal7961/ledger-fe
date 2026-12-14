@@ -48,7 +48,11 @@
   flex-shrink: 0;
   font-size: 26px;
   font-weight: 600;
-  background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary-active));
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-hover),
+    var(--color-primary-active)
+  );
   box-shadow:
     0 0 0 4px var(--color-surface),
     0 6px 16px rgb(37 99 235 / 0.25);

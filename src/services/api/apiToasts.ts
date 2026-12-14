@@ -1,4 +1,5 @@
 import { toast } from "react-toastify";
+import { readableMessage } from "../../utils/readableMessage.ts";
 import type { ApiError } from "./ApiError.ts";
 
 export const showSuccessToast = (message: string): void => {
@@ -6,7 +7,9 @@ export const showSuccessToast = (message: string): void => {
 };
 
 export const showErrorToast = (error: ApiError): void => {
-  toast.error(error.message, { toastId: `error:${error.code}` });
+  toast.error(readableMessage(error.message), {
+    toastId: `error:${error.code}`,
+  });
 };
 
 export const showSessionEndedToast = (

@@ -22,7 +22,10 @@ const PlaceholderPage: FC<{ link: RoutedNavLink }> = ({ link }) => {
         <Typography.Title level={4} className="placeholder-page-title">
           Coming soon
         </Typography.Title>
-        <Typography.Paragraph type="secondary" className="placeholder-page-text">
+        <Typography.Paragraph
+          type="secondary"
+          className="placeholder-page-text"
+        >
           {link.label} is planned but hasn't been built yet. Check back soon.
         </Typography.Paragraph>
         <Button

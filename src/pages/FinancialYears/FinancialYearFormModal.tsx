@@ -16,7 +16,7 @@ import {
   suggestNextYear,
   suggestYearCode,
 } from "../../utils/financialYears.ts";
-import { applyFieldErrors } from "../../utils/formErrors.ts";
+import { applyFieldErrors, validateForm } from "../../utils/formErrors.ts";
 
 interface YearFormValues {
   code: string;
@@ -86,7 +86,7 @@ const FinancialYearFormModal: FC<FinancialYearFormModalProps> = ({
   const handleOk = async () => {
     let values: YearFormValues;
     try {
-      values = await form.validateFields();
+      values = await validateForm(form);
     } catch {
       return;
     }

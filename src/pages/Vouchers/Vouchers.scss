@@ -198,3 +198,32 @@
     transition: none;
   }
 }
+
+// ---- A voucher type's page ----
+
+.voucher-type-start {
+  @include surface;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+
+  @media (max-width: $screen-xs-max) {
+    padding: 16px;
+  }
+}
+
+.voucher-type-start-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.voucher-type-start-next.ant-typography {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}

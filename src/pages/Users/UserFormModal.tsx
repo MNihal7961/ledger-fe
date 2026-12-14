@@ -14,7 +14,7 @@ import type {
   UserStatus,
 } from "../../interface/user.ts";
 import { ApiError } from "../../services/api/ApiError.ts";
-import { applyFieldErrors } from "../../utils/formErrors.ts";
+import { applyFieldErrors, validateForm } from "../../utils/formErrors.ts";
 import { passwordRules } from "../../utils/password.ts";
 
 interface UserFormValues {
@@ -64,7 +64,13 @@ const UserFormModal: FC<UserFormModalProps> = ({
     form.resetFields();
     form.setFieldsValue(
       user
-        ? { ...EMPTY, name: user.name, email: user.email, phone: user.phone ?? "", status: user.status }
+        ? {
+            ...EMPTY,
+            name: user.name,
+            email: user.email,
+            phone: user.phone ?? "",
+            status: user.status,
+          }
         : EMPTY,
     );
   }, [open, user, form]);
@@ -72,7 +78,7 @@ const UserFormModal: FC<UserFormModalProps> = ({
   const handleOk = async () => {
     let values: UserFormValues;
     try {
-      values = await form.validateFields();
+      values = await validateForm(form);
     } catch {
       return; // antd shows the errors under the fields
     }
@@ -84,7 +90,8 @@ const UserFormModal: FC<UserFormModalProps> = ({
         const changes: UpdateUserRequest = {};
         if (values.name.trim() !== user.name) changes.name = values.name.trim();
         if (phone !== user.phone) changes.phone = phone;
-        if (!isSelf && values.status !== user.status) changes.status = values.status;
+        if (!isSelf && values.status !== user.status)
+          changes.status = values.status;
         if (Object.keys(changes).length > 0) {
           await update.mutateAsync({ userId: user.id, input: changes });
         }
