@@ -9,6 +9,7 @@ export type PermissionKey =
   | "voucher.cancel"
   | "voucher.delete"
   | "report.view"
+  | "audit.view"
   | "user.view"
   | "user.manage"
   | "permission.manage"
