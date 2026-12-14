@@ -20,12 +20,22 @@ import TaxesPage from "../pages/Masters/TaxesPage.tsx";
 import PlaceholderPage from "../pages/Placeholder/PlaceholderPage.tsx";
 import RolesPage from "../pages/Roles/RolesPage.tsx";
 import UsersPage from "../pages/Users/UsersPage.tsx";
+import VoucherDetailPage from "../pages/Vouchers/VoucherDetailPage.tsx";
+import VoucherFormPage from "../pages/Vouchers/form/VoucherFormPage.tsx";
+import VoucherTypePage from "../pages/Vouchers/VoucherTypePage.tsx";
 import VouchersPage from "../pages/Vouchers/VouchersPage.tsx";
+import { VOUCHER_TYPES } from "../config/voucherTypes.tsx";
 import { PATHS } from "./paths.ts";
 
 const PAGES: Record<string, ReactNode> = {
   [PATHS.home]: <HomePage />,
   [PATHS.vouchers]: <VouchersPage />,
+  ...Object.fromEntries(
+    VOUCHER_TYPES.map((type) => [
+      type.path,
+      <VoucherTypePage key={type.code} type={type} />,
+    ]),
+  ),
   [PATHS.companies]: <CompaniesPage />,
   [PATHS.users]: <UsersPage />,
   [PATHS.roles]: <RolesPage />,
@@ -67,6 +77,26 @@ const AppRoutes: FC = () => (
             }
           />
         ))}
+        {VOUCHER_TYPES.flatMap((type) => [
+          <Route
+            key={`${type.code}-new`}
+            path={`${type.path}/new`}
+            element={
+              <RequirePermission permission="voucher.create">
+                <VoucherFormPage key={type.code} type={type} />
+              </RequirePermission>
+            }
+          />,
+          <Route
+            key={`${type.code}-detail`}
+            path={`${type.path}/:voucherId`}
+            element={
+              <RequirePermission permission="voucher.view">
+                <VoucherDetailPage key={type.code} type={type} />
+              </RequirePermission>
+            }
+          />,
+        ])}
         <Route
           path={`${PATHS.companies}/:companyId`}
           element={
