@@ -37,6 +37,7 @@ const useInvalidatePeriods = () => {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.financialYears }),
       queryClient.invalidateQueries({ queryKey: queryKeys.periods }),
+      queryClient.invalidateQueries({ queryKey: ["vouchers", "next-number"] }),
     ]);
 };
 
