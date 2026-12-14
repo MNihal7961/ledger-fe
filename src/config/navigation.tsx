@@ -97,7 +97,8 @@ export const NAVIGATION: NavItem[] = [
     key: "administration",
     label: "Administration",
     icon: <SettingOutlined />,
-    // The server checks these against global roles only, not the active branch.
+    // The server checks these against global roles only, not the active branch
+    // (except financial years, below).
     scope: "global",
     children: [
       { path: "/admin/users", label: "Users", permission: "user.view" },
@@ -112,9 +113,11 @@ export const NAVIGATION: NavItem[] = [
         permission: "company.manage",
       },
       {
-        path: "/admin/financial-year",
-        label: "Financial year",
-        permission: "permission.manage",
+        path: "/admin/financial-years",
+        label: "Financial years",
+        permission: "period.view",
+        // Unlike the rest of this section, checked in the active branch.
+        scope: "branch",
       },
     ],
   },
