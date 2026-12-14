@@ -76,6 +76,10 @@ const useAfterSave = () => {
         ? `${voucher.number} posted`
         : `${voucher.typeName} saved as a draft`,
     );
+    // Posting writes ledger rows, so open statements are out of date too.
+    if (voucher.number) {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.ledgers });
+    }
     return queryClient.invalidateQueries({
       queryKey: queryKeys.vouchers,
       predicate: (query) => query.queryKey[1] !== "detail",

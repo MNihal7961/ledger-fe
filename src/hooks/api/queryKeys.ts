@@ -2,6 +2,7 @@ import type {
   ListPartiesParams,
   PagedListParams,
 } from "../../interface/master.ts";
+import type { LedgerQuery } from "../../interface/ledger.ts";
 import type { ListUsersParams } from "../../interface/user.ts";
 import type {
   NextVoucherNumberParams,
@@ -37,4 +38,10 @@ export const queryKeys = {
   voucher: (voucherId: string) => ["vouchers", "detail", voucherId] as const,
   voucherPreview: (input: VoucherInput) =>
     ["vouchers", "preview", input] as const,
+  // Branch-scoped, and changed by every posting.
+  ledgers: ["ledgers"] as const,
+  accountLedger: (accountId: string, query: LedgerQuery) =>
+    ["ledgers", "account", accountId, query] as const,
+  partyLedger: (partyId: string, query: LedgerQuery) =>
+    ["ledgers", "party", partyId, query] as const,
 };
