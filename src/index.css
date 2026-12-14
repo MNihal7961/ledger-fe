@@ -8,8 +8,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Mirror of src/theme/tokens.ts: change both together.
-   Gives classes like bg-primary, text-muted, border-border, bg-canvas. */
-@theme {
+   Gives classes like bg-primary, text-muted, border-border, bg-canvas.
+   `static` always outputs these as CSS variables on :root, so SCSS files can
+   use var(--color-primary) even when no Tailwind class uses that colour. */
+@theme static {
   --color-primary: #2563eb;
   --color-primary-hover: #3b82f6;
   --color-primary-active: #1d4ed8;
@@ -39,5 +41,11 @@
     @apply bg-canvas text-foreground font-sans antialiased;
     font-size: 14px; /* match antd's base font size */
     line-height: 1.5715;
+  }
+
+  /* The whole app is at most 1440px wide, centred on larger screens. */
+  #root {
+    max-width: 1440px;
+    margin-inline: auto;
   }
 }
