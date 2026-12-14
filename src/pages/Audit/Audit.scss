@@ -1,0 +1,83 @@
+@use "../../styles/breakpoints" as *;
+
+.audit-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 16px;
+  }
+}
+
+.audit-filter-actions {
+  width: 200px;
+}
+
+.audit-filter-user {
+  width: 180px;
+}
+
+.audit-filter-range {
+  width: 250px;
+
+  @media (max-width: $screen-xs-max) {
+    width: 100%;
+  }
+}
+
+.audit-tag.ant-tag {
+  margin-inline-end: 0;
+  white-space: nowrap;
+}
+
+.audit-time.ant-typography {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.audit-when-more {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  font-family: inherit;
+}
+
+.audit-entity {
+  max-width: 360px;
+}
+
+.audit-note.ant-typography {
+  white-space: normal;
+}
+
+.audit-link {
+  font-weight: 500;
+}
+
+.audit-ip.ant-typography {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.audit-changes {
+  max-width: 720px;
+  padding: 4px 8px 8px;
+}
+
+// Visually hidden, read by screen readers.
+.audit-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: $screen-xs-max) {
+  .audit-when-more {
+    display: flex;
+  }
+}
