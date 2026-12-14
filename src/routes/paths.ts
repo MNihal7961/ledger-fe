@@ -3,7 +3,7 @@ import type { Location } from "react-router";
 export const PATHS = {
   home: "/",
   login: "/login",
-  changePassword: "/change-password",
+  profile: "/profile",
 } as const;
 
 export interface LoginLocationState {
