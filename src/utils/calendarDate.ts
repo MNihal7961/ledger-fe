@@ -14,6 +14,15 @@ const displayFormat = new Intl.DateTimeFormat(undefined, {
 
 const utc = (date: CalendarDate) => new Date(`${date}T00:00:00Z`);
 
+/** A real "YYYY-MM-DD" day: 2026-02-30 isn't one. */
+export const isCalendarDate = (
+  value: string | null | undefined,
+): value is CalendarDate => {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+};
+
 /** Today on the server's calendar (UTC), which decides "in the future". */
 export const todayUtc = (): CalendarDate =>
   new Date().toISOString().slice(0, 10);

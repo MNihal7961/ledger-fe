@@ -1,5 +1,6 @@
 import type { Balance } from "../interface/ledger.ts";
 import type { CalendarDate } from "../interface/period.ts";
+import { isCalendarDate } from "./calendarDate.ts";
 import { formatAmount } from "./money.ts";
 
 /** "566.83 Dr"; a zero balance has no side: "0.00". */
@@ -16,12 +17,6 @@ export interface LedgerSearch {
   to: CalendarDate | null;
   page: number;
 }
-
-const isCalendarDate = (value: string | null): value is CalendarDate => {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
-};
 
 /** What the address asks for; anything the server would refuse is dropped. */
 export const readLedgerSearch = (params: URLSearchParams): LedgerSearch => {

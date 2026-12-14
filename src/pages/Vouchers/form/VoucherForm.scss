@@ -463,3 +463,63 @@ $form-compact: 959.98px; // item and journal rows become labelled cards
     transition: none;
   }
 }
+
+// ---- Invoices a receipt or payment settles ----
+
+.allocations {
+  display: flex;
+  flex-direction: column;
+}
+
+.allocations-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 150px) 32px;
+  gap: 8px 10px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+
+  .ant-form-item {
+    margin-bottom: 0;
+  }
+}
+
+.allocations-invoice {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.allocations-meta.ant-typography {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.allocations-amount input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.allocations-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: 12px;
+}
+
+.allocations-add {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.allocations-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-top: 10px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}

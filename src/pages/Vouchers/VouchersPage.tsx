@@ -12,6 +12,7 @@ import { useNextVoucherNumbersQueries } from "../../hooks/api/useVoucherApi.ts";
 import { usePermission } from "../../hooks/usePermission.ts";
 import { PATHS } from "../../routes/paths.ts";
 import { formatCalendarDate, fromDayjs } from "../../utils/calendarDate.ts";
+import VoucherList from "./list/VoucherList.tsx";
 import "./Vouchers.scss";
 
 const TYPE_CODES = VOUCHER_TYPES.map((type) => type.code);
@@ -48,8 +49,8 @@ const NumberAnatomy: FC<{ branch: string; year: string }> = ({
 );
 
 /**
- * All vouchers. For now: the next number of each voucher type in the active branch,
- * for a voucher dated on the chosen day. The list itself arrives with the vouchers.
+ * All vouchers: the list of every type, then the next number of each voucher type
+ * in the active branch for a voucher dated on the chosen day.
  */
 const VouchersPage: FC = () => {
   const { activeBranch } = useBranch();
@@ -74,8 +75,10 @@ const VouchersPage: FC = () => {
       <PageHeader
         eyebrow="Vouchers"
         title="All vouchers"
-        description="The server numbers every voucher when it's saved: branch, type, financial year, then a running number."
+        description="Every voucher in this branch. Find one, open it, or pick drafts and post them together."
       />
+
+      <VoucherList />
 
       <section className="voucher-numbering">
         <div className="voucher-numbering-head">

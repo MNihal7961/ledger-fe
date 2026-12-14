@@ -36,15 +36,16 @@ import {
 import {
   useCreateVoucherMutation,
   useNextVoucherNumberQuery,
+  useUpdateVoucherMutation,
   useVoucherPreviewQuery,
 } from "../../../hooks/api/useVoucherApi.ts";
 import { useConfirmDialog } from "../../../hooks/useConfirmDialog.tsx";
 import { useDebouncedValue } from "../../../hooks/useDebouncedValue.ts";
 import { usePermission } from "../../../hooks/usePermission.ts";
-import type { VoucherInput } from "../../../interface/voucher.ts";
+import type { Voucher, VoucherInput } from "../../../interface/voucher.ts";
 import { ApiError } from "../../../services/api/ApiError.ts";
 import { fromDayjs } from "../../../utils/calendarDate.ts";
-import { fromMinor, sumJournal } from "../../../utils/voucherMath.ts";
+import { fromMinor, sumJournal, toMinor } from "../../../utils/voucherMath.ts";
 import { splitFieldErrors, type NamePath } from "../../../utils/fieldPaths.ts";
 import {
   errorScrollOptions,
@@ -53,10 +54,13 @@ import {
 } from "../../../utils/formErrors.ts";
 import { readableMessage } from "../../../utils/readableMessage.ts";
 import { formatAmount, isValidAmount } from "../../../utils/money.ts";
+import AllocationsEditor from "./AllocationsEditor.tsx";
 import ItemLinesEditor from "./ItemLinesEditor.tsx";
 import JournalEntriesEditor from "./JournalEntriesEditor.tsx";
 import VoucherTotals from "./VoucherTotals.tsx";
 import {
+  allocationTotal,
+  fromVoucher,
   initialValues,
   kindOf,
   PARTY_TYPE,
@@ -92,22 +96,28 @@ interface VoucherFormHandle {
 
 interface VoucherFormProps {
   type: VoucherTypeInfo;
+  /** Editing this voucher; without it, a new one. */
+  voucher?: Voucher;
   ref: Ref<VoucherFormHandle>;
   /** The first edit, so closing knows to ask. */
   onEdit: () => void;
   onSavingChange: (mode: SaveMode | null) => void;
+  /** Editing: the voucher was saved. */
+  onSaved?: () => void;
 }
 
 /**
- * New voucher of one type. The user picks and types; the server numbers, calculates
- * and posts. Totals update as you type (same maths as the server), and the ledger
- * rows posting would write come from the server's preview.
+ * A voucher of one type, new or being edited. The user picks and types; the server
+ * numbers, calculates and posts. Totals update as you type (same maths as the
+ * server), and the ledger rows posting would write come from the server's preview.
  */
 const VoucherForm: FC<VoucherFormProps> = ({
   type,
+  voucher,
   ref,
   onEdit,
   onSavingChange,
+  onSaved,
 }) => {
   const navigate = useNavigate();
   const kind = kindOf(type.code);
@@ -115,6 +125,22 @@ const VoucherForm: FC<VoucherFormProps> = ({
 
   const [form] = Form.useForm<VoucherFormValues>();
   const create = useCreateVoucherMutation();
+  const update = useUpdateVoucherMutation();
+  const posted = voucher?.status === "posted";
+  const [startValues] = useState(() =>
+    voucher ? fromVoucher(voucher) : initialValues(type.code),
+  );
+  // What this voucher already put on each invoice: that much is payable again.
+  const savedAllocations = useMemo(
+    () =>
+      new Map(
+        (voucher?.allocations ?? []).map((allocation) => [
+          allocation.invoiceId,
+          allocation.amount,
+        ]),
+      ),
+    [voucher],
+  );
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const errorsRef = useRef<HTMLDivElement>(null);
   // Errors that belong to no field (an unbalanced journal, say): show where they are,
@@ -158,8 +184,9 @@ const VoucherForm: FC<VoucherFormProps> = ({
   });
   const date = values?.date
     ? fromDayjs(values.date)
-    : fromDayjs(initialValues(type.code).date);
-  const nextNumber = useNextVoucherNumberQuery(type.code, date);
+    : fromDayjs(startValues.date);
+  // A posted voucher keeps its number; anything else shows the next one.
+  const nextNumber = useNextVoucherNumberQuery(type.code, date, !posted);
 
   // Default the cash/bank account to the first one (Cash) once accounts load.
   useEffect(() => {
@@ -204,16 +231,38 @@ const VoucherForm: FC<VoucherFormProps> = ({
         return;
       }
     }
-    const input = toVoucherInput(type.code, all, { post });
+    if (kind === "payment") {
+      const over =
+        allocationTotal(all.allocations) - (toMinor(all.amount) ?? 0n);
+      if (over > 0n) {
+        setFormErrors([
+          `The linked invoices add up to ${formatAmount(fromMinor(over))} more than the ${type.code === "RV" ? "receipt" : "payment"}. Lower an invoice amount or raise the total.`,
+        ]);
+        return;
+      }
+    }
+    const input = toVoucherInput(type.code, all, {
+      post: posted ? false : post,
+      version: voucher?.version,
+    });
     if (!input) return;
 
     saving.current = true;
     onSavingChange(post ? "post" : "draft");
     try {
-      const voucher = await create.mutateAsync(input);
-      navigate(`${type.path}/${voucher.id}`, { replace: true });
+      if (voucher?.id) {
+        await update.mutateAsync({ id: voucher.id, input });
+        onSaved?.();
+      } else {
+        const created = await create.mutateAsync(input);
+        navigate(`${type.path}/${created.id}`, { replace: true });
+      }
     } catch (err) {
-      if (err instanceof ApiError) {
+      if (err instanceof ApiError && err.code === "VOUCHER_VERSION_CONFLICT") {
+        setFormErrors([
+          "Someone else saved this voucher after you opened it, so your changes weren't saved. Close this, look at their version, then edit again.",
+        ]);
+      } else if (err instanceof ApiError) {
         const { onFields, other } = splitFieldErrors(
           err.fields,
           isFormField,
@@ -234,7 +283,7 @@ const VoucherForm: FC<VoucherFormProps> = ({
   };
   useImperativeHandle(ref, () => ({ save }));
 
-  const busy = create.isPending;
+  const busy = create.isPending || update.isPending;
   const mastersLoading =
     accounts.isPending ||
     taxes.isPending ||
@@ -247,12 +296,16 @@ const VoucherForm: FC<VoucherFormProps> = ({
       name="voucher"
       layout="vertical"
       requiredMark="optional"
-      initialValues={initialValues(type.code)}
+      initialValues={startValues}
       disabled={busy}
       // No submit on Enter: posting should never happen by accident.
       className="voucher-form"
-      onValuesChange={() => {
+      onValuesChange={(changed: Partial<VoucherFormValues>) => {
         onEdit();
+        // Invoices belong to a party: another party, other invoices.
+        if (kind === "payment" && "partyId" in changed) {
+          form.setFieldValue("allocations", []);
+        }
       }}
     >
       <div className="voucher-form-body">
@@ -262,7 +315,9 @@ const VoucherForm: FC<VoucherFormProps> = ({
               <Typography.Text type="secondary" className="voucher-form-label">
                 Voucher number
               </Typography.Text>
-              {nextNumber.data ? (
+              {posted ? (
+                <VoucherNumber number={voucher.number} size="large" />
+              ) : nextNumber.data ? (
                 <VoucherNumber
                   number={nextNumber.data.nextNumber}
                   preview
@@ -278,18 +333,25 @@ const VoucherForm: FC<VoucherFormProps> = ({
             </div>
             <div className="voucher-form-number-meta">
               <VoucherTypeTag type={type.code} />
-              {nextNumber.data && (
+              {posted && voucher.financialYear ? (
                 <Typography.Text type="secondary">
-                  FY {nextNumber.data.financialYear.code}
+                  FY {voucher.financialYear}
                 </Typography.Text>
+              ) : (
+                nextNumber.data && (
+                  <Typography.Text type="secondary">
+                    FY {nextNumber.data.financialYear.code}
+                  </Typography.Text>
+                )
               )}
             </div>
             <Typography.Text
               type="secondary"
               className="voucher-form-number-note"
             >
-              Assigned by the server when the voucher is posted; it can't be
-              typed or changed. Drafts have no number yet.
+              {posted
+                ? `The number stays. Saving replaces the ledger rows it wrote; the date must stay in FY ${voucher.financialYear ?? "its financial year"}.`
+                : "Assigned by the server when the voucher is posted; it can't be typed or changed. Drafts have no number yet."}
             </Typography.Text>
           </div>
 
@@ -422,6 +484,28 @@ const VoucherForm: FC<VoucherFormProps> = ({
           </section>
         )}
 
+        {kind === "payment" && (
+          <section className="voucher-form-panel">
+            <div className="voucher-form-panel-head">
+              <Typography.Title level={5} className="voucher-form-panel-title">
+                Invoices paid
+              </Typography.Title>
+              <Typography.Text
+                type="secondary"
+                className="voucher-form-panel-note"
+              >
+                Optional · the ledger is the same either way
+              </Typography.Text>
+            </div>
+            <AllocationsEditor
+              form={form}
+              type={type.code as "RV" | "PV"}
+              saved={savedAllocations}
+              disabled={busy}
+            />
+          </section>
+        )}
+
         {kind === "journal" && (
           <section className="voucher-form-panel">
             <Typography.Title level={5} className="voucher-form-panel-title">
@@ -511,16 +595,20 @@ const VoucherForm: FC<VoucherFormProps> = ({
 
 interface VoucherFormDrawerProps {
   type: VoucherTypeInfo;
+  /** Edit this voucher instead of making a new one. */
+  voucher?: Voucher;
   open: boolean;
   onClose: () => void;
 }
 
 /**
- * The new-voucher form in a drawer over the type's page. Each opening starts a
- * fresh form; closing with unsaved input asks first, and nothing closes mid-save.
+ * The voucher form in a drawer: a new voucher over the type's page, or an edit over
+ * the voucher's own page. Each opening starts from fresh values; closing with
+ * unsaved input asks first, and nothing closes mid-save.
  */
 const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
   type,
+  voucher,
   open,
   onClose,
 }) => {
@@ -536,6 +624,12 @@ const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
   }, []);
   const [saving, setSaving] = useState<SaveMode | null>(null);
   const name = type.name.toLowerCase();
+  const posted = voucher?.status === "posted";
+  const title = !voucher
+    ? `New ${name}`
+    : posted
+      ? `Edit ${voucher.number}`
+      : `Edit draft ${name}`;
 
   const requestClose = () => {
     if (saving) return;
@@ -544,8 +638,10 @@ const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
       return;
     }
     confirm({
-      title: `Discard this ${name}?`,
-      content: "What you've entered hasn't been saved and will be lost.",
+      title: voucher ? "Discard your changes?" : `Discard this ${name}?`,
+      content: voucher
+        ? "The voucher stays as it was."
+        : "What you've entered hasn't been saved and will be lost.",
       icon: <DeleteOutlined />,
       tone: "danger",
       okText: "Discard",
@@ -563,12 +659,12 @@ const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
       }}
       destroyOnHidden
       size={md ? "50%" : "100%"}
-      title={`New ${name}`}
+      title={title}
       rootClassName="voucher-drawer"
       // Fixed at the bottom; only the form above it scrolls.
       footer={
         <div className="voucher-form-bar">
-          {!canPost && (
+          {!canPost && !posted && (
             <Typography.Text type="secondary" className="voucher-form-bar-text">
               Drafts only: someone with posting rights posts them.
             </Typography.Text>
@@ -578,14 +674,15 @@ const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
               Cancel
             </Button>
             <Button
+              type={posted ? "primary" : "default"}
               icon={<SaveOutlined />}
               onClick={() => formRef.current?.save(false)}
               loading={saving === "draft"}
               disabled={saving !== null}
             >
-              Save draft
+              {posted ? "Save changes" : "Save draft"}
             </Button>
-            {canPost && (
+            {canPost && !posted && (
               <Button
                 type="primary"
                 icon={<CheckOutlined />}
@@ -603,8 +700,10 @@ const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
       <VoucherForm
         ref={formRef}
         type={type}
+        voucher={voucher}
         onEdit={onEdit}
         onSavingChange={setSaving}
+        onSaved={onClose}
       />
     </Drawer>
   );

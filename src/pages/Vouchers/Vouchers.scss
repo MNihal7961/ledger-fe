@@ -201,29 +201,10 @@
 
 // ---- A voucher type's page ----
 
-.voucher-type-start {
-  @include surface;
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 24px;
+.voucher-type-next {
+  white-space: nowrap;
 
-  @media (max-width: $screen-xs-max) {
-    padding: 16px;
+  .voucher-number {
+    vertical-align: baseline;
   }
-}
-
-.voucher-type-start-text {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.voucher-type-start-next.ant-typography {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
 }

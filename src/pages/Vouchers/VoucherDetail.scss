@@ -78,3 +78,95 @@
   align-self: flex-end;
   width: min(320px, 100%);
 }
+
+// ---- Payments on an invoice, invoices on a receipt ----
+
+.voucher-detail-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px 24px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--color-canvas);
+}
+
+.voucher-detail-links {
+  display: flex;
+  flex-direction: column;
+}
+
+.voucher-detail-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+
+  &:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+.voucher-detail-cancelled .ant-alert-description {
+  white-space: pre-wrap;
+}
+
+// ---- Print / save as PDF ----
+
+// Only on paper: who issued it.
+.voucher-detail-print-head {
+  display: none;
+}
+
+@media print {
+  body:has(.voucher-detail-page) {
+    .app-layout-header,
+    .app-layout-sider,
+    .app-layout-footer,
+    .page-header-actions,
+    .ant-message,
+    .ant-notification {
+      display: none !important;
+    }
+
+    .app-layout-body,
+    .app-layout-main,
+    .app-layout-content {
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+      background: none !important;
+    }
+
+    .app-layout-page {
+      max-width: none;
+      padding: 0 !important;
+    }
+  }
+
+  .voucher-detail-print-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .voucher-detail-page {
+    gap: 10px;
+  }
+
+  .voucher-detail-panel {
+    box-shadow: none !important;
+    border: 1px solid var(--color-border);
+    padding: 12px 16px;
+    break-inside: avoid;
+  }
+
+  .voucher-detail-party,
+  .voucher-detail-links a {
+    color: inherit;
+  }
+}
