@@ -1,20 +1,35 @@
 @use "../../../styles/breakpoints" as *;
 @use "../../../styles/mixins" as *;
 
-.voucher-form-page {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+// The form lives in a drawer whose width isn't the screen's (half of it on
+// desktop), so its layout follows the form's own width: container queries.
+$form-narrow: 575.98px; // phone-sized: stacked fields
+$form-medium: 719.98px; // ledger entries and totals stack
+$form-compact: 959.98px; // item and journal rows become labelled cards
 
-  @media (max-width: $screen-xs-max) {
-    gap: 16px;
-  }
+.voucher-drawer .ant-drawer-body,
+.voucher-drawer .ant-drawer-footer {
+  padding: 0;
 }
 
 .voucher-form {
+  container: voucher-form / inline-size;
   display: flex;
   flex-direction: column;
+  min-height: 100%;
+}
+
+.voucher-form-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: 16px;
+  padding: 20px 24px;
+  background: var(--color-canvas);
+
+  @container voucher-form (max-width: #{$form-narrow}) {
+    padding: 12px;
+  }
 }
 
 .voucher-form-panel {
@@ -25,7 +40,7 @@
   min-width: 0;
   padding: 20px 24px;
 
-  @media (max-width: $screen-xs-max) {
+  @container voucher-form (max-width: #{$form-narrow}) {
     padding: 16px;
   }
 }
@@ -57,7 +72,7 @@
   border-radius: 10px;
   background: var(--color-canvas);
 
-  @media (max-width: $screen-xs-max) {
+  @container voucher-form (max-width: #{$form-narrow}) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -78,7 +93,7 @@
   gap: 8px;
   justify-self: end;
 
-  @media (max-width: $screen-xs-max) {
+  @container voucher-form (max-width: #{$form-narrow}) {
     justify-self: start;
   }
 }
@@ -225,7 +240,7 @@
 }
 
 // Cards: each line stacks its fields with labels.
-@media (max-width: $screen-lg-max) {
+@container voucher-form (max-width: #{$form-compact}) {
   .voucher-lines-head,
   .journal-entries-head {
     display: none;
@@ -298,7 +313,7 @@
   }
 }
 
-@media (max-width: $screen-xs-max) {
+@container voucher-form (max-width: #{$form-narrow}) {
   .voucher-lines-row,
   .journal-entries-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -340,7 +355,7 @@
   gap: 16px;
   align-items: start;
 
-  @media (max-width: $screen-md-max) {
+  @container voucher-form (max-width: #{$form-medium}) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -398,20 +413,15 @@
 
 // ---- Save bar ----
 
+// The drawer's footer: fixed below the scrolling form.
 .voucher-form-bar {
-  position: sticky;
-  bottom: 16px;
-  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px 16px;
-  padding: 12px 16px 12px 20px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  padding: 12px 24px;
   background: var(--color-surface);
-  box-shadow: 0 10px 30px rgb(15 23 42 / 0.12);
 }
 
 .voucher-form-bar-text.ant-typography {
@@ -425,11 +435,10 @@
   margin-inline-start: auto;
 }
 
-// Phones: keep the bar to one row of buttons so it covers less of the form.
+// Phones (the drawer is full width there): one row of buttons, no note.
 @media (max-width: $screen-xs-max) {
   .voucher-form-bar {
-    bottom: 8px;
-    padding: 8px;
+    padding: 8px 12px;
   }
 
   .voucher-form-bar-text.ant-typography {
