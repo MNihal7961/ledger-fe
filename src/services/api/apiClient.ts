@@ -7,6 +7,7 @@ import {
   showSessionEndedToast,
   showSuccessToast,
 } from "./apiToasts.ts";
+import { branchStore } from "./branchStore.ts";
 import { tokenStore } from "./tokenStore.ts";
 
 declare module "axios" {
@@ -28,6 +29,11 @@ const SESSION_ENDING_CODES = new Set([
   "AUTH_ACCOUNT_INACTIVE",
   "AUTH_ACCOUNT_SUSPENDED",
 ]);
+const BRANCH_REJECTED_CODES = new Set([
+  "BRANCH_INACTIVE",
+  "BRANCH_ACCESS_DENIED",
+  "BRANCH_NOT_FOUND",
+]);
 const REFRESH_CONFLICT_RETRY_MS = 300;
 
 let sessionEndedHandler: (() => void) | null = null;
@@ -36,6 +42,15 @@ export const onSessionEnded = (handler: () => void): (() => void) => {
   sessionEndedHandler = handler;
   return () => {
     if (sessionEndedHandler === handler) sessionEndedHandler = null;
+  };
+};
+
+let branchRejectedHandler: (() => void) | null = null;
+
+export const onBranchRejected = (handler: () => void): (() => void) => {
+  branchRejectedHandler = handler;
+  return () => {
+    if (branchRejectedHandler === handler) branchRejectedHandler = null;
   };
 };
 
@@ -88,6 +103,8 @@ export const refreshAccessToken = (): Promise<string> => {
 apiClient.interceptors.request.use((config) => {
   const token = tokenStore.get();
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  const branchId = branchStore.get();
+  if (branchId) config.headers["X-Branch-Id"] = branchId;
   return config;
 });
 
@@ -138,6 +155,8 @@ apiClient.interceptors.response.use(
         throw error;
       }
     }
+
+    if (BRANCH_REJECTED_CODES.has(error.code)) branchRejectedHandler?.();
 
     if (!config?.silent) showErrorToast(error);
     throw error;
