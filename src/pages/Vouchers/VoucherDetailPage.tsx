@@ -15,6 +15,7 @@ import LedgerRows from "../../components/voucher/LedgerRows.tsx";
 import VoucherNumber from "../../components/voucher/VoucherNumber.tsx";
 import VoucherTypeTag from "../../components/voucher/VoucherTypeTag.tsx";
 import {
+  newVoucherPath,
   voucherType,
   type VoucherTypeInfo,
 } from "../../config/voucherTypes.tsx";
@@ -269,7 +270,7 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
             {can("voucher.create") && (
               <Button
                 icon={<PlusOutlined />}
-                onClick={() => navigate(`${type.path}/new`)}
+                onClick={() => navigate(newVoucherPath(type))}
               >
                 New {type.name.toLowerCase()}
               </Button>
