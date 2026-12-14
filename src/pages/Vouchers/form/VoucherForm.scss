@@ -1,0 +1,432 @@
+@use "../../../styles/breakpoints" as *;
+@use "../../../styles/mixins" as *;
+
+.voucher-form-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 16px;
+  }
+}
+
+.voucher-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.voucher-form-panel {
+  @include surface;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px 24px;
+
+  @media (max-width: $screen-xs-max) {
+    padding: 16px;
+  }
+}
+
+.voucher-form-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.voucher-form-panel-title.ant-typography {
+  margin: 0;
+}
+
+.voucher-form-panel-note.ant-typography {
+  font-size: 12px;
+}
+
+// ---- Number strip at the top ----
+
+.voucher-form-number {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  align-items: end;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--color-canvas);
+
+  @media (max-width: $screen-xs-max) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.voucher-form-number-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.voucher-form-label.ant-typography {
+  font-size: 12px;
+}
+
+.voucher-form-number-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+
+  @media (max-width: $screen-xs-max) {
+    justify-self: start;
+  }
+}
+
+.voucher-form-number-note.ant-typography {
+  grid-column: 1 / -1;
+  font-size: 12px;
+}
+
+.voucher-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0 16px;
+  margin-top: 4px;
+
+  .ant-form-item {
+    margin-bottom: 12px;
+  }
+}
+
+.voucher-form-narration.ant-form-item {
+  margin-bottom: 4px;
+}
+
+.voucher-form-full {
+  width: 100%;
+}
+
+.voucher-form-amount input,
+.voucher-form-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.voucher-form-errors {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+
+// ---- Line grids: item lines and journal rows ----
+
+.voucher-lines,
+.journal-entries {
+  display: flex;
+  flex-direction: column;
+}
+
+.voucher-lines-row,
+.journal-entries-row {
+  display: grid;
+  gap: 8px 10px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.voucher-lines-row {
+  grid-template-columns:
+    minmax(200px, 2.4fr) minmax(70px, 0.6fr) minmax(96px, 0.9fr) minmax(
+      64px,
+      0.5fr
+    )
+    minmax(110px, 1fr) minmax(96px, 0.9fr) minmax(104px, 1fr) 32px;
+}
+
+.journal-entries-row {
+  grid-template-columns:
+    minmax(200px, 2fr) minmax(160px, 1.5fr) minmax(140px, 1.4fr) minmax(
+      110px,
+      1fr
+    )
+    minmax(110px, 1fr) 32px;
+}
+
+.voucher-lines-head,
+.journal-entries-head {
+  padding-top: 0;
+  font-size: 12px;
+}
+
+.voucher-lines-cell.ant-form-item {
+  margin-bottom: 0;
+}
+
+// Labels only show where the grid turns into cards (below).
+.voucher-lines-cell .ant-form-item-label,
+.voucher-lines-label.ant-typography {
+  display: none;
+}
+
+.voucher-lines-num {
+  justify-self: end;
+  text-align: right;
+}
+
+.voucher-lines-amount,
+.voucher-lines-total,
+.journal-entries-sum {
+  display: flex;
+  flex-direction: column;
+  padding-top: 5px;
+}
+
+.voucher-lines-value.ant-typography {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.voucher-lines-remove {
+  padding-top: 1px;
+}
+
+.journal-entries-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.voucher-lines-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.journal-entries-totals {
+  align-items: center;
+  border-bottom: 0;
+
+  > :first-child {
+    justify-self: start;
+  }
+}
+
+.journal-entries-balance {
+  grid-column: 2 / span 2;
+}
+
+.journal-entries-balanced.ant-typography {
+  color: var(--color-success);
+}
+
+.voucher-lines-breakdown {
+  font-variant-numeric: tabular-nums;
+}
+
+// Cards: each line stacks its fields with labels.
+@media (max-width: $screen-lg-max) {
+  .voucher-lines-head,
+  .journal-entries-head {
+    display: none;
+  }
+
+  .voucher-lines-row,
+  .journal-entries-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 14px 0;
+  }
+
+  .voucher-lines-item,
+  .journal-entries-account {
+    grid-column: 1 / span 3;
+  }
+
+  .voucher-lines-remove {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+    padding-top: 30px;
+  }
+
+  .voucher-lines-amount {
+    grid-column: 1 / span 2;
+    justify-self: start;
+    text-align: left;
+  }
+
+  .voucher-lines-total {
+    grid-column: 3 / span 2;
+  }
+
+  .journal-entries-party,
+  .journal-entries-description {
+    grid-column: span 2;
+  }
+
+  .journal-entries-debit,
+  .journal-entries-credit {
+    grid-column: span 2;
+  }
+
+  .journal-entries-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > :first-child,
+    .journal-entries-balance {
+      grid-column: 1 / -1;
+    }
+
+    > :last-child {
+      display: none;
+    }
+  }
+
+  .journal-entries-sum:first-of-type {
+    justify-self: start;
+    text-align: left;
+  }
+
+  .voucher-lines-cell .ant-form-item-label {
+    display: block;
+    padding-bottom: 2px;
+  }
+
+  .voucher-lines-label.ant-typography {
+    display: block;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: $screen-xs-max) {
+  .voucher-lines-row,
+  .journal-entries-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .voucher-lines-item,
+  .journal-entries-account {
+    grid-column: 1 / -1;
+  }
+
+  .voucher-lines-remove {
+    grid-column: 2;
+    grid-row: auto;
+    padding-top: 0;
+  }
+
+  .voucher-lines-tax,
+  .journal-entries-party,
+  .journal-entries-description {
+    grid-column: 1 / -1;
+  }
+
+  .voucher-lines-amount,
+  .journal-entries-debit {
+    grid-column: 1;
+  }
+
+  .voucher-lines-total,
+  .journal-entries-credit {
+    grid-column: 2;
+  }
+}
+
+// ---- Ledger preview and totals ----
+
+.voucher-form-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+
+  @media (max-width: $screen-md-max) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.voucher-form-summary-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.voucher-form-stale {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.voucher-totals {
+  display: flex;
+  flex-direction: column;
+}
+
+.voucher-totals-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+}
+
+.voucher-totals-value.ant-typography {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.voucher-totals-roundoff-field.ant-form-item {
+  margin-bottom: 0;
+}
+
+.voucher-totals-input {
+  width: 110px;
+  text-align: right;
+}
+
+.voucher-totals-total {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  font-size: 18px;
+
+  .ant-typography {
+    font-size: 18px;
+  }
+}
+
+.voucher-totals-note.ant-typography {
+  font-size: 12px;
+}
+
+// ---- Save bar ----
+
+.voucher-form-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 16px 12px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.12);
+}
+
+.voucher-form-bar-text.ant-typography {
+  font-size: 13px;
+}
+
+.voucher-form-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voucher-form-stale {
+    transition: none;
+  }
+}
