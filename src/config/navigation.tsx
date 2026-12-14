@@ -8,6 +8,7 @@ import {
 } from "@ant-design/icons";
 import type { ReactNode } from "react";
 import type { PermissionKey, PermissionScope } from "../interface/auth.ts";
+import { VOUCHER_TYPES } from "./voucherTypes.tsx";
 
 /** A page in the side menu. Its path is also its route. */
 export interface NavLink {
@@ -55,13 +56,7 @@ export const NAVIGATION: NavItem[] = [
     permission: "voucher.view",
     children: [
       { path: "/vouchers", label: "All vouchers" },
-      { path: "/vouchers/sales-invoices", label: "Sales invoices" },
-      { path: "/vouchers/purchase-invoices", label: "Purchase invoices" },
-      { path: "/vouchers/receipts", label: "Receipts" },
-      { path: "/vouchers/payments", label: "Payments" },
-      { path: "/vouchers/journals", label: "Journals" },
-      { path: "/vouchers/credit-notes", label: "Credit notes" },
-      { path: "/vouchers/debit-notes", label: "Debit notes" },
+      ...VOUCHER_TYPES.map(({ path, plural }) => ({ path, label: plural })),
     ],
   },
   {

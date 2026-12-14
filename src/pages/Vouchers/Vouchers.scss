@@ -1,0 +1,200 @@
+@use "../../styles/breakpoints" as *;
+@use "../../styles/mixins" as *;
+
+.vouchers-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 16px;
+  }
+}
+
+// ---- Next voucher numbers ----
+
+.voucher-numbering {
+  @include surface;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 24px 24px;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 16px;
+    padding: 16px;
+  }
+}
+
+.voucher-numbering-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.voucher-numbering-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.voucher-numbering-title.ant-typography {
+  margin: 0;
+}
+
+.voucher-numbering-date {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  @media (max-width: $screen-xs-max) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 100%;
+  }
+}
+
+// DXB – SI – 2026 – 00001 with a label under each part.
+.voucher-anatomy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--color-canvas);
+}
+
+.voucher-anatomy-part {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.voucher-anatomy-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.voucher-anatomy-value.ant-typography {
+  padding: 2px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.voucher-anatomy-dash.ant-typography {
+  line-height: 30px;
+}
+
+.voucher-anatomy-label.ant-typography {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.voucher-numbering-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.voucher-type-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  color: inherit;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &:hover {
+    border-color: var(--color-primary-hover);
+    box-shadow: 0 2px 8px rgb(15 23 42 / 6%);
+  }
+
+  &:hover .voucher-type-arrow {
+    color: var(--color-primary);
+    transform: translateX(2px);
+  }
+}
+
+.voucher-type-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 16px;
+  background: var(--color-canvas);
+}
+
+.voucher-tone-blue {
+  color: var(--color-primary);
+}
+
+.voucher-tone-green {
+  color: var(--color-success);
+}
+
+.voucher-tone-amber {
+  color: var(--color-warning);
+}
+
+.voucher-tone-violet {
+  color: #7c3aed;
+}
+
+.voucher-tone-red {
+  color: var(--color-error);
+}
+
+.voucher-tone-slate {
+  color: var(--color-muted);
+}
+
+.voucher-type-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.voucher-type-name.ant-typography {
+  font-size: 13px;
+}
+
+.voucher-type-arrow {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--color-muted);
+  transition:
+    color 0.2s,
+    transform 0.2s;
+}
+
+.voucher-numbering-note.ant-typography {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voucher-type-tile,
+  .voucher-type-arrow {
+    transition: none;
+  }
+}

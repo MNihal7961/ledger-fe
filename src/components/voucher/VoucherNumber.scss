@@ -1,0 +1,28 @@
+.voucher-number {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.voucher-number-value.ant-typography {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.voucher-number-large .voucher-number-value.ant-typography {
+  font-size: 17px;
+}
+
+.voucher-number-tag {
+  margin-inline-end: 0;
+  font-size: 11px;
+}
+
+.voucher-number-draft {
+  font-style: italic;
+}
