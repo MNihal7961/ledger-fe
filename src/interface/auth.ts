@@ -12,7 +12,9 @@ export type PermissionKey =
   | "user.view"
   | "user.manage"
   | "permission.manage"
-  | "company.manage";
+  | "company.manage"
+  | "master.view"
+  | "master.manage";
 
 /**
  * Where the server checks a permission. "branch": the active branch's role plus

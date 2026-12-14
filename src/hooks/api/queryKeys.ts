@@ -1,3 +1,7 @@
+import type {
+  ListPartiesParams,
+  PagedListParams,
+} from "../../interface/master.ts";
 import type { ListUsersParams } from "../../interface/user.ts";
 
 export const queryKeys = {
@@ -10,4 +14,12 @@ export const queryKeys = {
   permissions: ["permissions"] as const,
   users: ["users"] as const,
   userList: (params: ListUsersParams) => ["users", "list", params] as const,
+  // Masters depend on the active branch's company, so a branch switch resets them.
+  accounts: ["accounts"] as const,
+  taxes: ["taxes"] as const,
+  parties: ["parties"] as const,
+  partyList: (params: ListPartiesParams) =>
+    ["parties", "list", params] as const,
+  items: ["items"] as const,
+  itemList: (params: PagedListParams) => ["items", "list", params] as const,
 };
