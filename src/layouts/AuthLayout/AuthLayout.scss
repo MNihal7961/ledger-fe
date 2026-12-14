@@ -1,0 +1,151 @@
+@use "../../styles/breakpoints" as *;
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--color-surface);
+
+  @media (max-width: $screen-md-max) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+}
+
+.auth-layout-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  padding: 48px 56px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-active) 0%,
+    var(--color-primary) 100%
+  );
+
+  @media (max-width: $screen-md-max) {
+    align-items: center;
+    gap: 0;
+    padding: 48px 24px 0;
+    color: var(--color-foreground);
+    background: none;
+  }
+
+  @media (max-width: $screen-xs-max) {
+    padding: 32px 16px 0;
+  }
+}
+
+.auth-layout-brand::after {
+  content: "";
+  position: absolute;
+  right: -120px;
+  bottom: -120px;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.08);
+  pointer-events: none;
+
+  @media (max-width: $screen-md-max) {
+    display: none;
+  }
+}
+
+.auth-layout-logo {
+  position: relative;
+  z-index: 1;
+
+  @media (max-width: $screen-md-max) {
+    .app-logo-inverse .app-logo-bg {
+      fill: var(--color-primary);
+    }
+
+    .app-logo-inverse .app-logo-letter {
+      fill: #fff;
+    }
+  }
+}
+
+.auth-layout-brand-body {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+
+  @media (max-width: $screen-md-max) {
+    display: none;
+  }
+}
+
+.auth-layout-brand-title {
+  margin: 0 0 16px;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: inherit;
+}
+
+.auth-layout-brand-text {
+  margin: 0 0 32px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.auth-layout-features {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-layout-feature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-layout-feature-icon {
+  font-size: 16px;
+  color: rgb(255 255 255 / 0.9);
+}
+
+.auth-layout-feature-text {
+  font-size: 15px;
+  color: inherit;
+}
+
+.auth-layout-brand-footer {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin: 0;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.7);
+
+  @media (max-width: $screen-md-max) {
+    display: none;
+  }
+}
+
+.auth-layout-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px;
+
+  @media (max-width: $screen-md-max) {
+    align-items: flex-start;
+    padding: 32px 24px 48px;
+  }
+
+  @media (max-width: $screen-xs-max) {
+    padding: 24px 16px 32px;
+  }
+}

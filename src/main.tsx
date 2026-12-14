@@ -1,10 +1,16 @@
-import { StrictMode } from 'react'
+import { StyleProvider } from '@ant-design/cssinjs'
+import { App as AntApp, ConfigProvider } from 'antd'
 import { createRoot } from 'react-dom/client'
-import './index.css'
 import App from './App.tsx'
+import { antdTheme } from './theme/tokens.ts'
+import './index.css'
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+    <StyleProvider layer>
+      <ConfigProvider theme={antdTheme} modal={{ centered: true }}>
+        <AntApp>
+          <App />
+        </AntApp>
+      </ConfigProvider>
+    </StyleProvider>
 )

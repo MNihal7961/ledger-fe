@@ -1,0 +1,201 @@
+@use "../../styles/breakpoints" as *;
+
+// Full-height frame: header on top, side menu on the left, footer at the bottom.
+// Only .app-layout-content scrolls; everything else stays in place.
+
+.app-layout {
+  height: 100vh;
+  height: 100dvh; // mobile: excludes the browser's address bar
+  overflow: hidden;
+}
+
+.app-layout-header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 56px;
+  padding: 0 16px;
+  line-height: normal;
+  border-bottom: 1px solid var(--color-border);
+
+  @media (max-width: $screen-xs-max) {
+    padding: 0 12px;
+  }
+}
+
+.app-layout-header-start {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Mobile only: the desktop sidebar has its own collapse bar.
+.app-layout-menu-toggle {
+  @media (min-width: $screen-lg-min) {
+    display: none;
+  }
+}
+
+.app-layout-brand {
+  display: flex;
+  align-items: center;
+  color: var(--color-foreground); // the wordmark text inherits this, not the link colour
+}
+
+.app-layout-user {
+  gap: 10px;
+  height: auto;
+  padding: 4px 8px 4px 4px;
+  border-radius: 999px;
+}
+
+.app-layout-avatar {
+  flex-shrink: 0;
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary-active));
+}
+
+// Name over role; phones show only the avatar.
+.app-layout-user-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.25;
+
+  @media (max-width: $screen-xs-max) {
+    display: none;
+  }
+}
+
+.app-layout-user-name {
+  font-size: 13px;
+}
+
+.app-layout-user-role {
+  font-size: 12px;
+}
+
+.app-layout-user-caret {
+  font-size: 10px;
+  color: var(--color-muted);
+}
+
+// Header excluded: fills the rest of the height.
+.app-layout-body {
+  flex: 1;
+  min-height: 0;
+}
+
+// Desktop sidebar; on mobile the drawer is used instead.
+.app-layout-sider {
+  border-right: 1px solid var(--color-border);
+
+  @media (max-width: $screen-md-max) {
+    display: none;
+  }
+}
+
+// Menu on top (scrolls when long), collapse bar pinned to the bottom.
+.app-layout-sider-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.app-layout-sider-menu {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.app-layout-sider-footer {
+  flex-shrink: 0;
+  padding: 8px;
+}
+
+// Left-aligned with the menu items while expanded; centred when only the arrow shows.
+.app-layout-collapse {
+  justify-content: flex-start;
+  padding-inline: 16px;
+  color: var(--color-muted);
+}
+
+.app-layout-collapse-collapsed {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+// Chevron points right (expand); turned half a circle it points left (collapse).
+.app-layout-collapse-icon {
+  transition: transform 0.2s ease;
+}
+
+.app-layout-collapse-icon-expanded {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-layout-collapse-icon {
+    transition: none;
+  }
+}
+
+// The menu sits inside a bordered sidebar or drawer, so it needs no border of its own.
+.side-menu {
+  border-inline-end: none;
+}
+
+.app-layout-main {
+  min-width: 0;
+  min-height: 0;
+}
+
+// The only scrolling area. The page grows to push the footer to the bottom
+// on short pages; on long ones the footer comes after the content.
+.app-layout-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.app-layout-page {
+  flex: 1 0 auto;
+  padding: 28px 32px 40px;
+
+  @media (max-width: $screen-md-max) {
+    padding: 24px 24px 32px;
+  }
+
+  @media (max-width: $screen-xs-max) {
+    padding: 16px 16px 24px;
+  }
+}
+
+.app-layout-footer {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 14px 32px;
+  border-top: 1px solid var(--color-border);
+
+  @media (max-width: $screen-md-max) {
+    padding: 14px 24px;
+  }
+
+  @media (max-width: $screen-xs-max) {
+    justify-content: center;
+    padding: 12px 16px;
+    text-align: center;
+  }
+}
+
+.app-layout-footer-text {
+  font-size: 12px;
+}
