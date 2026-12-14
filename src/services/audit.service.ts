@@ -5,6 +5,7 @@ import type {
   VoucherHistory,
 } from "../interface/audit.ts";
 import { apiClient } from "./api/apiClient.ts";
+import { downloadFile, type DownloadedFile } from "./api/download.ts";
 
 // Read only: the server writes audit entries itself and never changes them.
 
@@ -27,18 +28,7 @@ export const listAuditLogs = async (
 };
 
 /** The filtered report as a CSV file (newest first, up to 10,000 rows). */
-export const exportAuditLogs = async (
+export const exportAuditLogs = (
   filters: AuditLogFilters,
-): Promise<{ blob: Blob; fileName: string }> => {
-  const response = await apiClient.get<Blob>("/audit-logs/export", {
-    params: filters,
-    responseType: "blob",
-  });
-  const disposition = String(response.headers["content-disposition"] ?? "");
-  // The header is only readable if the server exposes it (CORS); otherwise the
-  // same name the server would give it.
-  const fileName =
-    /filename="?([^";]+)"?/.exec(disposition)?.[1] ??
-    `audit-log-${new Date().toISOString().slice(0, 10)}.csv`;
-  return { blob: response.data, fileName };
-};
+): Promise<DownloadedFile> =>
+  downloadFile("/audit-logs/export", filters, "audit-log");
