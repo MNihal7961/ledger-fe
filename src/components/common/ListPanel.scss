@@ -1,0 +1,144 @@
+@use "../../styles/breakpoints" as *;
+@use "../../styles/mixins" as *;
+
+.list-panel {
+  @include surface;
+  min-width: 0;
+  overflow: hidden;
+
+  // The panel draws the frame, so the table needs no radius of its own.
+  .ant-table {
+    border-radius: 0;
+  }
+
+  // Phones: tighter cells so the row actions stay on screen.
+  @media (max-width: $screen-xs-max) {
+    .ant-table-cell {
+      padding-inline: 8px;
+    }
+
+    .ant-table-cell:first-child {
+      padding-inline-start: 16px;
+    }
+
+    .ant-table-cell:last-child {
+      padding-inline-end: 12px;
+    }
+  }
+
+  .ant-table-pagination.ant-pagination {
+    margin: 0;
+    padding: 14px 24px;
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.list-panel-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-border);
+
+  @media (max-width: $screen-xs-max) {
+    padding: 16px;
+  }
+}
+
+.list-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.list-panel-title {
+  margin: 0;
+}
+
+.list-panel-count {
+  margin-inline-end: 0;
+  border-radius: 999px;
+}
+
+.list-panel-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  @media (max-width: $screen-xs-max) {
+    width: 100%;
+  }
+}
+
+// Search box and filter selects inside the toolbar.
+.list-search {
+  width: 260px;
+
+  @media (max-width: $screen-xs-max) {
+    flex: 1 1 100%;
+    width: auto;
+  }
+}
+
+.list-search-icon {
+  color: var(--color-muted);
+}
+
+.list-filter {
+  width: 150px;
+
+  @media (max-width: $screen-xs-max) {
+    flex: 1;
+  }
+}
+
+// A record's main cell: name in bold, a detail under it.
+.list-cell-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  line-height: 1.4;
+
+  @media (max-width: $screen-xs-max) {
+    min-width: 140px;
+  }
+}
+
+.list-cell-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+
+  .ant-tag {
+    margin-inline-end: 0;
+  }
+}
+
+.list-cell-sub {
+  font-size: 12px;
+}
+
+// Inactive records are greyed out.
+.list-row-inactive td:not(:last-child) {
+  opacity: 0.55;
+}
+
+// Money: right-aligned, digits line up.
+.list-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// On phones the Code column is hidden, so the code moves into the name cell.
+.list-cell-code {
+  display: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+
+  @media (max-width: $screen-xs-max) {
+    display: block;
+  }
+}
