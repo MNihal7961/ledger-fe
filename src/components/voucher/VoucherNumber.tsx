@@ -7,6 +7,8 @@ interface VoucherNumberProps {
   number: string | null;
   /** A preview of the next number: shown muted, not copyable. */
   preview?: boolean;
+  /** Copy button; on by default for saved numbers. Off inside links. */
+  copyable?: boolean;
   size?: "default" | "large";
   className?: string;
 }
@@ -18,6 +20,7 @@ interface VoucherNumberProps {
 const VoucherNumber: FC<VoucherNumberProps> = ({
   number,
   preview = false,
+  copyable = !preview,
   size = "default",
   className,
 }) => {
@@ -41,7 +44,7 @@ const VoucherNumber: FC<VoucherNumberProps> = ({
       <Typography.Text
         className="voucher-number-value"
         type={preview ? "secondary" : undefined}
-        copyable={preview ? false : { tooltips: ["Copy number", "Copied"] }}
+        copyable={copyable ? { tooltips: ["Copy number", "Copied"] } : false}
       >
         {number}
       </Typography.Text>
