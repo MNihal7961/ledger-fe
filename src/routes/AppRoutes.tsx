@@ -1,13 +1,22 @@
-import type { FC } from "react";
+import type { FC, ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import ProtectedRoute from "../components/auth/ProtectedRoute.tsx";
 import PublicOnlyRoute from "../components/auth/PublicOnlyRoute.tsx";
+import RequirePermission from "../components/auth/RequirePermission.tsx";
+import { NAV_LINKS } from "../config/navigation.tsx";
 import AppLayout from "../layouts/AppLayout/AppLayout.tsx";
 import AuthLayout from "../layouts/AuthLayout/AuthLayout.tsx";
-import ChangePasswordPage from "../pages/ChangePassword/ChangePasswordPage.tsx";
+import ProfilePage from "../pages/Profile/ProfilePage.tsx";
 import HomePage from "../pages/Home/HomePage.tsx";
 import LoginPage from "../pages/Login/LoginPage.tsx";
+import PlaceholderPage from "../pages/Placeholder/PlaceholderPage.tsx";
 import { PATHS } from "./paths.ts";
+
+// Menu pages that are built. Every other menu page shows a placeholder until it's
+// added here.
+const PAGES: Record<string, ReactNode> = {
+  [PATHS.home]: <HomePage />,
+};
 
 const AppRoutes: FC = () => (
   <Routes>
@@ -19,8 +28,18 @@ const AppRoutes: FC = () => (
 
     <Route element={<ProtectedRoute />}>
       <Route element={<AppLayout />}>
-        <Route path={PATHS.home} element={<HomePage />} />
-        <Route path={PATHS.changePassword} element={<ChangePasswordPage />} />
+        {NAV_LINKS.map((link) => (
+          <Route
+            key={link.path}
+            path={link.path}
+            element={
+              <RequirePermission permission={link.permission}>
+                {PAGES[link.path] ?? <PlaceholderPage link={link} />}
+              </RequirePermission>
+            }
+          />
+        ))}
+        <Route path={PATHS.profile} element={<ProfilePage />} />
       </Route>
     </Route>
 
