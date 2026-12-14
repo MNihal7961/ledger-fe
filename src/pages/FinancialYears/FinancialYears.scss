@@ -1,0 +1,143 @@
+@use "../../styles/breakpoints" as *;
+@use "../../styles/mixins" as *;
+
+.financial-years-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 16px;
+  }
+}
+
+// ---- Overview: current year, lock date, date check ----
+
+.financial-years-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: $screen-lg-max) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: $screen-sm-max) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+.period-tile {
+  @include surface;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 20px 20px;
+
+  > .ant-skeleton,
+  > .ant-alert {
+    width: 100%;
+  }
+}
+
+.period-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.period-tile-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+.period-tile-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.period-tile-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  .ant-tag {
+    margin-inline-end: 0;
+  }
+}
+
+.period-tile-title.ant-typography {
+  margin: 0;
+}
+
+.period-tile-warning.ant-typography {
+  color: var(--color-warning);
+}
+
+.period-tile-action {
+  margin-top: auto;
+}
+
+// ---- How far through the year today is ----
+
+.period-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.period-progress-meter {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.period-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+}
+
+.period-progress-text {
+  font-size: 12px;
+}
+
+// ---- Table and forms ----
+
+.financial-years-status {
+  margin-inline-end: 0;
+}
+
+.financial-years-picker {
+  width: 100%;
+}
+
+.lock-date-change {
+  margin-bottom: 8px;
+}
+
+.lock-date-remove {
+  display: flex;
+  justify-content: flex-start;
+  margin-inline-start: -7px;
+}
