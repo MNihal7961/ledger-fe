@@ -20,6 +20,8 @@ import { Link, useNavigate } from "react-router";
 import PageHeader from "../../components/common/PageHeader.tsx";
 import { NAV_LINKS } from "../../config/navigation.tsx";
 import { useAuth } from "../../context/auth/useAuth.ts";
+import { useBranch } from "../../context/branch/useBranch.ts";
+import { usePermission } from "../../hooks/usePermission.ts";
 import { formatDate, formatDateTime } from "../../utils/format.ts";
 import "./HomePage.scss";
 
@@ -158,25 +160,35 @@ const Section: FC<SectionProps> = ({ title, description, children }) => (
 
 /** Start page: a summary of the user's account and shortcuts to common jobs. */
 const HomePage: FC = () => {
-  const { user, roles, hasPermission } = useAuth();
+  const { user, roles } = useAuth();
+  const { activeBranch } = useBranch();
+  const can = usePermission();
   const navigate = useNavigate();
   if (!user) return null; // ProtectedRoute only renders this page when logged in
 
   const now = new Date();
   const firstName = user.name.split(/\s+/)[0] || user.name;
 
-  const roleNames = [...new Set(roles.map((role) => role.role.name))];
-  const branchCount = roles.filter((role) => role.scope === "branch").length;
-  const hasGlobalRole = roles.some((role) => role.scope === "global");
-  const permissions = [...new Set(roles.flatMap((role) => role.permissions))];
+  // What applies right now: the active branch's roles and permissions. Without a
+  // branch only global roles count, as on the server.
+  const roleNames = activeBranch
+    ? activeBranch.roles
+    : roles.filter((role) => role.scope === "global").map((role) => role.role.name);
+  const permissions = activeBranch
+    ? activeBranch.permissions
+    : [
+        ...new Set(
+          roles
+            .filter((role) => role.scope === "global")
+            .flatMap((role) => role.permissions),
+        ),
+      ];
   const moduleCount = new Set(permissions.map((key) => key.split(".")[0]))
     .size;
 
   const shortcuts = SHORTCUTS.filter((shortcut) => {
-    const permission = NAV_LINKS.find(
-      (link) => link.path === shortcut.path,
-    )?.permission;
-    return !permission || hasPermission(permission);
+    const link = NAV_LINKS.find((item) => item.path === shortcut.path);
+    return !link?.permission || can(link.permission, link.scope);
   });
 
   return (
@@ -184,9 +196,10 @@ const HomePage: FC = () => {
       <PageHeader
         eyebrow={todayFormat.format(now)}
         title={`${getGreeting(now)}, ${firstName}`}
+        documentTitle="Dashboard"
         description="Here's a quick look at your workspace."
         actions={
-          hasPermission("voucher.create") && (
+          can("voucher.create") && (
             <Button
               type="primary"
               icon={<PlusOutlined />}
@@ -204,7 +217,11 @@ const HomePage: FC = () => {
           tone="blue"
           label="Your role"
           value={roleNames.join(", ") || "No role"}
-          hint={hasGlobalRole ? "All branches" : plural(branchCount, "branch")}
+          hint={
+            activeBranch
+              ? `In ${activeBranch.name} (${activeBranch.code})`
+              : "No branch selected"
+          }
         />
         <Stat
           icon={<KeyOutlined />}
