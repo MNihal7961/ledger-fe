@@ -7,7 +7,7 @@ import './index.css'
 
 createRoot(document.getElementById('root')!).render(
     <StyleProvider layer>
-      <ConfigProvider theme={antdTheme}>
+      <ConfigProvider theme={antdTheme} modal={{ centered: true }}>
         <AntApp>
           <App />
         </AntApp>
