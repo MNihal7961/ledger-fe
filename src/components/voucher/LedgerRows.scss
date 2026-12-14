@@ -1,0 +1,83 @@
+.ledger-rows {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+}
+
+.ledger-rows-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(88px, auto) minmax(88px, auto);
+  gap: 12px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ledger-rows-head {
+  padding-top: 0;
+  font-size: 12px;
+}
+
+.ledger-rows-num {
+  text-align: right;
+}
+
+.ledger-rows-account {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+// Credits are indented under the debits, as in a journal entry.
+.ledger-rows-account-credit {
+  padding-inline-start: 20px;
+}
+
+.ledger-rows-side.ant-typography {
+  flex-shrink: 0;
+  width: 18px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ledger-rows-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ledger-rows-party.ant-typography {
+  font-size: 12px;
+}
+
+.ledger-rows-amount.ant-typography {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ledger-rows-empty {
+  display: inline-block;
+  width: 12px;
+  border-top: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.ledger-rows-total {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.ledger-rows-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ledger-rows-ok {
+  color: var(--color-success);
+}
+
+.ledger-rows-off {
+  color: var(--color-error);
+}
