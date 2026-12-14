@@ -71,14 +71,22 @@ export const useVoucherPreviewQuery = (input: VoucherInput | null) =>
 // the response, so it isn't fetched again.
 const useRefreshAfter = () => {
   const queryClient = useQueryClient();
-  return (voucherId: string | null, ledgerChanged: boolean) => {
+  return (
+    voucherId: string | null,
+    ledgerChanged: boolean,
+    { deleted = false } = {},
+  ) => {
     if (ledgerChanged) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.ledgers });
     }
     return queryClient.invalidateQueries({
       queryKey: queryKeys.vouchers,
+      // The voucher's own detail was just set from the response. A deleted one's
+      // detail and history are left alone: fetching them again would only 404.
       predicate: (query) =>
-        query.queryKey[1] !== "detail" || query.queryKey[2] !== voucherId,
+        query.queryKey[2] !== voucherId ||
+        (query.queryKey[1] !== "detail" &&
+          !(deleted && query.queryKey[1] === "history")),
     });
   };
 };
@@ -175,12 +183,14 @@ export const useDeleteVoucherMutation = () => {
     onSuccess: (_, voucherId) => {
       // Stale, not removed: the page still showing it would fetch it again (a 404)
       // before it navigates away. Opened again later, it refetches and says not found.
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.voucher(voucherId),
-        refetchType: "none",
-      });
+      for (const queryKey of [
+        queryKeys.voucher(voucherId),
+        queryKeys.voucherHistory(voucherId),
+      ]) {
+        void queryClient.invalidateQueries({ queryKey, refetchType: "none" });
+      }
       showSuccessToast("Draft deleted");
-      return refresh(voucherId, false);
+      return refresh(voucherId, false, { deleted: true });
     },
   });
 };

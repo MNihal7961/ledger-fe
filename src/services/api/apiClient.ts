@@ -128,6 +128,17 @@ apiClient.interceptors.response.use(
     return response;
   },
   async (err: unknown) => {
+    // A download (responseType "blob") gets its JSON error body as a Blob too.
+    if (axios.isAxiosError(err) && err.response?.data instanceof Blob) {
+      const body = err.response.data;
+      if (body.type.includes("json")) {
+        try {
+          err.response.data = JSON.parse(await body.text());
+        } catch {
+          // Not JSON after all: the generic message below.
+        }
+      }
+    }
     const error = toApiError(err);
     const config = axios.isAxiosError(err) ? err.config : undefined;
 

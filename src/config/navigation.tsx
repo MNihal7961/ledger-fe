@@ -44,8 +44,7 @@ export const isNavGroup = (item: NavItem): item is NavGroup =>
 /**
  * The side menu, from the assignment's modules. One source for both the menu
  * and the routes (src/routes/AppRoutes.tsx).
- * Items without a permission are open to every logged-in user: the API has no
- * permission key for the audit log yet.
+ * Items without a permission are open to every logged-in user.
  */
 export const NAVIGATION: NavItem[] = [
   { path: "/", label: "Dashboard", icon: <DashboardOutlined /> },
@@ -89,7 +88,14 @@ export const NAVIGATION: NavItem[] = [
       { path: "/reports/vat", label: "VAT report" },
     ],
   },
-  { path: "/audit", label: "Audit trail", icon: <AuditOutlined /> },
+  {
+    path: "/audit",
+    label: "Audit trail",
+    icon: <AuditOutlined />,
+    // Every branch at once, so the server checks global roles (Admin).
+    permission: "audit.view",
+    scope: "global",
+  },
   {
     key: "administration",
     label: "Administration",

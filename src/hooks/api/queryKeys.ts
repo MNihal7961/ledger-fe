@@ -2,6 +2,7 @@ import type {
   ListPartiesParams,
   PagedListParams,
 } from "../../interface/master.ts";
+import type { AuditLogListParams } from "../../interface/audit.ts";
 import type { LedgerQuery } from "../../interface/ledger.ts";
 import type { ListUsersParams } from "../../interface/user.ts";
 import type {
@@ -39,6 +40,9 @@ export const queryKeys = {
   nextVoucherNumber: (params: NextVoucherNumberParams) =>
     ["vouchers", "next-number", params] as const,
   voucher: (voucherId: string) => ["vouchers", "detail", voucherId] as const,
+  // Under "vouchers", so every voucher change refreshes it.
+  voucherHistory: (voucherId: string) =>
+    ["vouchers", "history", voucherId] as const,
   voucherPreview: (input: VoucherInput) =>
     ["vouchers", "preview", input] as const,
   // Branch-scoped, and changed by every posting.
@@ -47,4 +51,6 @@ export const queryKeys = {
     ["ledgers", "account", accountId, query] as const,
   partyLedger: (partyId: string, query: LedgerQuery) =>
     ["ledgers", "party", partyId, query] as const,
+  // Every branch at once: kept on a branch switch.
+  auditLogs: (params: AuditLogListParams) => ["auditLogs", params] as const,
 };

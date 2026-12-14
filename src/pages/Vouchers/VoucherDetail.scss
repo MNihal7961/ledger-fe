@@ -170,3 +170,13 @@
     color: inherit;
   }
 }
+
+.voucher-detail-tabs {
+  align-self: flex-start;
+}
+
+@media print {
+  .voucher-detail-tabs {
+    display: none;
+  }
+}
