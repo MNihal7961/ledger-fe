@@ -1,5 +1,6 @@
 import {
   AppstoreOutlined,
+  BankOutlined,
   BarChartOutlined,
   CheckOutlined,
   FileTextOutlined,
@@ -48,6 +49,12 @@ const MODULES: ModuleDefinition[] = [
     key: "permission",
     label: "Roles & permissions",
     icon: <SafetyCertificateOutlined />,
+    actions: ["manage"],
+  },
+  {
+    key: "company",
+    label: "Companies & branches",
+    icon: <BankOutlined />,
     actions: ["manage"],
   },
 ];
@@ -110,7 +117,12 @@ const ModuleSummary: FC<{ module: ModuleAccess }> = ({ module }) => {
   );
 };
 
-const RoleCard: FC<{ assignment: RoleAssignment }> = ({ assignment }) => {
+interface RoleCardProps {
+  assignment: RoleAssignment;
+  branchLabel: (branchId: string) => string;
+}
+
+const RoleCard: FC<RoleCardProps> = ({ assignment, branchLabel }) => {
   const isGlobal = assignment.scope === "global";
   const modules = getModuleAccess(assignment.permissions);
   const total = modules.reduce((sum, module) => sum + module.actions.length, 0);
@@ -136,10 +148,11 @@ const RoleCard: FC<{ assignment: RoleAssignment }> = ({ assignment }) => {
           <Typography.Text
             type="secondary"
             className="role-access-card-scope"
-            ellipsis={{ tooltip: assignment.branchId }}
+            ellipsis={{ tooltip: true }}
           >
-            {/* No branch names until the Branch model exists, so show its id. */}
-            {isGlobal ? "All branches" : `Branch ${assignment.branchId}`}
+            {isGlobal || !assignment.branchId
+              ? "All branches"
+              : branchLabel(assignment.branchId)}
           </Typography.Text>
         </div>
         <Tag variant="filled" className="role-access-card-count">
@@ -190,8 +203,17 @@ const RoleCard: FC<{ assignment: RoleAssignment }> = ({ assignment }) => {
   );
 };
 
+interface RoleAccessListProps {
+  roles: RoleAssignment[];
+  /** Name for a branch id, e.g. "Dubai (DXB)". Defaults to the id itself. */
+  branchLabel?: (branchId: string) => string;
+}
+
 /** One card per role the user holds: each module, and which of its actions are allowed. */
-const RoleAccessList: FC<{ roles: RoleAssignment[] }> = ({ roles }) => {
+const RoleAccessList: FC<RoleAccessListProps> = ({
+  roles,
+  branchLabel = (branchId) => `Branch ${branchId}`,
+}) => {
   if (roles.length === 0) {
     return <Empty description="No roles assigned yet" />;
   }
@@ -202,6 +224,7 @@ const RoleAccessList: FC<{ roles: RoleAssignment[] }> = ({ roles }) => {
         <RoleCard
           key={`${assignment.scope}-${assignment.branchId ?? "global"}`}
           assignment={assignment}
+          branchLabel={branchLabel}
         />
       ))}
     </div>

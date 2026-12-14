@@ -3,19 +3,21 @@ import { Navigate, Route, Routes } from "react-router";
 import ProtectedRoute from "../components/auth/ProtectedRoute.tsx";
 import PublicOnlyRoute from "../components/auth/PublicOnlyRoute.tsx";
 import RequirePermission from "../components/auth/RequirePermission.tsx";
+import BranchProvider from "../context/branch/BranchProvider.tsx";
 import { NAV_LINKS } from "../config/navigation.tsx";
 import AppLayout from "../layouts/AppLayout/AppLayout.tsx";
 import AuthLayout from "../layouts/AuthLayout/AuthLayout.tsx";
+import CompaniesPage from "../pages/Companies/CompaniesPage.tsx";
+import CompanyDetailPage from "../pages/Companies/CompanyDetailPage.tsx";
 import ProfilePage from "../pages/Profile/ProfilePage.tsx";
 import HomePage from "../pages/Home/HomePage.tsx";
 import LoginPage from "../pages/Login/LoginPage.tsx";
 import PlaceholderPage from "../pages/Placeholder/PlaceholderPage.tsx";
 import { PATHS } from "./paths.ts";
 
-// Menu pages that are built. Every other menu page shows a placeholder until it's
-// added here.
 const PAGES: Record<string, ReactNode> = {
   [PATHS.home]: <HomePage />,
+  [PATHS.companies]: <CompaniesPage />,
 };
 
 const AppRoutes: FC = () => (
@@ -27,18 +29,32 @@ const AppRoutes: FC = () => (
     </Route>
 
     <Route element={<ProtectedRoute />}>
-      <Route element={<AppLayout />}>
+      <Route
+        element={
+          <BranchProvider>
+            <AppLayout />
+          </BranchProvider>
+        }
+      >
         {NAV_LINKS.map((link) => (
           <Route
             key={link.path}
             path={link.path}
             element={
-              <RequirePermission permission={link.permission}>
+              <RequirePermission permission={link.permission} scope={link.scope}>
                 {PAGES[link.path] ?? <PlaceholderPage link={link} />}
               </RequirePermission>
             }
           />
         ))}
+        <Route
+          path={`${PATHS.companies}/:companyId`}
+          element={
+            <RequirePermission permission="company.manage" scope="global">
+              <CompanyDetailPage />
+            </RequirePermission>
+          }
+        />
         <Route path={PATHS.profile} element={<ProfilePage />} />
       </Route>
     </Route>

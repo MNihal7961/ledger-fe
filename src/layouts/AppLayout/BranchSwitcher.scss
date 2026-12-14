@@ -1,0 +1,208 @@
+// Top of the side menu, like a workspace switcher: code tile, branch name over
+// company name, up/down chevrons. Just the tile when the sidebar is collapsed.
+.branch-switcher {
+  display: block;
+  width: 100%;
+  height: auto;
+  // 13px + 1px border puts the 34px tile's centre on the menu icons' centre line.
+  padding: 8px 12px 8px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-canvas);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+
+  &:hover,
+  &.ant-dropdown-open {
+    border-color: rgb(37 99 235 / 0.45);
+    background: var(--color-surface);
+  }
+}
+
+.branch-switcher-collapsed {
+  padding: 4px;
+  border-color: transparent;
+  background: transparent;
+
+  &:hover,
+  &.ant-dropdown-open {
+    border-color: transparent;
+  }
+}
+
+.branch-switcher-empty {
+  cursor: default;
+
+  &:hover {
+    border-color: var(--color-border);
+    background: var(--color-canvas);
+  }
+}
+
+.branch-switcher-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  text-align: start;
+}
+
+.branch-switcher-collapsed .branch-switcher-row {
+  justify-content: center;
+}
+
+// ---- Code tile: white letters on the brand blue ----
+
+.branch-tile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: #fff;
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-hover),
+    var(--color-primary-active)
+  );
+  box-shadow: 0 2px 6px rgb(37 99 235 / 0.25);
+}
+
+.branch-tile-md {
+  width: 34px;
+  height: 34px;
+}
+
+.branch-tile-sm {
+  width: 30px;
+  height: 30px;
+  box-shadow: none;
+}
+
+.branch-tile-text {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: inherit;
+}
+
+// 4–5 letter codes still fit the tile.
+.branch-tile-long .branch-tile-text {
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+.branch-tile-empty {
+  font-size: 15px;
+  color: var(--color-muted);
+  background: var(--color-border);
+  box-shadow: none;
+}
+
+// Takes the free width so long names cut off with "…" instead of widening the menu.
+.branch-switcher-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.branch-switcher-name {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.branch-switcher-company {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.branch-switcher-chevrons {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  font-size: 8px;
+  line-height: 1;
+  color: var(--color-muted);
+}
+
+// ---- Dropdown: as wide as the sidebar block, with room around each option ----
+
+.branch-switcher-menu {
+  min-width: 232px;
+
+  &.ant-dropdown-menu {
+    padding: 6px;
+  }
+
+  // Company name above its branches: small caps label.
+  .ant-dropdown-menu-item-group-title {
+    padding: 6px 10px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .ant-dropdown-menu-item-group-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+  }
+
+  .ant-dropdown-menu-item-group + .ant-dropdown-menu-item-group {
+    margin-top: 8px;
+  }
+
+  .ant-dropdown-menu-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+
+  .ant-dropdown-menu-item-divider {
+    margin: 6px 4px;
+  }
+}
+
+.branch-switcher-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+// "Manage companies & branches" at the end: quieter than the branches.
+.branch-switcher-manage {
+  color: var(--color-muted);
+}
+
+.branch-switcher-option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.branch-switcher-roles {
+  font-size: 12px;
+}
+
+.branch-switcher-check {
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .branch-switcher {
+    transition: none;
+  }
+}

@@ -1,0 +1,192 @@
+@use "../../styles/breakpoints" as *;
+@use "../../styles/mixins" as *;
+
+// Small text button back to the list, flush with the page edge.
+.company-back {
+  align-self: flex-start;
+  margin-inline-start: -7px;
+  margin-bottom: -12px;
+  color: var(--color-muted);
+}
+
+// ---- Company summary: identity and actions, then details with icons ----
+
+.company-hero {
+  @include surface;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 0% 0%, var(--color-primary-bg), transparent 45%),
+    var(--color-surface);
+}
+
+.company-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 24px 28px;
+
+  @media (max-width: $screen-xs-max) {
+    padding: 20px;
+  }
+}
+
+.company-hero-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.company-hero-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  font-size: 26px;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 6px 16px rgb(37 99 235 / 0.12);
+
+  @media (max-width: $screen-xs-max) {
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+  }
+}
+
+.company-hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.company-hero-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+
+  .ant-tag {
+    margin-inline-end: 0;
+  }
+}
+
+.company-hero-name {
+  margin: 0;
+}
+
+.company-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.company-hero-sub {
+  font-size: 13px;
+}
+
+.company-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// Three per row on wide screens, two on tablets, one on phones.
+.company-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 24px;
+  padding: 20px 28px 24px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+
+  @media (max-width: $screen-md-max) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: $screen-xs-max) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px;
+  }
+}
+
+.company-detail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.company-detail-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 15px;
+  color: var(--color-muted);
+  background: var(--color-canvas);
+}
+
+.company-detail-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.company-detail-label {
+  font-size: 12px;
+}
+
+.company-detail-value {
+  font-size: 14px;
+}
+
+// ---- Branches table ----
+
+.branch-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 280px;
+}
+
+.branch-contact-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.branch-contact-icon {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.branch-contact-text {
+  font-size: 13px;
+}
+
+// Inactive branches fade back so the active ones stand out.
+.companies-row-inactive .companies-cell-icon {
+  color: var(--color-muted);
+  background: var(--color-canvas);
+}
+
+.companies-row-inactive .companies-cell-text,
+.companies-row-inactive .branch-contact {
+  opacity: 0.65;
+}

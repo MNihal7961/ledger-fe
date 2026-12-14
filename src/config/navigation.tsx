@@ -7,7 +7,7 @@ import {
   SettingOutlined,
 } from "@ant-design/icons";
 import type { ReactNode } from "react";
-import type { PermissionKey } from "../interface/auth.ts";
+import type { PermissionKey, PermissionScope } from "../interface/auth.ts";
 
 /** A page in the side menu. Its path is also its route. */
 export interface NavLink {
@@ -16,6 +16,8 @@ export interface NavLink {
   icon?: ReactNode;
   /** Needed to see the link and open the page. Defaults to the group's permission. */
   permission?: PermissionKey;
+  /** Where the server checks it. Defaults to the group's scope, then "branch". */
+  scope?: PermissionScope;
 }
 
 /** A menu page as routed: also knows the section it sits in. */
@@ -29,6 +31,7 @@ export interface NavGroup {
   label: string;
   icon: ReactNode;
   permission?: PermissionKey;
+  scope?: PermissionScope;
   children: NavLink[];
 }
 
@@ -92,6 +95,8 @@ export const NAVIGATION: NavItem[] = [
     key: "administration",
     label: "Administration",
     icon: <SettingOutlined />,
+    // The server checks these against global roles only, not the active branch.
+    scope: "global",
     children: [
       { path: "/admin/users", label: "Users", permission: "user.view" },
       {
@@ -100,9 +105,9 @@ export const NAVIGATION: NavItem[] = [
         permission: "permission.manage",
       },
       {
-        path: "/admin/company",
-        label: "Company & branches",
-        permission: "permission.manage",
+        path: "/admin/companies",
+        label: "Companies & branches",
+        permission: "company.manage",
       },
       {
         path: "/admin/financial-year",
@@ -122,6 +127,7 @@ export const NAV_LINKS: RoutedNavLink[] = NAVIGATION.flatMap((item) =>
     ? item.children.map((link) => ({
         ...link,
         permission: link.permission ?? item.permission,
+        scope: link.scope ?? item.scope,
         section: { label: item.label, icon: item.icon },
       }))
     : [item],

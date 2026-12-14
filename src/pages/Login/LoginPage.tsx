@@ -2,6 +2,7 @@ import { LockOutlined, MailOutlined } from "@ant-design/icons";
 import { Button, Form, Input, Typography } from "antd";
 import type { FC } from "react";
 import { useLoginMutation } from "../../hooks/api/useAuthApi.ts";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle.ts";
 import type { LoginRequest } from "../../interface/auth.ts";
 import { applyFieldErrors } from "../../utils/formErrors.ts";
 import "./LoginPage.scss";
@@ -9,6 +10,7 @@ import "./LoginPage.scss";
 const LoginPage: FC = () => {
   const [form] = Form.useForm<LoginRequest>();
   const login = useLoginMutation();
+  useDocumentTitle("Log in");
 
   const handleFinish = (values: LoginRequest) => {
     if (login.isPending) return;

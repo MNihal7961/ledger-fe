@@ -1,0 +1,61 @@
+@use "../../styles/breakpoints" as *;
+
+.form-modal-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-inline-end: 24px; // clear of the close button
+}
+
+// Tinted tile: the icon colour at 12%, so each tone sets only its colour.
+.form-modal-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 18px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.form-modal-icon-primary {
+  color: var(--color-primary);
+}
+
+.form-modal-icon-danger {
+  color: var(--color-error);
+}
+
+.form-modal-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.form-modal-title {
+  margin: 0;
+}
+
+.form-modal-description {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+// The modal's form: two columns from 576px; .form-modal-span-full takes a whole row.
+.form-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+  margin-top: 20px;
+
+  @media (max-width: $screen-xs-max) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.form-modal-span-full {
+  grid-column: 1 / -1;
+}

@@ -1,0 +1,188 @@
+@use "../../styles/breakpoints" as *;
+@use "../../styles/mixins" as *;
+
+.companies-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 16px;
+  }
+}
+
+// ---- Panels around tables and details ----
+
+.companies-panel {
+  @include surface;
+  min-width: 0;
+  overflow: hidden;
+
+  // The panel draws the frame, so the table needs no outer radius of its own.
+  .ant-table {
+    border-radius: 0;
+  }
+}
+
+.companies-panel-padded {
+  padding: 24px;
+
+  @media (max-width: $screen-xs-max) {
+    padding: 20px;
+  }
+}
+
+.companies-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--color-border);
+
+  @media (max-width: $screen-xs-max) {
+    padding: 16px 20px;
+  }
+}
+
+.companies-panel-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.companies-panel-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.companies-panel-title {
+  margin: 0;
+}
+
+.companies-panel-description {
+  font-size: 13px;
+}
+
+.companies-count {
+  margin-inline-end: 0;
+  border-radius: 999px;
+}
+
+// ---- Table cells ----
+
+.companies-cell-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 200px;
+}
+
+.companies-cell-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 16px;
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+.companies-cell-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.companies-cell-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.companies-cell-sub {
+  font-size: 12px;
+}
+
+.companies-link:hover .ant-typography {
+  color: var(--color-primary);
+}
+
+.companies-code {
+  margin-inline-end: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.companies-current {
+  margin-inline-end: 0;
+}
+
+.companies-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.companies-open {
+  @media (max-width: $screen-xs-max) {
+    display: none;
+  }
+}
+
+// ---- Company detail ----
+
+.company-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+// Link-style back button, flush with the page edge.
+.company-back {
+  height: auto;
+  padding: 0;
+}
+
+.company-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 24px;
+
+  @media (max-width: $screen-md-max) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: $screen-xs-max) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+.company-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.company-field-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.company-field-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

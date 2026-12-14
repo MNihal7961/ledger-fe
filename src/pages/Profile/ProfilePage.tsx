@@ -12,6 +12,7 @@ import type { FC, ReactNode } from "react";
 import RoleAccessList from "../../components/auth/RoleAccessList.tsx";
 import PageHeader from "../../components/common/PageHeader.tsx";
 import { useAuth } from "../../context/auth/useAuth.ts";
+import { useBranch } from "../../context/branch/useBranch.ts";
 import { useConfirmLogoutAll } from "../../hooks/useConfirmLogoutAll.tsx";
 import type { UserStatus } from "../../interface/user.ts";
 import { getCurrentDevice } from "../../utils/device.ts";
@@ -49,6 +50,7 @@ const HeroMeta: FC<{ icon: ReactNode; label: string; value: string }> = ({
 /** The logged-in user's details, password, sessions and access. */
 const ProfilePage: FC = () => {
   const { user, roles } = useAuth();
+  const { branches } = useBranch();
   const confirmLogoutAll = useConfirmLogoutAll();
   const screens = Grid.useBreakpoint();
   if (!user) return null; // ProtectedRoute only renders this page when logged in
@@ -60,6 +62,7 @@ const ProfilePage: FC = () => {
   return (
     <div className="profile-page">
       <PageHeader
+        eyebrow="Account"
         title="Profile"
         description="Manage your account details, password and sessions."
       />
@@ -205,7 +208,15 @@ const ProfilePage: FC = () => {
         title="Roles & access"
         description="Your role in each branch and what it allows. Roles are managed by an administrator."
       >
-        <RoleAccessList roles={roles} />
+        <RoleAccessList
+          roles={roles}
+          branchLabel={(branchId) => {
+            const branch = branches.find((item) => item.id === branchId);
+            return branch
+              ? `${branch.name} (${branch.code}) · ${branch.company.name}`
+              : "A branch that is no longer active";
+          }}
+        />
       </ProfileSection>
     </div>
   );
