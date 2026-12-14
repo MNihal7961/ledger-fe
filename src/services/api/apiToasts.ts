@@ -7,7 +7,9 @@ export const showSuccessToast = (message: string): void => {
 };
 
 export const showErrorToast = (error: ApiError): void => {
-  toast.error(readableMessage(error.message), { toastId: `error:${error.code}` });
+  toast.error(readableMessage(error.message), {
+    toastId: `error:${error.code}`,
+  });
 };
 
 export const showSessionEndedToast = (
