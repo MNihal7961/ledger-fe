@@ -2,6 +2,7 @@ import {
   AppstoreOutlined,
   BankOutlined,
   BarChartOutlined,
+  DatabaseOutlined,
   FileTextOutlined,
   SafetyCertificateOutlined,
   TeamOutlined,
@@ -27,6 +28,12 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     label: "Vouchers",
     icon: <FileTextOutlined />,
     actions: ["view", "create", "edit", "post", "cancel", "delete"],
+  },
+  {
+    key: "master",
+    label: "Masters",
+    icon: <DatabaseOutlined />,
+    actions: ["view", "manage"],
   },
   {
     key: "report",

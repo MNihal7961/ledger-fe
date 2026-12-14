@@ -7,6 +7,11 @@ export const PATHS = {
   companies: "/admin/companies",
   users: "/admin/users",
   roles: "/admin/roles",
+  accounts: "/masters/accounts",
+  customers: "/masters/customers",
+  suppliers: "/masters/suppliers",
+  items: "/masters/items",
+  taxes: "/masters/taxes",
 } as const;
 
 export const companyPath = (companyId: string): string =>

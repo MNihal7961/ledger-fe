@@ -44,7 +44,7 @@ export const isNavGroup = (item: NavItem): item is NavGroup =>
  * The side menu, from the assignment's modules. One source for both the menu
  * and the routes (src/routes/AppRoutes.tsx).
  * Items without a permission are open to every logged-in user: the API has no
- * permission key for masters or the audit log yet.
+ * permission key for the audit log yet.
  */
 export const NAVIGATION: NavItem[] = [
   { path: "/", label: "Dashboard", icon: <DashboardOutlined /> },
@@ -68,9 +68,11 @@ export const NAVIGATION: NavItem[] = [
     key: "masters",
     label: "Masters",
     icon: <DatabaseOutlined />,
+    permission: "master.view",
     children: [
       { path: "/masters/accounts", label: "Chart of accounts" },
-      { path: "/masters/parties", label: "Parties" },
+      { path: "/masters/customers", label: "Customers" },
+      { path: "/masters/suppliers", label: "Suppliers" },
       { path: "/masters/items", label: "Items" },
       { path: "/masters/taxes", label: "Tax rates" },
     ],

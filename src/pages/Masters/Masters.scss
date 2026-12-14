@@ -1,0 +1,45 @@
+@use "../../styles/breakpoints" as *;
+
+.masters-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 16px;
+  }
+}
+
+// Account groups above the chart of accounts.
+.accounts-groups {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.accounts-group-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+}
+
+.accounts-group-count {
+  font-size: 12px;
+}
+
+.accounts-locked-icon {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.taxes-rate {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+// Hints under switches and locked fields in master forms.
+.master-form-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

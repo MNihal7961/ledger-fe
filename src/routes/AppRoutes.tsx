@@ -12,6 +12,10 @@ import CompanyDetailPage from "../pages/Companies/CompanyDetailPage.tsx";
 import ProfilePage from "../pages/Profile/ProfilePage.tsx";
 import HomePage from "../pages/Home/HomePage.tsx";
 import LoginPage from "../pages/Login/LoginPage.tsx";
+import AccountsPage from "../pages/Masters/AccountsPage.tsx";
+import ItemsPage from "../pages/Masters/ItemsPage.tsx";
+import PartiesPage from "../pages/Masters/PartiesPage.tsx";
+import TaxesPage from "../pages/Masters/TaxesPage.tsx";
 import PlaceholderPage from "../pages/Placeholder/PlaceholderPage.tsx";
 import RolesPage from "../pages/Roles/RolesPage.tsx";
 import UsersPage from "../pages/Users/UsersPage.tsx";
@@ -22,6 +26,11 @@ const PAGES: Record<string, ReactNode> = {
   [PATHS.companies]: <CompaniesPage />,
   [PATHS.users]: <UsersPage />,
   [PATHS.roles]: <RolesPage />,
+  [PATHS.accounts]: <AccountsPage />,
+  [PATHS.customers]: <PartiesPage key="customer" type="customer" />,
+  [PATHS.suppliers]: <PartiesPage key="supplier" type="supplier" />,
+  [PATHS.items]: <ItemsPage />,
+  [PATHS.taxes]: <TaxesPage />,
 };
 
 const AppRoutes: FC = () => (
