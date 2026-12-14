@@ -1,0 +1,48 @@
+@use '../../styles/breakpoints' as *;
+
+.app-layout {
+  min-height: 100vh;
+}
+
+.app-layout-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 56px;
+  padding: 0 24px;
+  line-height: normal;
+  border-bottom: 1px solid var(--color-border);
+
+  @media (max-width: $screen-xs-max) {
+    padding: 0 16px;
+  }
+}
+
+.app-layout-brand {
+  display: flex;
+  align-items: center;
+}
+
+.app-layout-user {
+  gap: 8px;
+  height: auto;
+  padding: 4px 8px;
+}
+
+.app-layout-user-name {
+  @media (max-width: $screen-xs-max) {
+    display: none;
+  }
+}
+
+.app-layout-content {
+  padding: 24px;
+
+  @media (max-width: $screen-xs-max) {
+    padding: 16px;
+  }
+}
