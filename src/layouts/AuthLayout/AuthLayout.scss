@@ -59,9 +59,6 @@
 .auth-layout-logo {
   position: relative;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 3px;
 
   @media (max-width: $screen-md-max) {
     .app-logo-inverse .app-logo-bg {
@@ -72,14 +69,6 @@
       fill: #fff;
     }
   }
-}
-
-.auth-layout-logo-text {
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.5px;
-  color: inherit;
 }
 
 .auth-layout-brand-body {

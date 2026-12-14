@@ -2,7 +2,7 @@ import { CheckCircleFilled } from "@ant-design/icons";
 import { Typography } from "antd";
 import type { FC } from "react";
 import { Outlet } from "react-router";
-import AppLogo from "../../components/common/AppLogo.tsx";
+import AppWordmark from "../../components/common/AppWordmark.tsx";
 import "./AuthLayout.scss";
 
 const FEATURES = [
@@ -14,12 +14,7 @@ const FEATURES = [
 const AuthLayout: FC = () => (
   <div className="auth-layout">
     <aside className="auth-layout-brand">
-      <div className="auth-layout-logo" role="img" aria-label="Ledger">
-        <AppLogo size={40} inverse />
-        <Typography.Text className="auth-layout-logo-text">
-          edger
-        </Typography.Text>
-      </div>
+      <AppWordmark size={40} inverse className="auth-layout-logo" />
 
       <div className="auth-layout-brand-body">
         <Typography.Title level={1} className="auth-layout-brand-title">
