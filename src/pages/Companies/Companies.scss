@@ -132,6 +132,12 @@
   gap: 4px;
 }
 
+.companies-open {
+  @media (max-width: $screen-xs-max) {
+    display: none;
+  }
+}
+
 // ---- Company detail ----
 
 .company-heading {

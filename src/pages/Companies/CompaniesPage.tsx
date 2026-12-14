@@ -93,8 +93,10 @@ const CompaniesPage: FC = () => {
       align: "right",
       render: (_, company) => (
         <div className="companies-actions">
+          {/* Hidden on phones, where the company name (a link to the same page) is enough. */}
           <Button
             size="small"
+            className="companies-open"
             onClick={() => navigate(companyPath(company.id))}
           >
             Branches
