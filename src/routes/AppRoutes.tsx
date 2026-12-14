@@ -7,6 +7,7 @@ import BranchProvider from "../context/branch/BranchProvider.tsx";
 import { NAV_LINKS } from "../config/navigation.tsx";
 import AppLayout from "../layouts/AppLayout/AppLayout.tsx";
 import AuthLayout from "../layouts/AuthLayout/AuthLayout.tsx";
+import AuditPage from "../pages/Audit/AuditPage.tsx";
 import CompaniesPage from "../pages/Companies/CompaniesPage.tsx";
 import CompanyDetailPage from "../pages/Companies/CompanyDetailPage.tsx";
 import ProfilePage from "../pages/Profile/ProfilePage.tsx";
@@ -48,6 +49,7 @@ const PAGES: Record<string, ReactNode> = {
   [PATHS.accountLedger]: <LedgerPage key="account" kind="account" />,
   [PATHS.customerLedger]: <LedgerPage key="customer" kind="customer" />,
   [PATHS.supplierLedger]: <LedgerPage key="supplier" kind="supplier" />,
+  [PATHS.audit]: <AuditPage />,
 };
 
 const AppRoutes: FC = () => (

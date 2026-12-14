@@ -18,6 +18,7 @@ export const PATHS = {
   accountLedger: "/reports/account-ledger",
   customerLedger: "/reports/customer-ledger",
   supplierLedger: "/reports/supplier-ledger",
+  audit: "/audit",
 } as const;
 
 export type LedgerKind = "account" | PartyType;
