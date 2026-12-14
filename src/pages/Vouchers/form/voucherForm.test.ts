@@ -175,3 +175,14 @@ describe("toVoucherInput: journals", () => {
     );
   });
 });
+
+describe("toVoucherInput: before the form has values", () => {
+  it("previews nothing from the empty values a form gives before it mounts", () => {
+    for (const type of ["SI", "RV", "JV"] as const) {
+      assert.equal(
+        toVoucherInput(type, {} as VoucherFormValues, { preview: true }),
+        null,
+      );
+    }
+  });
+});

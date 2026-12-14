@@ -153,10 +153,12 @@ export const toVoucherInput = (
   values: VoucherFormValues,
   { post = false, preview = false }: ToInputOptions = {},
 ): VoucherInput | null => {
+  // A form watched before it mounts reports {}: nothing to preview yet.
+  if (!values.date) return null;
   const header = {
     date: fromDayjs(values.date),
-    reference: values.reference.trim(),
-    narration: values.narration.trim(),
+    reference: (values.reference ?? "").trim(),
+    narration: (values.narration ?? "").trim(),
     post: preview ? false : post,
   };
 

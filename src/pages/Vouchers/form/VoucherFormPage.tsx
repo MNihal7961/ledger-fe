@@ -128,7 +128,7 @@ const VoucherFormPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
 
   // The server's preview runs once typing pauses, and only on a complete enough voucher.
   const previewKey = JSON.stringify(
-    values ? toVoucherInput(type.code, values, { preview: true }) : null,
+    values?.date ? toVoucherInput(type.code, values, { preview: true }) : null,
   );
   const debouncedKey = useDebouncedValue(previewKey, 400);
   const previewInput = useMemo(
