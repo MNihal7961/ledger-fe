@@ -118,7 +118,12 @@ const messageOf = (data: unknown): string | undefined =>
 
 apiClient.interceptors.response.use(
   (response) => {
-    const message = response.config.successMessage ?? messageOf(response.data);
+    // A read's body can carry a `message` that is data (the period check's
+    // "The books are locked…"), so only writes toast the server's message.
+    const isRead = (response.config.method ?? "get").toLowerCase() === "get";
+    const message =
+      response.config.successMessage ??
+      (isRead ? undefined : messageOf(response.data));
     if (message && !response.config.silent) showSuccessToast(message);
     return response;
   },
