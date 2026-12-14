@@ -3,6 +3,7 @@ import type {
   AuditLogFilters,
   AuditLogListParams,
 } from "../../interface/audit.ts";
+import { saveFile } from "../../services/api/download.ts";
 import * as auditService from "../../services/audit.service.ts";
 import { queryKeys } from "./queryKeys.ts";
 
@@ -26,12 +27,5 @@ export const useExportAuditLogsMutation = () =>
   useMutation({
     mutationFn: (filters: AuditLogFilters) =>
       auditService.exportAuditLogs(filters),
-    onSuccess: ({ blob, fileName }) => {
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = fileName;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    },
+    onSuccess: saveFile,
   });

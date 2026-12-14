@@ -77,6 +77,7 @@ export const NAVIGATION: NavItem[] = [
     icon: <BarChartOutlined />,
     permission: "report.view",
     children: [
+      { path: "/reports", label: "Overview" },
       { path: "/reports/account-ledger", label: "Account ledger" },
       { path: "/reports/customer-ledger", label: "Customer ledger" },
       { path: "/reports/supplier-ledger", label: "Supplier ledger" },

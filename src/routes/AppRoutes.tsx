@@ -20,6 +20,13 @@ import ItemsPage from "../pages/Masters/ItemsPage.tsx";
 import PartiesPage from "../pages/Masters/PartiesPage.tsx";
 import TaxesPage from "../pages/Masters/TaxesPage.tsx";
 import PlaceholderPage from "../pages/Placeholder/PlaceholderPage.tsx";
+import BalanceSheetPage from "../pages/Reports/BalanceSheetPage.tsx";
+import DayBookPage from "../pages/Reports/DayBookPage.tsx";
+import PartyAgeingPage from "../pages/Reports/PartyAgeingPage.tsx";
+import ProfitLossPage from "../pages/Reports/ProfitLossPage.tsx";
+import ReportsPage from "../pages/Reports/ReportsPage.tsx";
+import TrialBalancePage from "../pages/Reports/TrialBalancePage.tsx";
+import VatReportPage from "../pages/Reports/VatReportPage.tsx";
 import RolesPage from "../pages/Roles/RolesPage.tsx";
 import UsersPage from "../pages/Users/UsersPage.tsx";
 import VoucherDetailPage from "../pages/Vouchers/VoucherDetailPage.tsx";
@@ -49,6 +56,13 @@ const PAGES: Record<string, ReactNode> = {
   [PATHS.accountLedger]: <LedgerPage key="account" kind="account" />,
   [PATHS.customerLedger]: <LedgerPage key="customer" kind="customer" />,
   [PATHS.supplierLedger]: <LedgerPage key="supplier" kind="supplier" />,
+  [PATHS.reports]: <ReportsPage />,
+  [PATHS.trialBalance]: <TrialBalancePage />,
+  [PATHS.dayBook]: <DayBookPage />,
+  [PATHS.profitAndLoss]: <ProfitLossPage />,
+  [PATHS.balanceSheet]: <BalanceSheetPage />,
+  [PATHS.partyAgeing]: <PartyAgeingPage />,
+  [PATHS.vatReport]: <VatReportPage />,
   [PATHS.audit]: <AuditPage />,
 };
 

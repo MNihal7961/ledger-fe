@@ -1,0 +1,67 @@
+@use "../../styles/breakpoints" as *;
+@use "../../styles/mixins" as *;
+
+.report-bar {
+  @include surface;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 16px 24px;
+
+  @media (max-width: $screen-xs-max) {
+    padding: 16px;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+.report-bar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 24px;
+  min-width: 0;
+
+  @media (max-width: $screen-xs-max) {
+    width: 100%;
+  }
+}
+
+.report-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  @media (max-width: $screen-xs-max) {
+    flex: 1 1 100%;
+
+    .ant-picker,
+    .ant-select {
+      width: 100%;
+    }
+  }
+}
+
+.report-control-label.ant-typography {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.report-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+
+  @media (max-width: $screen-xs-max) {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

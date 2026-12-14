@@ -1,0 +1,290 @@
+@use "../../styles/breakpoints" as *;
+@use "../../styles/mixins" as *;
+
+.report-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 16px;
+  }
+}
+
+.report-range {
+  width: 300px;
+}
+
+.report-types {
+  width: 220px;
+}
+
+.report-table .ant-table-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+.report-total > td {
+  background: var(--color-canvas);
+}
+
+.report-head-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+// Net profit / loss, the balance sheet's check: a line under the sections.
+.report-result {
+  @include surface;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 16px 24px;
+
+  @media (max-width: $screen-xs-max) {
+    padding: 14px 16px;
+  }
+}
+
+.report-result-label.ant-typography {
+  margin: 0;
+}
+
+.report-result-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  font-size: 18px;
+
+  .report-money.ant-typography {
+    font-size: inherit;
+  }
+}
+
+.report-result-branch {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+
+  .report-money.ant-typography {
+    font-size: 13px;
+  }
+}
+
+.report-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+
+  @media (max-width: $screen-lg-max) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.report-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 16px;
+  }
+}
+
+@media print {
+  .report-page {
+    gap: 12px;
+  }
+
+  .report-sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// ---- Day book ----
+
+.daybook-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 16px;
+  padding: 16px 24px 24px;
+
+  @media (max-width: $screen-xs-max) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px 16px 16px;
+  }
+}
+
+.daybook-stale {
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.daybook-voucher {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  break-inside: avoid;
+}
+
+.daybook-reversal {
+  border-style: dashed;
+  background: var(--color-canvas);
+}
+
+.daybook-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.daybook-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.daybook-number {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.daybook-tag.ant-tag {
+  margin: 0;
+}
+
+.daybook-meta.ant-typography,
+.daybook-narration.ant-typography {
+  font-size: 12px;
+}
+
+.daybook-empty {
+  padding: 32px 0;
+}
+
+.daybook-pagination.ant-pagination {
+  justify-content: flex-end;
+  margin: 0;
+  padding: 14px 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+// ---- Party ageing ----
+
+// Over 90 days: the amounts to chase first.
+.ageing-overdue .report-money.ant-typography {
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+// ---- Overview ----
+
+.report-tile-link {
+  display: flex;
+  color: inherit;
+
+  .report-tile {
+    flex: 1;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  &:hover .report-tile,
+  &:focus-visible .report-tile {
+    border-color: var(--color-primary);
+  }
+}
+
+.report-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.report-group-title.ant-typography {
+  margin: 0;
+}
+
+.report-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 12px;
+  }
+}
+
+.report-link {
+  @include surface;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  color: inherit;
+  transition: border-color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-primary);
+
+    .report-link-arrow {
+      transform: translateX(2px);
+      color: var(--color-primary);
+    }
+  }
+}
+
+.report-link-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+  font-size: 16px;
+}
+
+.report-link-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.report-link-description.ant-typography {
+  font-size: 12px;
+}
+
+.report-link-arrow {
+  color: var(--color-muted);
+  font-size: 12px;
+  transition:
+    transform 0.15s,
+    color 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-link,
+  .report-link-arrow,
+  .report-tile-link .report-tile {
+    transition: none;
+  }
+}

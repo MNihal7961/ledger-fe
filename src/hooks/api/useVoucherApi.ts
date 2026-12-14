@@ -78,6 +78,7 @@ const useRefreshAfter = () => {
   ) => {
     if (ledgerChanged) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.ledgers });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.reports });
     }
     return queryClient.invalidateQueries({
       queryKey: queryKeys.vouchers,

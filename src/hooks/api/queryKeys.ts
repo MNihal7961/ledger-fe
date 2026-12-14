@@ -4,6 +4,7 @@ import type {
 } from "../../interface/master.ts";
 import type { AuditLogListParams } from "../../interface/audit.ts";
 import type { LedgerQuery } from "../../interface/ledger.ts";
+import type { ReportKind, ReportParams } from "../../interface/report.ts";
 import type { ListUsersParams } from "../../interface/user.ts";
 import type {
   NextVoucherNumberParams,
@@ -51,6 +52,10 @@ export const queryKeys = {
     ["ledgers", "account", accountId, query] as const,
   partyLedger: (partyId: string, query: LedgerQuery) =>
     ["ledgers", "party", partyId, query] as const,
+  // Branch-scoped (or the branch's company), and changed by every posting.
+  reports: ["reports"] as const,
+  report: (kind: ReportKind, params: ReportParams) =>
+    ["reports", kind, params] as const,
   // Every branch at once: kept on a branch switch.
   auditLogs: (params: AuditLogListParams) => ["auditLogs", params] as const,
 };

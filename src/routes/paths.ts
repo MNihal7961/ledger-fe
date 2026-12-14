@@ -15,9 +15,16 @@ export const PATHS = {
   suppliers: "/masters/suppliers",
   items: "/masters/items",
   taxes: "/masters/taxes",
+  reports: "/reports",
   accountLedger: "/reports/account-ledger",
   customerLedger: "/reports/customer-ledger",
   supplierLedger: "/reports/supplier-ledger",
+  trialBalance: "/reports/trial-balance",
+  dayBook: "/reports/day-book",
+  profitAndLoss: "/reports/profit-and-loss",
+  balanceSheet: "/reports/balance-sheet",
+  partyAgeing: "/reports/party-ageing",
+  vatReport: "/reports/vat",
   audit: "/audit",
 } as const;
 
