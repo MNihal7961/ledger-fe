@@ -1,5 +1,5 @@
 import { StyleProvider } from '@ant-design/cssinjs'
-import { ConfigProvider } from 'antd'
+import { App as AntApp, ConfigProvider } from 'antd'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { antdTheme } from './theme/tokens.ts'
@@ -8,7 +8,9 @@ import './index.css'
 createRoot(document.getElementById('root')!).render(
     <StyleProvider layer>
       <ConfigProvider theme={antdTheme}>
-        <App />
+        <AntApp>
+          <App />
+        </AntApp>
       </ConfigProvider>
     </StyleProvider>
 )
