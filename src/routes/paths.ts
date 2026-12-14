@@ -5,6 +5,8 @@ export const PATHS = {
   login: "/login",
   profile: "/profile",
   companies: "/admin/companies",
+  users: "/admin/users",
+  roles: "/admin/roles",
 } as const;
 
 export const companyPath = (companyId: string): string =>
