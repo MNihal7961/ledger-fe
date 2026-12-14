@@ -58,6 +58,7 @@ const ItemsPage: FC = () => {
         <div className="list-cell-main">
           <Typography.Text type="secondary" className="list-cell-code">
             {item.code}
+            {!item.isActive && " · Inactive"}
           </Typography.Text>
           <Typography.Text strong>{item.name}</Typography.Text>
           {item.description && (
@@ -97,6 +98,7 @@ const ItemsPage: FC = () => {
     {
       title: "Status",
       dataIndex: "isActive",
+      responsive: ["sm"],
       render: (isActive: boolean) => <StatusTag active={isActive} />,
     },
     ...(canManage

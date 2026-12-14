@@ -79,6 +79,7 @@ const AccountsPage: FC = () => {
         <div className="list-cell-main">
           <Typography.Text type="secondary" className="list-cell-code">
             {account.code}
+            {!account.isActive && " · Inactive"}
           </Typography.Text>
           <div className="list-cell-title">
             <Typography.Text strong>{account.name}</Typography.Text>
@@ -129,6 +130,7 @@ const AccountsPage: FC = () => {
     {
       title: "Status",
       dataIndex: "isActive",
+      responsive: ["sm"],
       render: (isActive: boolean) => <StatusTag active={isActive} />,
     },
     ...(canManage

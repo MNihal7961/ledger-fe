@@ -55,6 +55,7 @@ const TaxesPage: FC = () => {
         <div className="list-cell-main">
           <Typography.Text type="secondary" className="list-cell-code">
             {tax.code}
+            {!tax.isActive && " · Inactive"}
           </Typography.Text>
           <Typography.Text strong>{tax.name}</Typography.Text>
         </div>
@@ -73,6 +74,7 @@ const TaxesPage: FC = () => {
     {
       title: "Status",
       dataIndex: "isActive",
+      responsive: ["sm"],
       render: (isActive: boolean) => <StatusTag active={isActive} />,
     },
     ...(canManage

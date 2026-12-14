@@ -75,6 +75,7 @@ const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
         <div className="list-cell-main">
           <Typography.Text type="secondary" className="list-cell-code">
             {party.code}
+            {!party.isActive && " · Inactive"}
           </Typography.Text>
           <Typography.Text strong>{party.name}</Typography.Text>
           <Typography.Text type="secondary" className="list-cell-sub">
@@ -111,6 +112,7 @@ const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
     {
       title: "Status",
       dataIndex: "isActive",
+      responsive: ["sm"],
       render: (isActive: boolean) => <StatusTag active={isActive} />,
     },
     ...(canManage
