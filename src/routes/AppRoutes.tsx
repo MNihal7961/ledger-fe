@@ -10,6 +10,7 @@ import AuthLayout from "../layouts/AuthLayout/AuthLayout.tsx";
 import CompaniesPage from "../pages/Companies/CompaniesPage.tsx";
 import CompanyDetailPage from "../pages/Companies/CompanyDetailPage.tsx";
 import ProfilePage from "../pages/Profile/ProfilePage.tsx";
+import FinancialYearsPage from "../pages/FinancialYears/FinancialYearsPage.tsx";
 import HomePage from "../pages/Home/HomePage.tsx";
 import LoginPage from "../pages/Login/LoginPage.tsx";
 import AccountsPage from "../pages/Masters/AccountsPage.tsx";
@@ -26,6 +27,7 @@ const PAGES: Record<string, ReactNode> = {
   [PATHS.companies]: <CompaniesPage />,
   [PATHS.users]: <UsersPage />,
   [PATHS.roles]: <RolesPage />,
+  [PATHS.financialYears]: <FinancialYearsPage />,
   [PATHS.accounts]: <AccountsPage />,
   [PATHS.customers]: <PartiesPage key="customer" type="customer" />,
   [PATHS.suppliers]: <PartiesPage key="supplier" type="supplier" />,
