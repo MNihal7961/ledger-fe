@@ -1,0 +1,125 @@
+@use "../../../styles/breakpoints" as *;
+
+.voucher-list-multi {
+  width: 180px;
+}
+
+.voucher-list-range {
+  width: 250px;
+
+  @media (max-width: $screen-xs-max) {
+    width: 100%;
+  }
+}
+
+// "More filters": a second row under the toolbar.
+.voucher-list-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-canvas);
+
+  @media (max-width: $screen-xs-max) {
+    padding: 12px 16px;
+  }
+}
+
+.voucher-list-party-filter,
+.voucher-list-user {
+  width: 220px;
+}
+
+.voucher-list-amounts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  @media (max-width: $screen-xs-max) {
+    width: 100%;
+  }
+}
+
+.voucher-list-amount {
+  width: 120px;
+
+  @media (max-width: $screen-xs-max) {
+    flex: 1;
+    width: auto;
+  }
+}
+
+.voucher-list-alert.ant-alert {
+  margin: 12px 24px 0;
+}
+
+.voucher-list-failures {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+}
+
+// Shown while drafts are ticked.
+.voucher-list-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-primary-bg);
+
+  @media (max-width: $screen-xs-max) {
+    padding: 10px 16px;
+  }
+}
+
+.voucher-list-bulk-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.voucher-list-number {
+  min-width: 170px;
+}
+
+.voucher-list-link {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.voucher-list-draft {
+  font-family: inherit;
+  font-style: italic;
+}
+
+.voucher-list-date {
+  white-space: nowrap;
+}
+
+.voucher-list-party {
+  min-width: 140px;
+}
+
+.voucher-list-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.voucher-list-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  .ant-tag {
+    margin: 0;
+  }
+}
+
+.voucher-list-cancelled td:not(:last-child) {
+  opacity: 0.6;
+}
