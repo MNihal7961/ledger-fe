@@ -173,7 +173,12 @@ export const useDeleteVoucherMutation = () => {
   return useMutation({
     mutationFn: (voucherId: string) => voucherService.deleteVoucher(voucherId),
     onSuccess: (_, voucherId) => {
-      queryClient.removeQueries({ queryKey: queryKeys.voucher(voucherId) });
+      // Stale, not removed: the page still showing it would fetch it again (a 404)
+      // before it navigates away. Opened again later, it refetches and says not found.
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.voucher(voucherId),
+        refetchType: "none",
+      });
       showSuccessToast("Draft deleted");
       return refresh(voucherId, false);
     },
