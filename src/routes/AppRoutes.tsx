@@ -12,6 +12,7 @@ import CompanyDetailPage from "../pages/Companies/CompanyDetailPage.tsx";
 import ProfilePage from "../pages/Profile/ProfilePage.tsx";
 import FinancialYearsPage from "../pages/FinancialYears/FinancialYearsPage.tsx";
 import HomePage from "../pages/Home/HomePage.tsx";
+import LedgerPage from "../pages/Ledgers/LedgerPage.tsx";
 import LoginPage from "../pages/Login/LoginPage.tsx";
 import AccountsPage from "../pages/Masters/AccountsPage.tsx";
 import ItemsPage from "../pages/Masters/ItemsPage.tsx";
@@ -44,6 +45,9 @@ const PAGES: Record<string, ReactNode> = {
   [PATHS.suppliers]: <PartiesPage key="supplier" type="supplier" />,
   [PATHS.items]: <ItemsPage />,
   [PATHS.taxes]: <TaxesPage />,
+  [PATHS.accountLedger]: <LedgerPage key="account" kind="account" />,
+  [PATHS.customerLedger]: <LedgerPage key="customer" kind="customer" />,
+  [PATHS.supplierLedger]: <LedgerPage key="supplier" kind="supplier" />,
 };
 
 const AppRoutes: FC = () => (
