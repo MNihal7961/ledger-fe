@@ -9,7 +9,7 @@ import {
   type TableColumnsType,
 } from "antd";
 import type { FC, ReactNode } from "react";
-import { Navigate, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useNavigate, useParams } from "react-router";
 import PageHeader from "../../components/common/PageHeader.tsx";
 import LedgerRows from "../../components/voucher/LedgerRows.tsx";
 import VoucherNumber from "../../components/voucher/VoucherNumber.tsx";
@@ -31,10 +31,12 @@ import type {
   VoucherEntry,
   VoucherLine,
 } from "../../interface/voucher.ts";
+import { ledgerPath } from "../../routes/paths.ts";
 import { formatCalendarDate } from "../../utils/calendarDate.ts";
 import { formatDateTime } from "../../utils/format.ts";
 import { formatAmount } from "../../utils/money.ts";
 import "../../components/common/ListPanel.scss";
+import { PARTY_TYPE } from "./form/voucherForm.ts";
 import "./form/VoucherForm.scss";
 import "./VoucherDetail.scss";
 
@@ -308,15 +310,24 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
                   {data.financialYear ? `FY ${data.financialYear}` : "—"}
                 </Typography.Text>
               </Detail>
-              {data.party && (
+              {data.party && data.type !== "JV" && (
                 <Detail
                   label={
-                    ["SI", "CN", "RV"].includes(data.type)
+                    PARTY_TYPE[data.type] === "customer"
                       ? "Customer"
                       : "Supplier"
                   }
                 >
-                  <Typography.Text strong>{data.party.name}</Typography.Text>
+                  {can("report.view") ? (
+                    <Link
+                      to={ledgerPath(PARTY_TYPE[data.type], data.party.id)}
+                      className="voucher-detail-party"
+                    >
+                      {data.party.name}
+                    </Link>
+                  ) : (
+                    <Typography.Text strong>{data.party.name}</Typography.Text>
+                  )}
                 </Detail>
               )}
               {data.cashBankAccount && (
