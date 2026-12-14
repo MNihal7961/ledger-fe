@@ -1,0 +1,456 @@
+@use "../../styles/breakpoints" as *;
+@use "../../styles/mixins" as *;
+
+.roles-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  @media (max-width: $screen-xs-max) {
+    gap: 16px;
+  }
+}
+
+// ---- One card per role ----
+
+.roles-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: $screen-lg-max) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: $screen-xs-max) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+.roles-card {
+  @include surface;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 20px;
+}
+
+.roles-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.roles-card-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+.roles-card-icon-locked {
+  color: var(--color-muted);
+  background: var(--color-canvas);
+}
+
+.roles-card-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+}
+
+.roles-card-tag {
+  margin-inline-end: 0;
+}
+
+.roles-card-description {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.roles-card-meter {
+  height: 6px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.roles-card-meter-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+  transition: width 0.2s ease;
+}
+
+.roles-card-count {
+  font-size: 12px;
+}
+
+// ---- The grid panel ----
+
+.roles-panel {
+  @include surface;
+  min-width: 0;
+  // clip, not hidden: rounds the corners without becoming a scroll box, so the
+  // grid's header row can still stick to the top of the page while scrolling.
+  overflow: clip;
+}
+
+.roles-panel-padded {
+  padding: 24px;
+}
+
+.roles-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-border);
+
+  @media (max-width: $screen-xs-max) {
+    padding: 16px;
+  }
+}
+
+.roles-panel-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.roles-panel-title {
+  margin: 0;
+}
+
+.roles-panel-description {
+  font-size: 13px;
+}
+
+// What the cell styles mean.
+.roles-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 12px;
+
+  .ant-typography {
+    font-size: 12px;
+  }
+}
+
+.roles-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.roles-legend-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.roles-legend-on {
+  color: #fff;
+  background: var(--color-primary);
+}
+
+.roles-legend-locked {
+  color: var(--color-success);
+  background: rgb(22 163 74 / 0.12);
+}
+
+.roles-legend-changed {
+  background: var(--color-primary-bg);
+  box-shadow: inset 0 0 0 1px rgb(37 99 235 / 0.4);
+}
+
+// Wide enough on desktop; narrower screens scroll the grid sideways and the
+// permission names stay pinned on the left.
+.roles-grid-scroll {
+  @media (max-width: $screen-md-max) {
+    overflow-x: auto;
+  }
+}
+
+.roles-grid {
+  --roles-label-width: minmax(300px, 1.6fr);
+  --roles-column-width: minmax(112px, 1fr);
+
+  @media (max-width: $screen-md-max) {
+    min-width: calc(300px + var(--roles-count) * 112px);
+  }
+
+  @media (max-width: $screen-xs-max) {
+    --roles-label-width: 200px;
+    --roles-column-width: 92px;
+    min-width: calc(200px + var(--roles-count) * 92px);
+  }
+}
+
+// Each row is its own grid with the same columns, so cells line up down the page.
+.roles-grid-row {
+  display: grid;
+  grid-template-columns: var(--roles-label-width) repeat(var(--roles-count), var(--roles-column-width));
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  transition: background-color 0.12s ease;
+
+  &:hover,
+  &:hover .roles-grid-label {
+    background: #f8fafc;
+  }
+}
+
+.roles-grid-group:last-child .roles-grid-row:last-child {
+  border-bottom: 0;
+}
+
+.roles-grid-label {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 24px;
+  background: inherit;
+
+  @media (max-width: $screen-xs-max) {
+    padding: 10px 16px;
+  }
+}
+
+// Role columns get a faint rule between them.
+.roles-grid-cell,
+.roles-grid-role {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid #f1f5f9;
+}
+
+.roles-grid-cell {
+  padding: 10px 8px;
+
+  // Bigger, easier boxes.
+  .ant-checkbox .ant-checkbox-inner {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+  }
+}
+
+// A tick that differs from what's saved.
+.roles-grid-cell-changed {
+  background: var(--color-primary-bg);
+  box-shadow: inset 0 0 0 1px rgb(37 99 235 / 0.35);
+}
+
+// Admin: a fixed green tick instead of a greyed-out checkbox.
+.roles-grid-locked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--color-success);
+  background: rgb(22 163 74 / 0.12);
+  cursor: default;
+}
+
+// ---- Column headers: role name and how much it has. Stick under the page top. ----
+
+.roles-grid-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-canvas);
+
+  &:hover,
+  &:hover .roles-grid-label {
+    background: var(--color-canvas);
+  }
+}
+
+.roles-grid-head-text {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.roles-grid-role {
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.roles-grid-role-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.roles-grid-lock {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.roles-grid-role-count {
+  font-size: 12px;
+}
+
+// ---- Module rows: a heading band over its permissions ----
+
+.roles-grid-module {
+  background: #fbfcfe;
+
+  .roles-grid-label {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+}
+
+.roles-grid-module-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+.roles-grid-module-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+// ---- Permission rows, indented under their module's icon ----
+
+.roles-grid-permission {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding-left: 64px;
+  line-height: 1.4;
+
+  @media (max-width: $screen-xs-max) {
+    padding-left: 16px;
+  }
+}
+
+.roles-grid-permission-name {
+  font-size: 14px;
+}
+
+.roles-grid-permission-key {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+// ---- Unsaved changes bar, stuck to the bottom of the screen ----
+
+.roles-savebar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 16px 12px 20px;
+  border: 1px solid rgb(37 99 235 / 0.35);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.12);
+}
+
+.roles-savebar-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.roles-savebar-roles {
+  font-size: 13px;
+}
+
+.roles-savebar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+// ---- Save confirmation ----
+
+.roles-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.roles-summary-role {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.roles-summary-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  .ant-tag {
+    margin-inline-end: 0;
+  }
+}
+
+.roles-summary-note {
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roles-card-meter-fill,
+  .roles-grid-row {
+    transition: none;
+  }
+}
