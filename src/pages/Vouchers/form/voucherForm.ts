@@ -1,15 +1,18 @@
 import dayjs, { type Dayjs } from "dayjs";
 import type { PartyType } from "../../../interface/master.ts";
 import type {
+  AllocationInput,
   ItemVoucherType,
   JournalEntryInput,
   PaymentVoucherType,
   VoucherInput,
+  Voucher,
   VoucherLineInput,
   VoucherType,
 } from "../../../interface/voucher.ts";
 import { fromDayjs } from "../../../utils/calendarDate.ts";
 import {
+  fromMinor,
   sumJournal,
   toMinor,
   toSignedMinor,
@@ -33,6 +36,12 @@ export interface EntryFormValues {
   credit: string;
 }
 
+/** One invoice a receipt or payment settles. */
+export interface AllocationFormValues {
+  invoiceId: string;
+  amount: string;
+}
+
 export interface VoucherFormValues {
   date: Dayjs;
   partyId?: string;
@@ -44,6 +53,7 @@ export interface VoucherFormValues {
   // Receipts and payments
   cashBankAccountId?: string;
   amount: string;
+  allocations: AllocationFormValues[];
   // Journals
   entries: EntryFormValues[];
 }
@@ -91,7 +101,40 @@ export const initialValues = (
   roundOff: "",
   cashBankAccountId: defaults.cashBankAccountId,
   amount: "",
+  allocations: [],
   entries: kindOf(type) === "journal" ? [emptyEntry(), emptyEntry()] : [],
+});
+
+const blankIfZero = (amount: string) => (/[1-9]/.test(amount) ? amount : "");
+
+/** A saved voucher as form values, to edit it. */
+export const fromVoucher = (voucher: Voucher): VoucherFormValues => ({
+  ...initialValues(voucher.type),
+  date: dayjs(voucher.date),
+  partyId: voucher.party?.id,
+  reference: voucher.reference,
+  narration: voucher.narration,
+  lines: voucher.lines.map((line) => ({
+    itemId: line.itemId,
+    qty: String(line.qty),
+    rate: line.rate,
+    discountPercent: line.discountPercent ? String(line.discountPercent) : "",
+    taxId: line.taxId,
+  })),
+  roundOff: blankIfZero(voucher.totals.roundOff),
+  cashBankAccountId: voucher.cashBankAccount?.id,
+  amount: kindOf(voucher.type) === "payment" ? voucher.totals.total : "",
+  allocations: voucher.allocations.map((allocation) => ({
+    invoiceId: allocation.invoiceId,
+    amount: allocation.amount,
+  })),
+  entries: voucher.entries.map((entry) => ({
+    accountId: entry.account?.id,
+    partyId: entry.party?.id ?? null,
+    description: entry.description,
+    debit: blankIfZero(entry.debit),
+    credit: blankIfZero(entry.credit),
+  })),
 });
 
 const QUANTITY = /^\d{1,9}(\.\d{1,3})?$/;
@@ -129,6 +172,53 @@ const positive = (value: string) => {
   return minor !== null && minor > 0n;
 };
 
+const toAllocationInputs = (
+  allocations: AllocationFormValues[] = [],
+): AllocationInput[] =>
+  allocations
+    .filter((allocation) => positive(allocation.amount))
+    .map((allocation) => ({
+      invoiceId: allocation.invoiceId,
+      amount: clean(allocation.amount),
+    }));
+
+/** What the allocations add up to, in fils; blanks count as nothing. */
+export const allocationTotal = (allocations: AllocationFormValues[]): bigint =>
+  allocations.reduce(
+    (sum, allocation) =>
+      sum +
+      (allocation.amount.trim() ? (toMinor(allocation.amount) ?? 0n) : 0n),
+    0n,
+  );
+
+/**
+ * The most a receipt can put on an invoice, in fils: what the invoice still owes,
+ * plus what this receipt already put on it when it's being edited.
+ */
+export const allocationLimit = (
+  outstanding: string | null,
+  alreadyAllocated = "",
+): bigint =>
+  (outstanding ? (toMinor(outstanding) ?? 0n) : 0n) +
+  (alreadyAllocated.trim() ? (toMinor(alreadyAllocated) ?? 0n) : 0n);
+
+/** Spreads an amount over invoices (oldest first), paying each in full. */
+export const fillOldestFirst = (
+  amount: string,
+  invoices: { id: string; limit: bigint }[],
+): AllocationFormValues[] => {
+  let left = amount.trim() ? (toMinor(amount) ?? 0n) : 0n;
+  const result: AllocationFormValues[] = [];
+  for (const invoice of invoices) {
+    if (left <= 0n) break;
+    const take = invoice.limit < left ? invoice.limit : left;
+    if (take <= 0n) continue;
+    result.push({ invoiceId: invoice.id, amount: fromMinor(take) });
+    left -= take;
+  }
+  return result;
+};
+
 const toEntryInput = (entry: EntryFormValues): JournalEntryInput => ({
   accountId: entry.accountId as string,
   partyId: entry.partyId || null,
@@ -145,13 +235,15 @@ interface ToInputOptions {
    * enough to calculate, rather than sending something the server will reject.
    */
   preview?: boolean;
+  /** Editing: the version of the voucher that was loaded. */
+  version?: number;
 }
 
 /** The API body for the form's current values, or null when a preview can't run yet. */
 export const toVoucherInput = (
   type: VoucherType,
   values: VoucherFormValues,
-  { post = false, preview = false }: ToInputOptions = {},
+  { post = false, preview = false, version }: ToInputOptions = {},
 ): VoucherInput | null => {
   // A form watched before it mounts reports {}: nothing to preview yet.
   if (!values.date) return null;
@@ -160,6 +252,7 @@ export const toVoucherInput = (
     reference: (values.reference ?? "").trim(),
     narration: (values.narration ?? "").trim(),
     post: preview ? false : post,
+    ...(version !== undefined && { version }),
   };
 
   switch (kindOf(type)) {
@@ -189,12 +282,16 @@ export const toVoucherInput = (
       ) {
         return null;
       }
+      // Allocations only say which invoices are paid; the ledger is the same
+      // without them, so the preview leaves them out.
+      const allocations = preview ? [] : toAllocationInputs(values.allocations);
       return {
         type: type as PaymentVoucherType,
         ...header,
         partyId: values.partyId as string,
         cashBankAccountId: values.cashBankAccountId as string,
         amount: clean(values.amount),
+        ...(allocations.length > 0 && { allocations }),
       };
     }
     case "journal": {
