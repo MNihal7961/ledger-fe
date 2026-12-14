@@ -1,12 +1,13 @@
 import { Button, Result } from "antd";
 import type { FC, ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { useAuth } from "../../context/auth/useAuth.ts";
-import type { PermissionKey } from "../../interface/auth.ts";
+import { usePermission } from "../../hooks/usePermission.ts";
+import type { PermissionKey, PermissionScope } from "../../interface/auth.ts";
 import { PATHS } from "../../routes/paths.ts";
 
 interface RequirePermissionProps {
   permission?: PermissionKey;
+  scope?: PermissionScope;
   children: ReactNode;
 }
 
@@ -16,14 +17,13 @@ interface RequirePermissionProps {
  */
 const RequirePermission: FC<RequirePermissionProps> = ({
   permission,
+  scope,
   children,
 }) => {
-  const { hasPermission } = useAuth();
+  const can = usePermission();
   const navigate = useNavigate();
 
-  // TODO: pass the active branch once the branch switcher exists; until then
-  // only global roles count.
-  if (permission && !hasPermission(permission)) {
+  if (permission && !can(permission, scope)) {
     return (
       <Result
         status="403"
