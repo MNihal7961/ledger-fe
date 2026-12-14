@@ -11,15 +11,17 @@ export const normalizeAmount = (value: string): string =>
 export const isValidAmount = (value: string): boolean =>
   AMOUNT_PATTERN.test(normalizeAmount(value));
 
-/** "1250.5" → "1,250.50". Leaves text that isn't an amount as it is. */
+/** "1250.5" → "1,250.50", "-0.83" → "-0.83". Leaves text that isn't an amount as it is. */
 export const formatAmount = (value: string): string => {
-  const clean = normalizeAmount(value);
+  const normalized = normalizeAmount(value);
+  const sign = normalized.startsWith("-") ? "-" : "";
+  const clean = sign ? normalized.slice(1) : normalized;
   if (!AMOUNT_PATTERN.test(clean)) return value;
   const [whole, fraction = ""] = clean.split(".");
   const grouped = whole
     .replace(/^0+(?=\d)/, "")
     .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return `${grouped}.${fraction.padEnd(2, "0")}`;
+  return `${sign}${grouped}.${fraction.padEnd(2, "0")}`;
 };
 
 /** A percentage the API accepts: 0–100, up to 2 decimals. */
