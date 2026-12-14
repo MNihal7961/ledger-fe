@@ -1,0 +1,51 @@
+import type { MessageResponse } from "./api.ts";
+import type { User } from "./user.ts";
+
+export type PermissionKey =
+  | "voucher.view"
+  | "voucher.create"
+  | "voucher.edit"
+  | "voucher.post"
+  | "voucher.cancel"
+  | "voucher.delete"
+  | "report.view"
+  | "user.view"
+  | "user.manage"
+  | "permission.manage";
+
+export interface RoleAssignment {
+  scope: "global" | "branch";
+  companyId: string | null;
+  branchId: string | null;
+  role: { id: string; name: string };
+  permissions: string[];
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface AccessTokenResponse {
+  accessToken: string;
+  tokenType: "Bearer";
+  expiresIn: number;
+}
+
+export interface LoginResponse extends AccessTokenResponse {
+  user: User;
+}
+
+export interface MeResponse {
+  user: User;
+  roles: RoleAssignment[];
+}
+
+export interface LogoutAllResponse extends MessageResponse {
+  revokedSessions: number;
+}
