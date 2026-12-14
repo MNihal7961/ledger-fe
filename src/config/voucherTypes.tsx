@@ -91,3 +91,7 @@ export const VOUCHER_TYPES: VoucherTypeInfo[] = [
 
 export const voucherType = (code: VoucherType): VoucherTypeInfo =>
   VOUCHER_TYPES.find((type) => type.code === code) ?? VOUCHER_TYPES[0];
+
+/** Opens the new-voucher drawer on the type's page. */
+export const newVoucherPath = (type: VoucherTypeInfo): string =>
+  `${type.path}?new`;
