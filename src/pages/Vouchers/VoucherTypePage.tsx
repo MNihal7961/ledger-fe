@@ -1,5 +1,5 @@
 import { PlusOutlined } from "@ant-design/icons";
-import { Button, Typography } from "antd";
+import { Button } from "antd";
 import type { FC } from "react";
 import { useSearchParams } from "react-router";
 import PageHeader from "../../components/common/PageHeader.tsx";
@@ -9,11 +9,13 @@ import { useNextVoucherNumberQuery } from "../../hooks/api/useVoucherApi.ts";
 import { usePermission } from "../../hooks/usePermission.ts";
 import { todayUtc } from "../../utils/calendarDate.ts";
 import VoucherFormDrawer from "./form/VoucherFormDrawer.tsx";
+import VoucherList from "./list/VoucherList.tsx";
 import "./Vouchers.scss";
 
 /**
- * A voucher type's page. "New …" opens the form in a drawer; `?new` in the address
- * keeps it open, so Back closes it and the link can be shared.
+ * A voucher type's page: its list, and "New …", which opens the form in a drawer.
+ * `?new` in the address keeps the drawer open, so Back closes it and the link can
+ * be shared; the list's own filters stay as they are.
  */
 const VoucherTypePage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -21,6 +23,13 @@ const VoucherTypePage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
   const canCreate = can("voucher.create");
   const creating = canCreate && searchParams.has("new");
   const name = type.name.toLowerCase();
+  const setCreating = (open: boolean) =>
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (open) next.set("new", "");
+      else next.delete("new");
+      return next;
+    });
   const nextNumber = useNextVoucherNumberQuery(
     type.code,
     todayUtc(),
@@ -32,14 +41,28 @@ const VoucherTypePage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
       <PageHeader
         eyebrow="Vouchers"
         title={type.plural}
-        description={type.description}
+        description={
+          <>
+            {type.description}
+            {nextNumber.data && (
+              <span className="voucher-type-next">
+                {" "}
+                Next number today:{" "}
+                <VoucherNumber
+                  number={nextNumber.data.nextNumber}
+                  copyable={false}
+                />
+              </span>
+            )}
+          </>
+        }
         documentTitle={creating ? `New ${name}` : undefined}
         actions={
           canCreate && (
             <Button
               type="primary"
               icon={<PlusOutlined />}
-              onClick={() => setSearchParams({ new: "" })}
+              onClick={() => setCreating(true)}
             >
               New {name}
             </Button>
@@ -47,42 +70,13 @@ const VoucherTypePage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
         }
       />
 
-      <section className="voucher-type-start">
-        <div
-          className={`voucher-type-icon voucher-tone-${type.tone}`}
-          aria-hidden="true"
-        >
-          {type.icon}
-        </div>
-        <div className="voucher-type-start-text">
-          <Typography.Title level={5} className="voucher-numbering-title">
-            {canCreate ? `Create a ${type.name.toLowerCase()}` : type.plural}
-          </Typography.Title>
-          <Typography.Text type="secondary">
-            {canCreate
-              ? "Fill in the form, check the ledger entries it will write, then save it as a draft or post it."
-              : "You can open vouchers but not create them."}
-          </Typography.Text>
-          {nextNumber.data && (
-            <Typography.Text
-              type="secondary"
-              className="voucher-type-start-next"
-            >
-              Next number today:{" "}
-              <VoucherNumber
-                number={nextNumber.data.nextNumber}
-                copyable={false}
-              />
-            </Typography.Text>
-          )}
-        </div>
-      </section>
+      <VoucherList type={type} />
 
       {canCreate && (
         <VoucherFormDrawer
           type={type}
           open={creating}
-          onClose={() => setSearchParams({})}
+          onClose={() => setCreating(false)}
         />
       )}
     </div>
