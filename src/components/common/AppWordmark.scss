@@ -1,0 +1,13 @@
+.app-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px; // tight, so the tile's L and the text read as one word
+}
+
+.app-wordmark-text {
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  color: inherit;
+}
