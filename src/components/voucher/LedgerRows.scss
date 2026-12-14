@@ -81,3 +81,16 @@
 .ledger-rows-off {
   color: var(--color-error);
 }
+
+// A cancelled voucher: the opposite rows under the originals.
+.ledger-rows-group {
+  grid-template-columns: 1fr;
+  padding: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ledger-rows-reversal .ledger-rows-names .ant-typography:first-child,
+.ledger-rows-reversal .ledger-rows-amount.ant-typography {
+  color: var(--color-muted);
+}
