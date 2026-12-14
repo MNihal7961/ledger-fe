@@ -27,6 +27,7 @@ import { PATHS } from "../../routes/paths.ts";
 import { getInitials } from "../../utils/format.ts";
 import { useBranch } from "../../context/branch/useBranch.ts";
 import BranchSwitcher from "./BranchSwitcher.tsx";
+import FinancialYearChip from "./FinancialYearChip.tsx";
 import SideMenu from "./SideMenu.tsx";
 import "./AppLayout.scss";
 
@@ -120,30 +121,36 @@ const AppLayout: FC = () => {
           </Link>
         </div>
 
-        <Dropdown
-          menu={{ items: menuItems, onClick: handleMenuClick }}
-          trigger={["click"]}
-          placement="bottomRight"
-        >
-          <Button
-            type="text"
-            className="app-layout-user"
-            aria-label="Account menu"
+        <div className="app-layout-header-end">
+          <FinancialYearChip />
+          <Dropdown
+            menu={{ items: menuItems, onClick: handleMenuClick }}
+            trigger={["click"]}
+            placement="bottomRight"
           >
-            <Avatar size={32} className="app-layout-avatar">
-              {user ? getInitials(user.name) : null}
-            </Avatar>
-            <div className="app-layout-user-text">
-              <Typography.Text strong className="app-layout-user-name">
-                {user?.name}
-              </Typography.Text>
-              <Typography.Text type="secondary" className="app-layout-user-role">
-                {currentRole}
-              </Typography.Text>
-            </div>
-            <DownOutlined className="app-layout-user-caret" />
-          </Button>
-        </Dropdown>
+            <Button
+              type="text"
+              className="app-layout-user"
+              aria-label="Account menu"
+            >
+              <Avatar size={32} className="app-layout-avatar">
+                {user ? getInitials(user.name) : null}
+              </Avatar>
+              <div className="app-layout-user-text">
+                <Typography.Text strong className="app-layout-user-name">
+                  {user?.name}
+                </Typography.Text>
+                <Typography.Text
+                  type="secondary"
+                  className="app-layout-user-role"
+                >
+                  {currentRole}
+                </Typography.Text>
+              </div>
+              <DownOutlined className="app-layout-user-caret" />
+            </Button>
+          </Dropdown>
+        </div>
       </Layout.Header>
 
       <Layout className="app-layout-body" hasSider>
@@ -168,7 +175,10 @@ const AppLayout: FC = () => {
 
             {/* Fixed at the bottom of the sidebar; only the menu above it scrolls. */}
             <div className="app-layout-sider-footer">
-              <Tooltip title={collapsed ? "Expand" : undefined} placement="right">
+              <Tooltip
+                title={collapsed ? "Expand" : undefined}
+                placement="right"
+              >
                 <Button
                   type="text"
                   block
@@ -206,10 +216,16 @@ const AppLayout: FC = () => {
             </div>
 
             <div className="app-layout-footer">
-              <Typography.Text type="secondary" className="app-layout-footer-text">
+              <Typography.Text
+                type="secondary"
+                className="app-layout-footer-text"
+              >
                 © {new Date().getFullYear()} Ledger
               </Typography.Text>
-              <Typography.Text type="secondary" className="app-layout-footer-text">
+              <Typography.Text
+                type="secondary"
+                className="app-layout-footer-text"
+              >
                 Double-entry accounting for every branch
               </Typography.Text>
             </div>

@@ -80,6 +80,56 @@
   color: var(--color-foreground); // the wordmark text inherits this, not the link colour
 }
 
+.app-layout-header-end {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+// Current financial year, beside the account menu. Hidden on phones.
+.fy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-muted);
+  font-size: 13px;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+
+  &:hover {
+    border-color: var(--color-primary-hover);
+    background: var(--color-primary-bg);
+  }
+
+  @media (max-width: $screen-xs-max) {
+    display: none;
+  }
+}
+
+.fy-chip-text.ant-typography {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.fy-chip-lock {
+  font-size: 12px;
+}
+
+.fy-chip-warning {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+
+  .fy-chip-text.ant-typography {
+    color: var(--color-warning);
+  }
+}
+
 .app-layout-user {
   gap: 10px;
   height: auto;

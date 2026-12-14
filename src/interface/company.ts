@@ -10,6 +10,8 @@ export interface Company {
   phone: string;
   email: string;
   isActive: boolean;
+  /** "YYYY-MM-DD": vouchers dated on or before it can't be posted or edited. */
+  lockDate: string | null;
   createdAt: string;
   updatedAt: string;
 }

@@ -22,4 +22,9 @@ export const queryKeys = {
     ["parties", "list", params] as const,
   items: ["items"] as const,
   itemList: (params: PagedListParams) => ["items", "list", params] as const,
+  // Company-wide too: reset on a branch switch.
+  financialYears: ["financialYears"] as const,
+  periods: ["periods"] as const,
+  lockDate: ["periods", "lockDate"] as const,
+  periodCheck: (date: string) => ["periods", "check", date] as const,
 };
