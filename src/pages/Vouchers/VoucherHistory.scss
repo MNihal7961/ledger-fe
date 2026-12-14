@@ -1,0 +1,94 @@
+@use "../../styles/breakpoints" as *;
+
+.voucher-history {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voucher-history-entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 14px;
+  padding-bottom: 20px;
+
+  // The line joining each entry to the next.
+  &:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 36px;
+    bottom: 4px;
+    left: 15px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--color-border);
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  @media (max-width: $screen-xs-max) {
+    gap: 10px;
+  }
+}
+
+.voucher-history-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.voucher-history-neutral {
+  color: var(--color-muted);
+  background: var(--color-canvas);
+}
+
+.voucher-history-primary {
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+.voucher-history-success {
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+}
+
+.voucher-history-warning {
+  color: var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+}
+
+.voucher-history-danger {
+  color: var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+}
+
+.voucher-history-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding-top: 5px;
+}
+
+.voucher-history-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.voucher-history-note.ant-typography {
+  white-space: pre-wrap;
+}
+
+.voucher-history-ip.ant-typography {
+  font-size: 12px;
+}

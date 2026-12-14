@@ -12,6 +12,7 @@ import {
   Button,
   Dropdown,
   Result,
+  Segmented,
   Skeleton,
   Table,
   Typography,
@@ -62,6 +63,7 @@ import { fromMinor, toMinor } from "../../utils/voucherMath.ts";
 import "../../components/common/ListPanel.scss";
 import CancelVoucherModal from "./CancelVoucherModal.tsx";
 import VoucherFormDrawer from "./form/VoucherFormDrawer.tsx";
+import VoucherHistory from "./VoucherHistory.tsx";
 import { PARTY_TYPE } from "./form/voucherForm.ts";
 import { voucherActions } from "./voucherActions.ts";
 import "./form/VoucherForm.scss";
@@ -319,6 +321,17 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
   const status = (data?.status ?? "draft") as VoucherStatus;
   const actions = voucherActions(status, can);
   const editing = Boolean(data && actions.edit && searchParams.has("edit"));
+  const tab = searchParams.get("tab") === "history" ? "history" : "details";
+  const setTab = (next: string) =>
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev);
+        if (next === "history") params.set("tab", "history");
+        else params.delete("tab");
+        return params;
+      },
+      { replace: true },
+    );
   const nextNumber = useNextVoucherNumberQuery(
     type.code,
     data?.date ?? "",
@@ -549,159 +562,181 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
             />
           )}
 
-          <section className="voucher-detail-panel">
-            <div className="voucher-detail-grid">
-              <Detail label="Number">
-                <VoucherNumber number={data.number} size="large" />
-              </Detail>
-              <Detail label="Type">
-                <VoucherTypeTag type={data.type} />
-              </Detail>
-              <Detail label="Date">
-                <Typography.Text>
-                  {formatCalendarDate(data.date)}
-                </Typography.Text>
-              </Detail>
-              <Detail label="Financial year">
-                <Typography.Text>
-                  {data.financialYear ? `FY ${data.financialYear}` : "—"}
-                </Typography.Text>
-              </Detail>
-              {data.party && data.type !== "JV" && (
-                <Detail
-                  label={
-                    PARTY_TYPE[data.type] === "customer"
-                      ? "Customer"
-                      : "Supplier"
-                  }
-                >
-                  {can("report.view") ? (
-                    <Link
-                      to={ledgerPath(PARTY_TYPE[data.type], data.party.id)}
-                      className="voucher-detail-party"
+          <Segmented
+            value={tab}
+            onChange={(value) => setTab(String(value))}
+            options={[
+              { value: "details", label: "Details" },
+              { value: "history", label: "History" },
+            ]}
+            className="voucher-detail-tabs"
+            aria-label="Voucher sections"
+          />
+
+          {tab === "history" ? (
+            <section className="voucher-detail-panel">
+              <VoucherHistory voucherId={data.id ?? ""} />
+            </section>
+          ) : (
+            <>
+              <section className="voucher-detail-panel">
+                <div className="voucher-detail-grid">
+                  <Detail label="Number">
+                    <VoucherNumber number={data.number} size="large" />
+                  </Detail>
+                  <Detail label="Type">
+                    <VoucherTypeTag type={data.type} />
+                  </Detail>
+                  <Detail label="Date">
+                    <Typography.Text>
+                      {formatCalendarDate(data.date)}
+                    </Typography.Text>
+                  </Detail>
+                  <Detail label="Financial year">
+                    <Typography.Text>
+                      {data.financialYear ? `FY ${data.financialYear}` : "—"}
+                    </Typography.Text>
+                  </Detail>
+                  {data.party && data.type !== "JV" && (
+                    <Detail
+                      label={
+                        PARTY_TYPE[data.type] === "customer"
+                          ? "Customer"
+                          : "Supplier"
+                      }
                     >
-                      {data.party.name}
-                    </Link>
-                  ) : (
-                    <Typography.Text strong>{data.party.name}</Typography.Text>
+                      {can("report.view") ? (
+                        <Link
+                          to={ledgerPath(PARTY_TYPE[data.type], data.party.id)}
+                          className="voucher-detail-party"
+                        >
+                          {data.party.name}
+                        </Link>
+                      ) : (
+                        <Typography.Text strong>
+                          {data.party.name}
+                        </Typography.Text>
+                      )}
+                    </Detail>
                   )}
-                </Detail>
-              )}
-              {data.cashBankAccount && (
-                <Detail
-                  label={data.type === "RV" ? "Received into" : "Paid from"}
-                >
-                  <Typography.Text>
-                    {data.cashBankAccount.code} · {data.cashBankAccount.name}
-                  </Typography.Text>
-                </Detail>
-              )}
-              {isPayment && (
-                <Detail label="Amount">
-                  <Typography.Text strong className="voucher-detail-amount">
-                    {formatAmount(data.totals.total)}
-                  </Typography.Text>
-                </Detail>
-              )}
-              <Detail label="Reference">
-                <Typography.Text>{data.reference || "—"}</Typography.Text>
-              </Detail>
-              <Detail label="Created by">
-                <Typography.Text>
-                  {data.createdBy?.name ?? "—"}
-                  <Typography.Text type="secondary">
-                    {" · "}
-                    {formatDateTime(data.createdAt)}
-                  </Typography.Text>
-                </Typography.Text>
-              </Detail>
-              {data.postedBy && (
-                <Detail label="Posted by">
-                  <Typography.Text>
-                    {data.postedBy.name}
-                    <Typography.Text type="secondary">
-                      {" · "}
-                      {formatDateTime(data.postedAt)}
+                  {data.cashBankAccount && (
+                    <Detail
+                      label={data.type === "RV" ? "Received into" : "Paid from"}
+                    >
+                      <Typography.Text>
+                        {data.cashBankAccount.code} ·{" "}
+                        {data.cashBankAccount.name}
+                      </Typography.Text>
+                    </Detail>
+                  )}
+                  {isPayment && (
+                    <Detail label="Amount">
+                      <Typography.Text strong className="voucher-detail-amount">
+                        {formatAmount(data.totals.total)}
+                      </Typography.Text>
+                    </Detail>
+                  )}
+                  <Detail label="Reference">
+                    <Typography.Text>{data.reference || "—"}</Typography.Text>
+                  </Detail>
+                  <Detail label="Created by">
+                    <Typography.Text>
+                      {data.createdBy?.name ?? "—"}
+                      <Typography.Text type="secondary">
+                        {" · "}
+                        {formatDateTime(data.createdAt)}
+                      </Typography.Text>
                     </Typography.Text>
-                  </Typography.Text>
-                </Detail>
+                  </Detail>
+                  {data.postedBy && (
+                    <Detail label="Posted by">
+                      <Typography.Text>
+                        {data.postedBy.name}
+                        <Typography.Text type="secondary">
+                          {" · "}
+                          {formatDateTime(data.postedAt)}
+                        </Typography.Text>
+                      </Typography.Text>
+                    </Detail>
+                  )}
+                  {changed && (
+                    <Detail label="Last changed by">
+                      <Typography.Text>
+                        {changed.updatedBy?.name}
+                        <Typography.Text type="secondary">
+                          {" · "}
+                          {formatDateTime(changed.updatedAt)} · version{" "}
+                          {changed.version}
+                        </Typography.Text>
+                      </Typography.Text>
+                    </Detail>
+                  )}
+                </div>
+                {data.narration && (
+                  <Detail label="Narration">
+                    <Typography.Paragraph className="voucher-detail-narration">
+                      {data.narration}
+                    </Typography.Paragraph>
+                  </Detail>
+                )}
+              </section>
+
+              {data.lines.length > 0 && (
+                <section className="voucher-detail-panel">
+                  <Typography.Title level={5} className="voucher-detail-title">
+                    Items
+                  </Typography.Title>
+                  <Table<VoucherLine>
+                    columns={LINE_COLUMNS}
+                    dataSource={withKeys(data.lines)}
+                    pagination={false}
+                    size="middle"
+                    scroll={{ x: "max-content" }}
+                  />
+                  <TotalsBlock voucher={data} />
+                </section>
               )}
-              {changed && (
-                <Detail label="Last changed by">
-                  <Typography.Text>
-                    {changed.updatedBy?.name}
-                    <Typography.Text type="secondary">
-                      {" · "}
-                      {formatDateTime(changed.updatedAt)} · version{" "}
-                      {changed.version}
-                    </Typography.Text>
-                  </Typography.Text>
-                </Detail>
+
+              {data.entries.length > 0 && (
+                <section className="voucher-detail-panel">
+                  <Typography.Title level={5} className="voucher-detail-title">
+                    Entries
+                  </Typography.Title>
+                  <Table<VoucherEntry>
+                    columns={ENTRY_COLUMNS}
+                    dataSource={withKeys(data.entries)}
+                    pagination={false}
+                    size="middle"
+                    scroll={{ x: "max-content" }}
+                  />
+                </section>
               )}
-            </div>
-            {data.narration && (
-              <Detail label="Narration">
-                <Typography.Paragraph className="voucher-detail-narration">
-                  {data.narration}
-                </Typography.Paragraph>
-              </Detail>
-            )}
-          </section>
 
-          {data.lines.length > 0 && (
-            <section className="voucher-detail-panel">
-              <Typography.Title level={5} className="voucher-detail-title">
-                Items
-              </Typography.Title>
-              <Table<VoucherLine>
-                columns={LINE_COLUMNS}
-                dataSource={withKeys(data.lines)}
-                pagination={false}
-                size="middle"
-                scroll={{ x: "max-content" }}
-              />
-              <TotalsBlock voucher={data} />
-            </section>
+              {data.settlement && data.status !== "draft" && (
+                <SettlementPanel voucher={data} />
+              )}
+              {isPayment && <AllocationsPanel voucher={data} />}
+
+              <section className="voucher-detail-panel">
+                <div className="voucher-form-panel-head">
+                  <Typography.Title level={5} className="voucher-detail-title">
+                    Ledger entries
+                  </Typography.Title>
+                  <Typography.Text
+                    type="secondary"
+                    className="voucher-form-panel-note"
+                  >
+                    {data.status === "posted"
+                      ? "Written to the ledger"
+                      : data.status === "cancelled"
+                        ? "Written, then reversed"
+                        : "Written to the ledger when it's posted"}
+                  </Typography.Text>
+                </div>
+                <LedgerRows {...data.ledger} />
+              </section>
+            </>
           )}
-
-          {data.entries.length > 0 && (
-            <section className="voucher-detail-panel">
-              <Typography.Title level={5} className="voucher-detail-title">
-                Entries
-              </Typography.Title>
-              <Table<VoucherEntry>
-                columns={ENTRY_COLUMNS}
-                dataSource={withKeys(data.entries)}
-                pagination={false}
-                size="middle"
-                scroll={{ x: "max-content" }}
-              />
-            </section>
-          )}
-
-          {data.settlement && data.status !== "draft" && (
-            <SettlementPanel voucher={data} />
-          )}
-          {isPayment && <AllocationsPanel voucher={data} />}
-
-          <section className="voucher-detail-panel">
-            <div className="voucher-form-panel-head">
-              <Typography.Title level={5} className="voucher-detail-title">
-                Ledger entries
-              </Typography.Title>
-              <Typography.Text
-                type="secondary"
-                className="voucher-form-panel-note"
-              >
-                {data.status === "posted"
-                  ? "Written to the ledger"
-                  : data.status === "cancelled"
-                    ? "Written, then reversed"
-                    : "Written to the ledger when it's posted"}
-              </Typography.Text>
-            </div>
-            <LedgerRows {...data.ledger} />
-          </section>
 
           {actions.edit && (
             <VoucherFormDrawer
