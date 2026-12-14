@@ -60,8 +60,10 @@ export const setLockDate = async (
 };
 
 export const checkDate = async (date: CalendarDate): Promise<PeriodCheck> => {
+  // Silent: the caller shows the result (and any error) in place.
   const { data } = await apiClient.get<PeriodCheck>("/periods/check", {
     params: { date },
+    silent: true,
   });
   return data;
 };
