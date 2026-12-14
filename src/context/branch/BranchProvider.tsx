@@ -19,13 +19,15 @@ import { useAuth } from "../auth/useAuth.ts";
 import { BranchContext, type BranchContextValue } from "./BranchContext.ts";
 
 // Queries that don't depend on X-Branch-Id: the branch list and the admin screens
-// (companies, roles, permissions, users), which the server checks globally.
+// (companies, roles, permissions, users, the audit report), which the server
+// checks globally.
 const GLOBAL_QUERY_ROOTS = new Set<unknown>([
   "branches",
   "companies",
   "roles",
   "permissions",
   "users",
+  "auditLogs",
 ]);
 const isBranchScoped = (query: Query) =>
   !GLOBAL_QUERY_ROOTS.has(query.queryKey[0]);
@@ -44,7 +46,10 @@ const BranchProvider: FC<{ children: ReactNode }> = ({ children }) => {
     user ? branchStore.loadSaved(user.id) : null,
   );
 
-  const branches = useMemo(() => branchesQuery.data ?? [], [branchesQuery.data]);
+  const branches = useMemo(
+    () => branchesQuery.data ?? [],
+    [branchesQuery.data],
+  );
   const activeBranch = pickActiveBranch(branches, selectedId);
   const activeBranchId = activeBranch?.id ?? null;
 
