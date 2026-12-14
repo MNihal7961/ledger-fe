@@ -159,7 +159,7 @@ const VouchersPage: FC = () => {
                         {type.plural}
                       </Typography.Text>
                       {preview?.data ? (
-                        <VoucherNumber number={preview.data.nextNumber} />
+                        <VoucherNumber number={preview.data.nextNumber} preview />
                       ) : (
                         <Skeleton.Input active size="small" />
                       )}
