@@ -62,14 +62,21 @@ const SideMenu: FC<SideMenuProps> = ({ collapsed = false, onNavigate }) => {
   );
 
   // Follow the URL: however the user got to a page (menu, quick link, branch
-  // switcher, back button), open the section that holds it. Done while rendering,
-  // not in an effect, so the menu never draws with the old section open.
+  // switcher, back button), open the section that holds it, or close every
+  // section for a page outside them (the dashboard). Done while rendering, not in
+  // an effect, so the menu never draws with the old section open.
   const [shownGroup, setShownGroup] = useState(activeGroup);
   if (activeGroup !== shownGroup) {
     setShownGroup(activeGroup);
-    // A page outside every section (the dashboard) leaves the open one as it is.
-    if (!collapsed && activeGroup) setOpenKeys([activeGroup]);
+    if (!collapsed) setOpenKeys(activeGroup ? [activeGroup] : []);
   }
+
+  const handleClick: MenuProps["onClick"] = ({ keyPath }) => {
+    // A top-level page (no section in its path) closes any open section, even
+    // when it is the page already shown and the URL doesn't change.
+    if (keyPath.length === 1) setOpenKeys([]);
+    onNavigate?.();
+  };
 
   const handleOpenChange: MenuProps["onOpenChange"] = (keys) => {
     // antd passes every open key. Keep only the one just opened; when a section
@@ -107,7 +114,7 @@ const SideMenu: FC<SideMenuProps> = ({ collapsed = false, onNavigate }) => {
       selectedKeys={activePath ? [activePath] : []}
       openKeys={openKeys}
       onOpenChange={handleOpenChange}
-      onClick={onNavigate}
+      onClick={handleClick}
       className="side-menu"
     />
   );

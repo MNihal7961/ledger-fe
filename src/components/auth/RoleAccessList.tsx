@@ -1,79 +1,28 @@
 import {
-  AppstoreOutlined,
-  BankOutlined,
-  BarChartOutlined,
   CheckOutlined,
-  FileTextOutlined,
   GlobalOutlined,
   MinusOutlined,
-  SafetyCertificateOutlined,
   ShopOutlined,
-  TeamOutlined,
 } from "@ant-design/icons";
 import { Empty, Tag, Typography } from "antd";
-import type { FC, ReactNode } from "react";
+import type { FC } from "react";
+import {
+  actionLabel,
+  PERMISSION_MODULES,
+  unknownModule,
+  type PermissionModule,
+} from "../../config/permissions.tsx";
 import type { RoleAssignment } from "../../interface/auth.ts";
 import "./RoleAccessList.scss";
 
-interface ModuleDefinition {
-  key: string;
-  label: string;
-  icon: ReactNode;
-  /** Every action the backend has for this module, in display order. */
-  actions: string[];
-}
-
-// The permission keys from the backend, grouped by module. Listing every action
-// lets a role see what it can't do as well as what it can. A module the backend
-// adds later still shows, with only the actions the role has.
-const MODULES: ModuleDefinition[] = [
-  {
-    key: "voucher",
-    label: "Vouchers",
-    icon: <FileTextOutlined />,
-    actions: ["view", "create", "edit", "post", "cancel", "delete"],
-  },
-  {
-    key: "report",
-    label: "Reports",
-    icon: <BarChartOutlined />,
-    actions: ["view"],
-  },
-  {
-    key: "user",
-    label: "Users",
-    icon: <TeamOutlined />,
-    actions: ["view", "manage"],
-  },
-  {
-    key: "permission",
-    label: "Roles & permissions",
-    icon: <SafetyCertificateOutlined />,
-    actions: ["manage"],
-  },
-  {
-    key: "company",
-    label: "Companies & branches",
-    icon: <BankOutlined />,
-    actions: ["manage"],
-  },
-];
-
-const ACTION_LABELS: Record<string, string> = {
-  view: "View",
-  create: "Create",
-  edit: "Edit posted",
-  post: "Post",
-  cancel: "Cancel",
-  delete: "Delete drafts",
-  manage: "Manage",
-};
-
-interface ModuleAccess extends ModuleDefinition {
+interface ModuleAccess extends PermissionModule {
   granted: Set<string>;
 }
 
-/** Every module with the actions this role has in it. */
+/**
+ * Every module with the actions this role has in it. Listing every action lets a
+ * role see what it can't do as well as what it can.
+ */
 const getModuleAccess = (permissions: string[]): ModuleAccess[] => {
   const granted = new Map<string, Set<string>>();
   for (const key of permissions) {
@@ -82,16 +31,11 @@ const getModuleAccess = (permissions: string[]): ModuleAccess[] => {
     granted.set(module, (granted.get(module) ?? new Set()).add(action));
   }
 
-  const unknown: ModuleDefinition[] = [...granted.keys()]
-    .filter((key) => !MODULES.some((module) => module.key === key))
-    .map((key) => ({
-      key,
-      label: key,
-      icon: <AppstoreOutlined />,
-      actions: [...(granted.get(key) ?? [])],
-    }));
+  const unknown = [...granted.keys()]
+    .filter((key) => !PERMISSION_MODULES.some((module) => module.key === key))
+    .map((key) => unknownModule(key, [...(granted.get(key) ?? [])]));
 
-  return [...MODULES, ...unknown].map((module) => ({
+  return [...PERMISSION_MODULES, ...unknown].map((module) => ({
     ...module,
     granted: granted.get(module.key) ?? new Set(),
   }));
@@ -178,7 +122,7 @@ const RoleCard: FC<RoleCardProps> = ({ assignment, branchLabel }) => {
             <div className="role-access-actions">
               {module.actions.map((action) => {
                 const allowed = module.granted.has(action);
-                const label = ACTION_LABELS[action] ?? action;
+                const label = actionLabel(action);
                 return (
                   <Tag
                     key={action}

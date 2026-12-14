@@ -18,8 +18,15 @@ import { pickActiveBranch } from "../../utils/branches.ts";
 import { useAuth } from "../auth/useAuth.ts";
 import { BranchContext, type BranchContextValue } from "./BranchContext.ts";
 
-// Queries that don't depend on X-Branch-Id: the branch list and company admin.
-const GLOBAL_QUERY_ROOTS = new Set<unknown>(["branches", "companies"]);
+// Queries that don't depend on X-Branch-Id: the branch list and the admin screens
+// (companies, roles, permissions, users), which the server checks globally.
+const GLOBAL_QUERY_ROOTS = new Set<unknown>([
+  "branches",
+  "companies",
+  "roles",
+  "permissions",
+  "users",
+]);
 const isBranchScoped = (query: Query) =>
   !GLOBAL_QUERY_ROOTS.has(query.queryKey[0]);
 

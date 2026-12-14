@@ -11,21 +11,15 @@ import { Avatar, Button, Grid, Tag, Typography } from "antd";
 import type { FC, ReactNode } from "react";
 import RoleAccessList from "../../components/auth/RoleAccessList.tsx";
 import PageHeader from "../../components/common/PageHeader.tsx";
+import UserStatusTag from "../../components/common/UserStatusTag.tsx";
 import { useAuth } from "../../context/auth/useAuth.ts";
 import { useBranch } from "../../context/branch/useBranch.ts";
 import { useConfirmLogoutAll } from "../../hooks/useConfirmLogoutAll.tsx";
-import type { UserStatus } from "../../interface/user.ts";
 import { getCurrentDevice } from "../../utils/device.ts";
 import { formatDate, formatDateTime, getInitials } from "../../utils/format.ts";
 import ChangePasswordForm from "./ChangePasswordForm.tsx";
 import ProfileSection, { ProfileField } from "./ProfileSection.tsx";
 import "./ProfilePage.scss";
-
-const STATUS_TAG: Record<UserStatus, { color: string; label: string }> = {
-  active: { color: "success", label: "Active" },
-  inactive: { color: "default", label: "Inactive" },
-  suspended: { color: "error", label: "Suspended" },
-};
 
 const HeroMeta: FC<{ icon: ReactNode; label: string; value: string }> = ({
   icon,
@@ -55,7 +49,6 @@ const ProfilePage: FC = () => {
   const screens = Grid.useBreakpoint();
   if (!user) return null; // ProtectedRoute only renders this page when logged in
 
-  const status = STATUS_TAG[user.status];
   const device = getCurrentDevice();
   const roleNames = [...new Set(roles.map((role) => role.role.name))];
 
@@ -77,9 +70,7 @@ const ProfilePage: FC = () => {
               <Typography.Title level={4} className="profile-hero-name">
                 {user.name}
               </Typography.Title>
-              <Tag color={status.color} className="profile-hero-tag">
-                {status.label}
-              </Tag>
+              <UserStatusTag status={user.status} className="profile-hero-tag" />
             </div>
             <div className="profile-hero-line">
               <MailOutlined className="profile-hero-line-icon" />
