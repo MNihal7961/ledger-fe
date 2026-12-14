@@ -4,6 +4,7 @@ export const PATHS = {
   home: "/",
   login: "/login",
   profile: "/profile",
+  vouchers: "/vouchers",
   companies: "/admin/companies",
   users: "/admin/users",
   roles: "/admin/roles",

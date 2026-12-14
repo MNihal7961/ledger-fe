@@ -20,10 +20,12 @@ import TaxesPage from "../pages/Masters/TaxesPage.tsx";
 import PlaceholderPage from "../pages/Placeholder/PlaceholderPage.tsx";
 import RolesPage from "../pages/Roles/RolesPage.tsx";
 import UsersPage from "../pages/Users/UsersPage.tsx";
+import VouchersPage from "../pages/Vouchers/VouchersPage.tsx";
 import { PATHS } from "./paths.ts";
 
 const PAGES: Record<string, ReactNode> = {
   [PATHS.home]: <HomePage />,
+  [PATHS.vouchers]: <VouchersPage />,
   [PATHS.companies]: <CompaniesPage />,
   [PATHS.users]: <UsersPage />,
   [PATHS.roles]: <RolesPage />,
@@ -56,7 +58,10 @@ const AppRoutes: FC = () => (
             key={link.path}
             path={link.path}
             element={
-              <RequirePermission permission={link.permission} scope={link.scope}>
+              <RequirePermission
+                permission={link.permission}
+                scope={link.scope}
+              >
                 {PAGES[link.path] ?? <PlaceholderPage link={link} />}
               </RequirePermission>
             }
