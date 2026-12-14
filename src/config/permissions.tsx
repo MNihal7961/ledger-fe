@@ -2,6 +2,7 @@ import {
   AppstoreOutlined,
   BankOutlined,
   BarChartOutlined,
+  CalendarOutlined,
   DatabaseOutlined,
   FileTextOutlined,
   SafetyCertificateOutlined,
@@ -33,6 +34,12 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     key: "master",
     label: "Masters",
     icon: <DatabaseOutlined />,
+    actions: ["view", "manage"],
+  },
+  {
+    key: "period",
+    label: "Financial years",
+    icon: <CalendarOutlined />,
     actions: ["view", "manage"],
   },
   {
