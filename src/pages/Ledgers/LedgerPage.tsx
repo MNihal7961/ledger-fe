@@ -1,3 +1,4 @@
+import { DownloadOutlined } from "@ant-design/icons";
 import {
   Button,
   DatePicker,
@@ -12,7 +13,7 @@ import {
   type SelectProps,
   type TableColumnsType,
 } from "antd";
-import dayjs, { type Dayjs } from "dayjs";
+import type { Dayjs } from "dayjs";
 import { useMemo, type FC, type ReactNode } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import ListPanel from "../../components/common/ListPanel.tsx";
@@ -26,8 +27,10 @@ import {
   useAccountsQuery,
   usePartiesQuery,
 } from "../../hooks/api/useMasterApi.ts";
-import { useFinancialYearsQuery } from "../../hooks/api/usePeriodApi.ts";
 import { usePermission } from "../../hooks/usePermission.ts";
+import { useRangePresets } from "../../hooks/useRangePresets.ts";
+import { useDownloadMutation } from "../../hooks/api/useReportApi.ts";
+import { exportStatement } from "../../services/report.service.ts";
 import type {
   Balance,
   LedgerQuery,
@@ -139,35 +142,6 @@ const Tile: FC<{ label: string; value: ReactNode; hint: ReactNode }> = ({
   </div>
 );
 
-/** Ranges an accountant asks for most: each financial year, this and last month. */
-const useRangePresets = (enabled: boolean) => {
-  const years = useFinancialYearsQuery(enabled);
-  return useMemo(() => {
-    const today = dayjs();
-    const lastMonth = today.subtract(1, "month");
-    return [
-      ...(years.data ?? []).slice(0, 3).map((year) => ({
-        label: `FY ${year.code}`,
-        value: [toDayjs(year.startDate), toDayjs(year.endDate)] as [
-          Dayjs,
-          Dayjs,
-        ],
-      })),
-      {
-        label: "This month",
-        value: [today.startOf("month"), today.endOf("month")] as [Dayjs, Dayjs],
-      },
-      {
-        label: "Last month",
-        value: [lastMonth.startOf("month"), lastMonth.endOf("month")] as [
-          Dayjs,
-          Dayjs,
-        ],
-      },
-    ];
-  }, [years.data]);
-};
-
 /**
  * One account's, customer's or supplier's ledger: opening balance, every posting
  * with the balance after it, and the closing balance. The choices live in the
@@ -207,6 +181,7 @@ const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
     limit: 100,
   });
   const presets = useRangePresets(can("period.view"));
+  const download = useDownloadMutation();
 
   const options = useMemo((): SelectProps["options"] => {
     if (kind !== "account") {
@@ -430,6 +405,31 @@ const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
         title={copy.title}
         description={copy.description}
         documentTitle={subject ? `${subject.name} · ${copy.title}` : copy.title}
+        actions={
+          search.id && (
+            <Button
+              icon={<DownloadOutlined />}
+              loading={download.isPending}
+              disabled={!statement}
+              onClick={() => {
+                const id = search.id;
+                if (!id) return;
+                download.mutate(() =>
+                  exportStatement(
+                    kind === "account" ? "account" : "party",
+                    id,
+                    {
+                      from: search.from ?? undefined,
+                      to: search.to ?? undefined,
+                    },
+                  ),
+                );
+              }}
+            >
+              Export CSV
+            </Button>
+          )
+        }
       />
 
       <section className="ledger-controls">
