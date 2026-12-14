@@ -35,7 +35,10 @@ export const exportAuditLogs = async (
     responseType: "blob",
   });
   const disposition = String(response.headers["content-disposition"] ?? "");
+  // The header is only readable if the server exposes it (CORS); otherwise the
+  // same name the server would give it.
   const fileName =
-    /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? "audit-log.csv";
+    /filename="?([^";]+)"?/.exec(disposition)?.[1] ??
+    `audit-log-${new Date().toISOString().slice(0, 10)}.csv`;
   return { blob: response.data, fileName };
 };
