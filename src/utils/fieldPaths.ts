@@ -13,13 +13,14 @@ export const toNamePath = (path: string): NamePath =>
 export const splitFieldErrors = (
   fields: Record<string, string>,
   isField: (path: NamePath) => boolean,
+  format: (message: string) => string = (message) => message,
 ) => {
   const onFields: { name: NamePath; errors: string[] }[] = [];
   const other: string[] = [];
   for (const [path, message] of Object.entries(fields)) {
     const name = toNamePath(path);
-    if (isField(name)) onFields.push({ name, errors: [message] });
-    else other.push(message);
+    if (isField(name)) onFields.push({ name, errors: [format(message)] });
+    else other.push(format(message));
   }
   return { onFields, other };
 };

@@ -46,3 +46,15 @@ describe("splitFieldErrors", () => {
     });
   });
 });
+
+describe("splitFieldErrors: formatting", () => {
+  it("passes every message through the formatter, on fields or not", () => {
+    const { onFields, other } = splitFieldErrors(
+      { partyId: "over 100", lines: "too few" },
+      (path) => path[0] === "partyId",
+      (message) => message.toUpperCase(),
+    );
+    assert.deepEqual(onFields, [{ name: ["partyId"], errors: ["OVER 100"] }]);
+    assert.deepEqual(other, ["TOO FEW"]);
+  });
+});
