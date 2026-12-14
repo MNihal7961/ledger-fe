@@ -10,6 +10,7 @@ import type {
   NextVoucherNumberParams,
   Voucher,
   VoucherInput,
+  VoucherListParams,
   VoucherType,
 } from "../../interface/voucher.ts";
 import { showSuccessToast } from "../../services/api/apiToasts.ts";
@@ -65,27 +66,49 @@ export const useVoucherPreviewQuery = (input: VoucherInput | null) =>
     staleTime: 0,
   });
 
-// A saved voucher uses a number and changes balances: reload previews and lists.
-const useAfterSave = () => {
+// A saved voucher uses a number and changes balances: reload lists, previews, the
+// invoices a receipt settles and open statements. The voucher itself is set from
+// the response, so it isn't fetched again.
+const useRefreshAfter = () => {
   const queryClient = useQueryClient();
-  return (voucher: Voucher) => {
-    if (voucher.id)
-      queryClient.setQueryData(queryKeys.voucher(voucher.id), voucher);
-    showSuccessToast(
-      voucher.number
-        ? `${voucher.number} posted`
-        : `${voucher.typeName} saved as a draft`,
-    );
-    // Posting writes ledger rows, so open statements are out of date too.
-    if (voucher.number) {
+  return (voucherId: string | null, ledgerChanged: boolean) => {
+    if (ledgerChanged) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.ledgers });
     }
     return queryClient.invalidateQueries({
       queryKey: queryKeys.vouchers,
-      predicate: (query) => query.queryKey[1] !== "detail",
+      predicate: (query) =>
+        query.queryKey[1] !== "detail" || query.queryKey[2] !== voucherId,
     });
   };
 };
+
+const useAfterSave = (message?: (voucher: Voucher) => string) => {
+  const queryClient = useQueryClient();
+  const refresh = useRefreshAfter();
+  return (voucher: Voucher) => {
+    if (voucher.id)
+      queryClient.setQueryData(queryKeys.voucher(voucher.id), voucher);
+    showSuccessToast(
+      message?.(voucher) ??
+        (voucher.number
+          ? `${voucher.number} posted`
+          : `${voucher.typeName} saved as a draft`),
+    );
+    return refresh(voucher.id, voucher.status !== "draft");
+  };
+};
+
+export const useVoucherListQuery = (
+  params: VoucherListParams,
+  enabled = true,
+) =>
+  useQuery({
+    queryKey: queryKeys.voucherList(params),
+    queryFn: () => voucherService.listVouchers(params),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
 
 export const useCreateVoucherMutation = () => {
   const afterSave = useAfterSave();
@@ -95,10 +118,74 @@ export const useCreateVoucherMutation = () => {
   });
 };
 
+export const useUpdateVoucherMutation = () => {
+  const afterSave = useAfterSave((voucher) =>
+    voucher.status === "draft"
+      ? "Draft saved"
+      : `${voucher.number} saved (version ${voucher.version})`,
+  );
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: VoucherInput }) =>
+      voucherService.updateVoucher(id, input),
+    onSuccess: afterSave,
+  });
+};
+
 export const usePostVoucherMutation = () => {
   const afterSave = useAfterSave();
   return useMutation({
-    mutationFn: (voucherId: string) => voucherService.postVoucher(voucherId),
+    mutationFn: ({ id, version }: { id: string; version?: number }) =>
+      voucherService.postVoucher(id, version),
     onSuccess: afterSave,
+  });
+};
+
+export const useCancelVoucherMutation = () => {
+  const afterSave = useAfterSave((voucher) => `${voucher.number} cancelled`);
+  return useMutation({
+    mutationFn: ({
+      id,
+      reason,
+      version,
+    }: {
+      id: string;
+      reason: string;
+      version?: number;
+    }) => voucherService.cancelVoucher(id, { reason, version }),
+    onSuccess: afterSave,
+  });
+};
+
+export const useCopyVoucherMutation = () => {
+  const afterSave = useAfterSave(
+    (voucher) => `Copied as a new draft ${voucher.typeName.toLowerCase()}`,
+  );
+  return useMutation({
+    mutationFn: ({ id, date }: { id: string; date?: string }) =>
+      voucherService.copyVoucher(id, date),
+    onSuccess: afterSave,
+  });
+};
+
+export const useDeleteVoucherMutation = () => {
+  const queryClient = useQueryClient();
+  const refresh = useRefreshAfter();
+  return useMutation({
+    mutationFn: (voucherId: string) => voucherService.deleteVoucher(voucherId),
+    onSuccess: (_, voucherId) => {
+      queryClient.removeQueries({ queryKey: queryKeys.voucher(voucherId) });
+      showSuccessToast("Draft deleted");
+      return refresh(voucherId, false);
+    },
+  });
+};
+
+/** Posts each draft on its own; the caller reports which ones failed and why. */
+export const useBulkPostMutation = () => {
+  const refresh = useRefreshAfter();
+  return useMutation({
+    mutationFn: (voucherIds: string[]) =>
+      voucherService.bulkPostVouchers(voucherIds),
+    onSuccess: (result) => refresh(null, result.posted > 0),
   });
 };

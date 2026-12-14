@@ -7,6 +7,7 @@ import type { ListUsersParams } from "../../interface/user.ts";
 import type {
   NextVoucherNumberParams,
   VoucherInput,
+  VoucherListParams,
 } from "../../interface/voucher.ts";
 
 export const queryKeys = {
@@ -33,6 +34,8 @@ export const queryKeys = {
   lockDate: ["periods", "lockDate"] as const,
   periodCheck: (date: string) => ["periods", "check", date] as const,
   vouchers: ["vouchers"] as const,
+  voucherList: (params: VoucherListParams) =>
+    ["vouchers", "list", params] as const,
   nextVoucherNumber: (params: NextVoucherNumberParams) =>
     ["vouchers", "next-number", params] as const,
   voucher: (voucherId: string) => ["vouchers", "detail", voucherId] as const,

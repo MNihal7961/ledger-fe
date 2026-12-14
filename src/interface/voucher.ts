@@ -1,4 +1,5 @@
 import type { CalendarDate } from "./period.ts";
+import type { Pagination } from "./user.ts";
 
 export type VoucherType = "SI" | "PI" | "RV" | "PV" | "JV" | "CN" | "DN";
 
@@ -22,6 +23,8 @@ export interface NextVoucherNumberParams {
 export type ItemVoucherType = "SI" | "PI" | "CN" | "DN";
 export type PaymentVoucherType = "RV" | "PV";
 export type VoucherStatus = "draft" | "posted" | "cancelled";
+/** Posted sales and purchase invoices only. */
+export type PaymentStatus = "unpaid" | "partly_paid" | "paid";
 
 // ---- Request bodies (strict on the server: no number, status or totals) ----
 
@@ -31,6 +34,8 @@ interface VoucherHeaderInput {
   narration?: string;
   /** Save and post in one step (needs voucher.post); otherwise a draft. */
   post?: boolean;
+  /** On edits: the version you loaded. A newer one on the server means someone saved first. */
+  version?: number;
 }
 
 export interface VoucherLineInput {
@@ -56,6 +61,13 @@ export interface PaymentVoucherInput extends VoucherHeaderInput {
   type: PaymentVoucherType;
   partyId: string;
   cashBankAccountId: string;
+  amount: string;
+  /** Which invoices this receipt or payment settles. */
+  allocations?: AllocationInput[];
+}
+
+export interface AllocationInput {
+  invoiceId: string;
   amount: string;
 }
 
@@ -114,6 +126,37 @@ export interface LedgerRow {
   party: NamedRef | null;
   debit: string;
   credit: string;
+  /** Added when the voucher was cancelled. */
+  isReversal?: boolean;
+}
+
+export interface UserRef {
+  id: string;
+  name: string;
+}
+
+export interface VoucherAllocation {
+  invoiceId: string;
+  invoiceNumber: string;
+  amount: string;
+}
+
+export interface VoucherSettlement {
+  paymentStatus: PaymentStatus;
+  settled: string;
+  outstanding: string;
+  payments: {
+    id: string;
+    number: string;
+    date: CalendarDate;
+    amount: string;
+  }[];
+}
+
+export interface VoucherCancellation {
+  reason: string;
+  by: UserRef | null;
+  at: string | null;
 }
 
 export interface VoucherTotalsView {
@@ -142,11 +185,16 @@ export interface Voucher {
   lines: VoucherLine[];
   entries: VoucherEntry[];
   totals: VoucherTotalsView;
+  allocations: VoucherAllocation[];
+  /** Invoices only: how much has been paid, and by which receipts. */
+  settlement: VoucherSettlement | null;
   /** The debit and credit rows posting writes (or wrote). */
   ledger: { rows: LedgerRow[]; totalDebit: string; totalCredit: string };
+  cancellation: VoucherCancellation | null;
   version: number;
-  createdBy: { id: string; name: string } | null;
-  postedBy: { id: string; name: string } | null;
+  createdBy: UserRef | null;
+  updatedBy: UserRef | null;
+  postedBy: UserRef | null;
   postedAt: string | null;
   createdAt: string | null;
   updatedAt: string | null;
@@ -169,4 +217,64 @@ export interface VoucherPreview {
     afterVoucher: string;
     exceeded: boolean;
   } | null;
+}
+
+// ---- The voucher console ----
+
+export interface VoucherListItem {
+  id: string;
+  number: string | null;
+  type: VoucherType;
+  typeName: string;
+  status: VoucherStatus;
+  date: CalendarDate;
+  party: NamedRef | null;
+  reference: string;
+  narration: string;
+  total: string;
+  paymentStatus: PaymentStatus | null;
+  outstanding: string | null;
+  createdBy: UserRef | null;
+  createdAt: string;
+  version: number;
+}
+
+export type VoucherSortField = "date" | "number" | "total" | "createdAt";
+
+export interface VoucherListParams {
+  page: number;
+  limit: number;
+  sortBy: VoucherSortField;
+  order: "asc" | "desc";
+  /** Comma-separated. */
+  type?: string;
+  status?: string;
+  paymentStatus?: PaymentStatus;
+  partyId?: string;
+  createdBy?: string;
+  dateFrom?: CalendarDate;
+  dateTo?: CalendarDate;
+  amountMin?: string;
+  amountMax?: string;
+  search?: string;
+}
+
+export interface VoucherListResponse {
+  vouchers: VoucherListItem[];
+  pagination: Pagination;
+}
+
+export interface BulkPostResult {
+  posted: number;
+  failed: number;
+  results: {
+    voucherId: string;
+    ok: boolean;
+    number: string | null;
+    error: {
+      code: string;
+      message: string;
+      fields?: Record<string, string>;
+    } | null;
+  }[];
 }
