@@ -141,9 +141,7 @@ const AllocationsEditor: FC<AllocationsEditorProps> = ({
                         const text = value.trim();
                         if (!text) return Promise.resolve();
                         if (!isValidAmount(text)) {
-                          return Promise.reject(
-                            new Error("Up to 2 decimals"),
-                          );
+                          return Promise.reject(new Error("Up to 2 decimals"));
                         }
                         if ((toMinor(text) ?? 0n) > limit) {
                           return Promise.reject(
@@ -186,9 +184,10 @@ const AllocationsEditor: FC<AllocationsEditorProps> = ({
                   const room = left > 0n ? left : 0n;
                   add({
                     invoiceId: id,
-                    amount: room > 0n
-                      ? fromMinor(room < entry.limit ? room : entry.limit)
-                      : "",
+                    amount:
+                      room > 0n
+                        ? fromMinor(room < entry.limit ? room : entry.limit)
+                        : "",
                   });
                 }}
                 options={addable.map((entry) => ({
@@ -225,7 +224,8 @@ const AllocationsEditor: FC<AllocationsEditorProps> = ({
             </Typography.Text>
             {left < 0n ? (
               <Typography.Text type="danger">
-                {money(-left)} more than the {type === "RV" ? "receipt" : "payment"}
+                {money(-left)} more than the{" "}
+                {type === "RV" ? "receipt" : "payment"}
               </Typography.Text>
             ) : left > 0n ? (
               <Typography.Text type="secondary">
