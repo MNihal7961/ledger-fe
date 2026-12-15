@@ -18,15 +18,11 @@ interface StatementTableProps {
   scope: ReportScope;
   branches: { id: string; code: string; name: string }[];
   totalLabel: string;
-  /** Where an account's row leads (its ledger for the same period), if anywhere. */
+  // the account's ledger for the same period, if its row should link anywhere
   accountHref?: (accountId: string) => string;
 }
 
-/**
- * One section of a statement (income, assets…): a line per account, then its
- * total. In the all-branches view each branch gets a column, then the combined
- * figure.
- */
+// in the all-branches view each branch gets a column, then the combined figure
 const StatementTable: FC<StatementTableProps> = ({
   title,
   section,
@@ -53,7 +49,7 @@ const StatementTable: FC<StatementTableProps> = ({
             </Typography.Text>
           </div>
         ) : (
-          // Calculated, not an account: profit carried into equity.
+          // calculated, not an account: profit carried into equity
           <Typography.Text italic>{row.label}</Typography.Text>
         ),
     },
