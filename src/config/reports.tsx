@@ -19,7 +19,7 @@ export interface ReportLink {
   icon: ReactNode;
 }
 
-/** The reports page's index, in the order an accountant works through them. */
+// in the order an accountant works through them
 export const REPORT_GROUPS: { title: string; reports: ReportLink[] }[] = [
   {
     title: "Statements",

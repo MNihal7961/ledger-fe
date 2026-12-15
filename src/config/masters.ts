@@ -6,7 +6,6 @@ export const ACCOUNT_GROUPS: {
   value: AccountGroup;
   label: string;
   plural: string;
-  /** antd Tag colour. */
   color: string;
 }[] = [
   { value: "asset", label: "Asset", plural: "Assets", color: "blue" },
@@ -37,7 +36,7 @@ export const ITEM_UNITS = [
 
 export const toUpperCase = (value?: string) => value?.toUpperCase();
 
-/** A master's code, as the API checks it: starts with a letter or digit, then . _ - too. */
+// as the API checks it: starts with a letter or digit, then . _ - too
 export const codeRules = (max: number): FormRule[] => [
   { required: true, message: "Enter a code" },
   {
@@ -46,7 +45,7 @@ export const codeRules = (max: number): FormRule[] => [
   },
 ];
 
-/** An amount with up to 2 decimals, 0 or more. Empty passes unless `required`. */
+// up to 2 decimals, not negative; empty passes unless required
 export const amountRules = (required?: string): FormRule[] => [
   ...(required ? [{ required: true, message: required }] : []),
   {

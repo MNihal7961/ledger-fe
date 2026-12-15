@@ -10,23 +10,21 @@ import type { ReactNode } from "react";
 import type { PermissionKey, PermissionScope } from "../interface/auth.ts";
 import { VOUCHER_TYPES } from "./voucherTypes.tsx";
 
-/** A page in the side menu. Its path is also its route. */
+// its path is also its route
 export interface NavLink {
   path: string;
   label: string;
   icon?: ReactNode;
-  /** Needed to see the link and open the page. Defaults to the group's permission. */
+  // defaults to the group's permission
   permission?: PermissionKey;
-  /** Where the server checks it. Defaults to the group's scope, then "branch". */
+  // where the server checks it, defaults to the group's scope then "branch"
   scope?: PermissionScope;
 }
 
-/** A menu page as routed: also knows the section it sits in. */
 export interface RoutedNavLink extends NavLink {
   section?: { label: string; icon: ReactNode };
 }
 
-/** A collapsible section of the side menu. */
 export interface NavGroup {
   key: string;
   label: string;
@@ -41,11 +39,8 @@ export type NavItem = NavLink | NavGroup;
 export const isNavGroup = (item: NavItem): item is NavGroup =>
   "children" in item;
 
-/**
- * The side menu, from the assignment's modules. One source for both the menu
- * and the routes (src/routes/AppRoutes.tsx).
- * Items without a permission are open to every logged-in user.
- */
+// one source for the menu and the routes (AppRoutes.tsx);
+// items without a permission are open to every logged-in user
 export const NAVIGATION: NavItem[] = [
   { path: "/", label: "Dashboard", icon: <DashboardOutlined /> },
   {
@@ -93,7 +88,7 @@ export const NAVIGATION: NavItem[] = [
     path: "/audit",
     label: "Audit trail",
     icon: <AuditOutlined />,
-    // Every branch at once, so the server checks global roles (Admin).
+    // every branch at once, so the server checks global roles (Admin)
     permission: "audit.view",
     scope: "global",
   },
@@ -101,8 +96,7 @@ export const NAVIGATION: NavItem[] = [
     key: "administration",
     label: "Administration",
     icon: <SettingOutlined />,
-    // The server checks these against global roles only, not the active branch
-    // (except financial years, below).
+    // checked against global roles only, not the active branch (except financial years)
     scope: "global",
     children: [
       { path: "/admin/users", label: "Users", permission: "user.view" },
@@ -120,17 +114,13 @@ export const NAVIGATION: NavItem[] = [
         path: "/admin/financial-years",
         label: "Financial years",
         permission: "period.view",
-        // Unlike the rest of this section, checked in the active branch.
+        // unlike the rest of this section, checked in the active branch
         scope: "branch",
       },
     ],
   },
 ];
 
-/**
- * Every page in the menu, with the permission it needs (its own or its group's)
- * and the section it belongs to.
- */
 export const NAV_LINKS: RoutedNavLink[] = NAVIGATION.flatMap((item) =>
   isNavGroup(item)
     ? item.children.map((link) => ({

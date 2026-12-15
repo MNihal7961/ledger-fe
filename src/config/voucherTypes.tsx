@@ -11,18 +11,18 @@ import type { ReactNode } from "react";
 import type { VoucherType } from "../interface/voucher.ts";
 
 export interface VoucherTypeInfo {
-  /** Goes into the number: DXB-SI-2026-00001. */
+  // goes into the number: DXB-SI-2026-00001
   code: VoucherType;
   name: string;
   plural: string;
   path: string;
   description: string;
   icon: ReactNode;
-  /** Tile tone, shared with the dashboard's shortcuts. */
+  // shared with the dashboard's shortcuts
   tone: "blue" | "green" | "amber" | "violet" | "slate" | "red";
 }
 
-/** The seven voucher types, in menu order. One source for the menu and the pages. */
+// in menu order, one source for the menu and the pages
 export const VOUCHER_TYPES: VoucherTypeInfo[] = [
   {
     code: "SI",
@@ -92,6 +92,6 @@ export const VOUCHER_TYPES: VoucherTypeInfo[] = [
 export const voucherType = (code: VoucherType): VoucherTypeInfo =>
   VOUCHER_TYPES.find((type) => type.code === code) ?? VOUCHER_TYPES[0];
 
-/** Opens the new-voucher drawer on the type's page. */
+// opens the new-voucher drawer on the type's page
 export const newVoucherPath = (type: VoucherTypeInfo): string =>
   `${type.path}?new`;

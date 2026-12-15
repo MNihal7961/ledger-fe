@@ -15,15 +15,12 @@ export interface PermissionModule {
   key: string;
   label: string;
   icon: ReactNode;
-  /** Every action the backend has for this module, in display order. */
+  // every action the backend has for this module, in display order
   actions: string[];
 }
 
-/**
- * The backend's permission keys ("module.action"), grouped by module, in the
- * order the app shows them. Used by the profile's access cards and the
- * roles & permissions grid. A module the backend adds later still shows, after these.
- */
+// backend permission keys ("module.action") by module, in display order;
+// a module the backend adds later still shows, after these
 export const PERMISSION_MODULES: PermissionModule[] = [
   {
     key: "voucher",
@@ -85,7 +82,7 @@ export const ACTION_LABELS: Record<string, string> = {
   manage: "Manage",
 };
 
-/** A module the app doesn't know yet: its key as the label, a generic icon. */
+// a module the app doesn't know yet: its key as the label, a generic icon
 export const unknownModule = (
   key: string,
   actions: string[],
