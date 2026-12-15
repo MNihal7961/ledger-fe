@@ -43,6 +43,7 @@ import {
 } from "../../utils/auditLog.ts";
 import { fromDayjs, toDayjs } from "../../utils/calendarDate.ts";
 import { formatDateTime } from "../../utils/format.ts";
+import { scrollPageToTop } from "../../utils/scroll.ts";
 import "../../components/common/ListPanel.scss";
 import "./Audit.scss";
 
@@ -379,6 +380,7 @@ const AuditPage: FC = () => {
                 setParams(
                   auditSearch({ ...search, page: pagination.current ?? 1 }),
                 );
+                scrollPageToTop();
               }
             }}
             pagination={{

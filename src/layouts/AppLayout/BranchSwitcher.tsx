@@ -1,23 +1,21 @@
 import {
   CheckOutlined,
   DownOutlined,
+  EnvironmentOutlined,
+  EyeOutlined,
+  SafetyCertificateOutlined,
   SettingOutlined,
   ShopOutlined,
   UpOutlined,
 } from "@ant-design/icons";
-import {
-  Button,
-  Dropdown,
-  Tooltip,
-  Typography,
-  type MenuProps,
-} from "antd";
+import { Button, Dropdown, Tooltip, Typography, type MenuProps } from "antd";
 import type { FC } from "react";
 import { useNavigate } from "react-router";
 import { useBranch } from "../../context/branch/useBranch.ts";
 import { usePermission } from "../../hooks/usePermission.ts";
 import { PATHS } from "../../routes/paths.ts";
 import type { MyBranch } from "../../interface/company.ts";
+import { getInitials } from "../../utils/format.ts";
 import "./BranchSwitcher.scss";
 
 const MANAGE_KEY = "manage-branches";
@@ -80,12 +78,12 @@ const BranchSwitcher: FC<BranchSwitcherProps> = ({
             </div>
             {!collapsed && (
               <div className="branch-switcher-text">
-                <Typography.Text strong className="branch-switcher-name">
+                <Typography.Text strong className="branch-switcher-company">
                   No branch
                 </Typography.Text>
                 <Typography.Text
                   type="secondary"
-                  className="branch-switcher-company"
+                  className="branch-switcher-hint"
                 >
                   Ask an administrator
                 </Typography.Text>
@@ -96,6 +94,11 @@ const BranchSwitcher: FC<BranchSwitcherProps> = ({
       </Tooltip>
     );
   }
+
+  // nothing to create, post or edit here: say so next to the role
+  const readOnly =
+    !can("voucher.create") && !can("voucher.post") && !can("master.manage");
+  const roles = activeBranch.roles.join(", ") || "No role";
 
   const groups = groupByCompany(branches);
 
@@ -156,11 +159,11 @@ const BranchSwitcher: FC<BranchSwitcherProps> = ({
         className: "branch-switcher-menu",
       }}
     >
-      {/* only when collapsed, where the name is hidden */}
+      {/* only when collapsed, where the names are hidden */}
       <Tooltip
         title={
           collapsed
-            ? `${activeBranch.name} (${activeBranch.code}) · Switch branch`
+            ? `${activeBranch.name} (${activeBranch.code}), ${activeBranch.company.name} · ${roles}`
             : undefined
         }
         placement="right"
@@ -169,32 +172,59 @@ const BranchSwitcher: FC<BranchSwitcherProps> = ({
           type="text"
           block
           className={className}
-          aria-label={`Branch: ${activeBranch.name}, ${activeBranch.company.name}. Switch branch`}
+          aria-label={`${activeBranch.company.name}, branch ${activeBranch.name}, ${roles}${readOnly ? ", read-only" : ""}. Switch branch`}
         >
-          {/* one row inside the button, so antd doesn't wrap the parts separately */}
-          <div className="branch-switcher-row">
-            <CodeTile code={activeBranch.code} />
-            {!collapsed && (
-              <>
-                <div className="branch-switcher-text">
-                  <Typography.Text strong className="branch-switcher-name">
-                    {activeBranch.name}
-                  </Typography.Text>
-                  <Typography.Text
-                    type="secondary"
-                    className="branch-switcher-company"
-                  >
-                    {activeBranch.company.name}
+          {collapsed ? (
+            <div className="branch-switcher-row">
+              <CodeTile code={activeBranch.code} />
+            </div>
+          ) : (
+            <div className="branch-switcher-body">
+              <div className="branch-switcher-row">
+                <div
+                  className="branch-tile branch-tile-md branch-tile-company"
+                  aria-hidden="true"
+                >
+                  <Typography.Text className="branch-tile-text">
+                    {getInitials(activeBranch.company.name)}
                   </Typography.Text>
                 </div>
+                <Typography.Text strong className="branch-switcher-company">
+                  {activeBranch.company.name}
+                </Typography.Text>
                 {/* up/down chevrons: "pick from a list" */}
                 <div className="branch-switcher-chevrons" aria-hidden="true">
                   <UpOutlined />
                   <DownOutlined />
                 </div>
-              </>
-            )}
-          </div>
+              </div>
+
+              <div className="branch-switcher-branch">
+                <EnvironmentOutlined className="branch-switcher-icon" />
+                <Typography.Text className="branch-switcher-name">
+                  {activeBranch.name}
+                </Typography.Text>
+                <Typography.Text className="branch-switcher-code">
+                  {activeBranch.code}
+                </Typography.Text>
+              </div>
+
+              <div className="branch-switcher-access">
+                <SafetyCertificateOutlined className="branch-switcher-icon" />
+                <Typography.Text
+                  type="secondary"
+                  className="branch-switcher-role"
+                >
+                  {roles}
+                </Typography.Text>
+                {readOnly && (
+                  <Typography.Text className="branch-switcher-readonly">
+                    <EyeOutlined /> Read-only
+                  </Typography.Text>
+                )}
+              </div>
+            </div>
+          )}
         </Button>
       </Tooltip>
     </Dropdown>
