@@ -6,22 +6,15 @@ import "./PageHeader.scss";
 interface PageHeaderProps {
   title: ReactNode;
   description?: ReactNode;
-  /** Small line above the title, such as the menu section or today's date. */
   eyebrow?: ReactNode;
-  /**
-   * Keep the eyebrow on desktop too. By default it shows only below 992px, where the
-   * top bar has no breadcrumb to name the section.
-   */
+  // by default the eyebrow shows only below 992px, where the top bar has no breadcrumb
   eyebrowAlways?: boolean;
-  /** Buttons on the right; they wrap under the title on small screens. */
   actions?: ReactNode;
-  /** Small tags beside the title, such as a status. */
   tags?: ReactNode;
-  /** Browser tab title. Defaults to `title` when that is plain text. */
+  // defaults to title when that is plain text
   documentTitle?: string;
 }
 
-/** Title block at the top of every page, so all pages start the same way. */
 const PageHeader: FC<PageHeaderProps> = ({
   title,
   description,

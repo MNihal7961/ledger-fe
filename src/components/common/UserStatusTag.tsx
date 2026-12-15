@@ -10,7 +10,6 @@ const COLORS: Record<UserStatus, string> = {
   suspended: "error",
 };
 
-/** A user's account status: green Active, grey Inactive, red Suspended. */
 const UserStatusTag: FC<{ status: UserStatus; className?: string }> = ({
   status,
   className = "status-tag",
