@@ -50,7 +50,6 @@ const COPY: Record<
   },
 };
 
-/** Customers or suppliers, paged and searched on the server. */
 const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
   const copy = COPY[type];
   const can = usePermission();

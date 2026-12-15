@@ -25,7 +25,6 @@ import type { Tax } from "../../interface/master.ts";
 import TaxFormModal from "./TaxFormModal.tsx";
 import "./Masters.scss";
 
-/** The company's tax rates, picked on items and voucher lines. */
 const TaxesPage: FC = () => {
   const taxes = useTaxesQuery();
   const update = useUpdateTaxMutation();
@@ -97,8 +96,8 @@ const TaxesPage: FC = () => {
                   confirmToggle({
                     name: tax.name,
                     isActive: tax.isActive,
-                    // A tax active items still use can't be turned off: the API says
-                    // so (409 TAX_IN_USE) and apiClient shows its message.
+                    // a tax active items still use can't be turned off, the API sends
+                    // 409 TAX_IN_USE and apiClient shows its message
                     onConfirm: (isActive, successMessage) =>
                       update.mutateAsync({
                         id: tax.id,

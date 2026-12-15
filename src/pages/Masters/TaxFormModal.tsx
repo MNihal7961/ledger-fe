@@ -26,7 +26,7 @@ interface TaxFormModalProps {
   onClose: () => void;
 }
 
-/** Create a tax rate, or rename one. The rate itself never changes after creation. */
+// only the name can change, the rate is fixed once created
 const TaxFormModal: FC<TaxFormModalProps> = ({ open, tax, onClose }) => {
   const [form] = Form.useForm<TaxFormValues>();
   const create = useCreateTaxMutation();

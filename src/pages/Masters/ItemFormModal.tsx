@@ -53,7 +53,6 @@ interface ItemFormModalProps {
   onClose: () => void;
 }
 
-/** Create or edit an item: its price and the VAT it carries. */
 const ItemFormModal: FC<ItemFormModalProps> = ({ open, item, onClose }) => {
   const [form] = Form.useForm<ItemFormValues>();
   const taxes = useTaxesQuery();
@@ -61,7 +60,7 @@ const ItemFormModal: FC<ItemFormModalProps> = ({ open, item, onClose }) => {
   const update = useUpdateItemMutation();
   const saving = create.isPending || update.isPending;
 
-  // Active taxes only; an item already on an inactive one still shows it.
+  // active taxes only, an item already on an inactive one still shows it
   const taxOptions = useMemo(
     () =>
       (taxes.data ?? [])
@@ -90,7 +89,7 @@ const ItemFormModal: FC<ItemFormModalProps> = ({ open, item, onClose }) => {
     );
   }, [open, item, form]);
 
-  // A new item starts on the first active tax (VAT 5% for most companies).
+  // a new item starts on the first active tax (VAT 5% for most companies)
   useEffect(() => {
     if (open && !item && !form.getFieldValue("taxId") && taxOptions[0]) {
       form.setFieldValue("taxId", taxOptions[0].value);
@@ -116,7 +115,7 @@ const ItemFormModal: FC<ItemFormModalProps> = ({ open, item, onClose }) => {
         if (name !== item.name) changes.name = name;
         if (unit !== item.unit) changes.unit = unit;
         if (description !== item.description) changes.description = description;
-        // "99.9" and "99.90" are the same price: compare them formatted, as strings.
+        // "99.9" and "99.90" are the same price, so compare them formatted
         if (formatAmount(price) !== formatAmount(item.price))
           changes.price = price;
         if (taxId !== item.tax?.id) changes.taxId = taxId;

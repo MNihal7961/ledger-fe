@@ -32,7 +32,6 @@ import "./Masters.scss";
 
 const PAGE_SIZE = 20;
 
-/** Goods and services on invoice lines, with their price and VAT. Paged on the server. */
 const ItemsPage: FC = () => {
   const can = usePermission();
   const canManage = can("master.manage");
