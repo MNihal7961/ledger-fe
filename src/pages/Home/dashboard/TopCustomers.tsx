@@ -15,7 +15,7 @@ interface TopCustomersProps {
   yearLabel: string;
 }
 
-/** The five customers billed the most this year, as ranked bars. */
+// the five customers billed the most this year
 const TopCustomers: FC<TopCustomersProps> = ({
   customers,
   currency,
@@ -41,7 +41,7 @@ const TopCustomers: FC<TopCustomersProps> = ({
           <ol className="top-customers">
             {customers.map(({ party, amount }) => {
               const value = toSignedMinor(amount) ?? 0n;
-              // Bar length only: a share of the largest, as a whole percent.
+              // bar length only, a share of the largest as a whole percent
               const width =
                 largest > 0n ? Number((value * 1000n) / largest) / 10 : 0;
               return (

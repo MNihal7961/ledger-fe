@@ -33,7 +33,6 @@ interface FinanceDashboardProps {
   canCreate: boolean;
 }
 
-/** The figures: KPI tiles, monthly charts, balances by age, customers and vouchers. */
 const FinanceDashboard: FC<FinanceDashboardProps> = ({
   scope,
   branchName,
@@ -90,7 +89,7 @@ const FinanceDashboard: FC<FinanceDashboardProps> = ({
   const net = toSignedMinor(summary.netProfit) ?? 0n;
 
   return (
-    // Old figures stay on screen, dimmed, while a new scope loads.
+    // old figures stay on screen, dimmed, while a new scope loads
     <div
       className={
         isFetching

@@ -26,13 +26,12 @@ const STATUSES: {
 interface YearSummaryProps {
   vouchers: Dashboard["vouchers"];
   yearLabel: string;
-  /** The counts cover this period, so the links open the list on it. */
+  // the counts cover this period, so the links open the list on it
   from: string;
   to: string;
   canCreate: boolean;
 }
 
-/** How many vouchers this year by status, and shortcuts to start new ones. */
 const YearSummary: FC<YearSummaryProps> = ({
   vouchers,
   yearLabel,

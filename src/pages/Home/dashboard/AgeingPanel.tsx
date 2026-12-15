@@ -13,12 +13,12 @@ import "./AgeingPanel.scss";
 
 const BUCKET_INDEX = { "0-30": 0, "31-60": 1, "61-90": 2, "90+": 3 } as const;
 
-// A block prints its share only when "100%" fits inside it with room to spare.
+// a block prints its share only when "100%" fits inside it with room to spare
 const MIN_LABEL_SHARE = 12;
 
 interface AgeingRowProps {
   title: string;
-  /** What a positive balance means, and what a negative one does. */
+  // what a positive balance means, and what a negative one does
   owedLabel: string;
   advanceLabel: string;
   figures: AgeingFigures;
@@ -134,7 +134,6 @@ interface AgeingPanelProps {
   asOfLabel: string;
 }
 
-/** What customers owe and what is owed to suppliers, split by age. */
 const AgeingPanel: FC<AgeingPanelProps> = ({
   receivables,
   payables,

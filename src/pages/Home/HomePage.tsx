@@ -38,7 +38,7 @@ interface Shortcut {
   tone: Tone;
 }
 
-// Common jobs. Each one is hidden when the user can't open its menu page.
+// common jobs, each hidden when the user can't open its menu page
 const SHORTCUTS: Shortcut[] = [
   {
     path: "/vouchers/sales-invoices",
@@ -161,10 +161,6 @@ const Section: FC<SectionProps> = ({ title, description, children }) => (
   </div>
 );
 
-/**
- * Start page. With report access: the branch's figures and charts. Without it: a
- * summary of the user's account, recent vouchers and shortcuts to common jobs.
- */
 const HomePage: FC = () => {
   const { user, roles } = useAuth();
   const { activeBranch } = useBranch();
@@ -187,8 +183,8 @@ const HomePage: FC = () => {
   const now = new Date();
   const firstName = user.name.split(/\s+/)[0] || user.name;
 
-  // What applies right now: the active branch's roles and permissions. Without a
-  // branch only global roles count, as on the server.
+  // the active branch's roles. without a branch only global roles count, as on
+  // the server
   const roleNames = activeBranch
     ? activeBranch.roles
     : roles

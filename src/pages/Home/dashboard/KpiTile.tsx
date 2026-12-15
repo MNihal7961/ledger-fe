@@ -17,13 +17,13 @@ import "./KpiTile.scss";
 interface KpiTileProps {
   label: string;
   icon: ReactNode;
-  /** Already formatted. */
+  // already formatted
   value: string;
   currency: string;
   hint: ReactNode;
-  /** This month against last month; omitted when the figure has no month view. */
+  // this month against last, omitted when the figure has no month view
   change?: Change & { direction: "up-good" | "up-bad"; previousLabel: string };
-  /** Up to 12 points, oldest first; the last one is this month. */
+  // up to 12 points, oldest first, the last one is this month
   trend?: number[];
   trendLabel?: string;
 }
@@ -45,7 +45,6 @@ const lastDot =
       <g key={`dot-${index}`} />
     );
 
-/** A headline figure with its change since last month and a small trend line. */
 const KpiTile: FC<KpiTileProps> = ({
   label,
   icon,
@@ -85,7 +84,7 @@ const KpiTile: FC<KpiTileProps> = ({
       </div>
 
       <div className="kpi-tile-foot">
-        {/* Nothing to compare with when last month was zero: no badge. */}
+        {/* nothing to compare with when last month was zero, so no badge */}
         {change && change.change !== null && (
           <Tooltip
             title={`This month against ${change.previousLabel}`}

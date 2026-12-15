@@ -31,14 +31,14 @@ interface MonthlyBarsChartProps {
   currency: string;
   data: ChartMonth[];
   series: MonthlySeries[];
-  /** A figure shown under the series in the tooltip and as the table's last column. */
+  // shown under the series in the tooltip and as the table's last column
   summary?: MonthlySeries;
   empty: boolean;
 }
 
 const RADIUS = 4;
 
-/** A bar with a rounded end away from the baseline, square at the baseline. */
+// rounded at the end away from the baseline, square at the baseline
 const roundedBar = ({
   x,
   y,
@@ -103,7 +103,6 @@ const MonthTooltip: FC<
   );
 };
 
-/** Two series side by side per month, on one axis, with a table view. */
 const MonthlyBarsChart: FC<MonthlyBarsChartProps> = ({
   title,
   subtitle,

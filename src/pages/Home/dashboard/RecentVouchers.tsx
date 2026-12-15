@@ -13,7 +13,6 @@ import "./RecentVouchers.scss";
 
 const LIMIT = 6;
 
-/** The latest vouchers in this branch, newest first. */
 const RecentVouchers: FC<{ branchName: string }> = ({ branchName }) => {
   const { data, isPending, isError } = useVoucherListQuery({
     page: 1,

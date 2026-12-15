@@ -12,15 +12,13 @@ interface ChartCardProps {
   title: string;
   subtitle?: ReactNode;
   legend?: LegendItem[];
-  /** Right of the title, e.g. a link to the full report. */
+  // right of the title, e.g. a link to the full report
   extra?: ReactNode;
   chart: ReactNode;
-  /** The same figures as a table: always one click away. */
   table?: ReactNode;
   className?: string;
 }
 
-/** A dashboard panel: title, legend, and a chart that can switch to a table. */
 const ChartCard: FC<ChartCardProps> = ({
   title,
   subtitle,
