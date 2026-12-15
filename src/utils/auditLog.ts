@@ -23,6 +23,9 @@ const FIELD_LABELS: Record<string, string> = {
   reference: "Reference",
   narration: "Narration",
   cancelReason: "Cancellation reason",
+  currency: "Currency",
+  exchangeRate: "Exchange rate",
+  baseTotal: "Total in base currency",
   // Totals
   net: "Net",
   vat: "VAT",
@@ -56,6 +59,7 @@ const AMOUNT_FIELDS = new Set([
   "debit",
   "credit",
   "amount",
+  "baseTotal",
 ]);
 
 const STATUS_LABELS: Record<string, string> = {

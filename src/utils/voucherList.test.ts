@@ -21,7 +21,8 @@ describe("readVoucherListSearch", () => {
     assert.deepEqual(
       read(
         "q=noor&type=SI,RV&status=posted&payment=unpaid&party=p1&user=u1" +
-          "&from=2026-12-01&to=2026-12-31&min=100&max=2000.5&sort=total&order=asc&page=2",
+          "&from=2026-12-01&to=2026-12-31&min=100&max=2000.5&sort=total&order=asc&page=2" +
+          "&approval=1",
       ),
       {
         search: "noor",
@@ -37,6 +38,7 @@ describe("readVoucherListSearch", () => {
         sortBy: "total",
         order: "asc",
         page: 2,
+        awaitingApproval: true,
       },
     );
   });
@@ -132,5 +134,23 @@ describe("toListParams", () => {
       "SI",
     );
     assert.equal(params.type, "SI");
+  });
+});
+
+describe("awaiting approval (maker–checker)", () => {
+  it("is off unless the address says approval=1", () => {
+    assert.equal(read("").awaitingApproval, false);
+    assert.equal(read("approval=yes").awaitingApproval, false);
+    assert.equal(read("approval=1").awaitingApproval, true);
+  });
+
+  it("writes approval=1 and asks the API for the drafts I may post", () => {
+    const search = { ...EMPTY_LIST_SEARCH, awaitingApproval: true };
+    assert.equal(voucherListSearch(search), "approval=1");
+    assert.equal(toListParams(search, 20).awaitingApproval, true);
+    assert.equal(
+      "awaitingApproval" in toListParams(EMPTY_LIST_SEARCH, 20),
+      false,
+    );
   });
 });
