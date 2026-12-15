@@ -30,7 +30,7 @@ import {
 import { usePermission } from "../../hooks/usePermission.ts";
 import { useRangePresets } from "../../hooks/useRangePresets.ts";
 import { useDownloadMutation } from "../../hooks/api/useReportApi.ts";
-import { exportStatement } from "../../services/report.service.ts";
+import reportService from "../../services/report.service.ts";
 import type {
   Balance,
   LedgerQuery,
@@ -91,7 +91,6 @@ const GROUPS: { group: AccountGroup; label: string }[] = [
   { group: "expense", label: "Expenses" },
 ];
 
-/** A statement line: a posting, or the opening and closing lines around them. */
 type StatementLine =
   | { kind: "row"; key: string; row: LedgerRow }
   | { kind: "opening"; key: "opening"; date: CalendarDate | null }
@@ -142,11 +141,7 @@ const Tile: FC<{ label: string; value: ReactNode; hint: ReactNode }> = ({
   </div>
 );
 
-/**
- * One account's, customer's or supplier's ledger: opening balance, every posting
- * with the balance after it, and the closing balance. The choices live in the
- * address, so a statement can be bookmarked or linked to.
- */
+// the choices live in the address, so a statement can be bookmarked or linked to
 const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
   const copy = COPY[kind];
   const can = usePermission();
@@ -173,7 +168,7 @@ const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
   const statement: LedgerStatement | undefined = ledger.data;
   const subject =
     kind === "account" ? accountLedger.data?.account : partyLedger.data?.party;
-  // A foreign party: the ledger is in the base currency, with its own alongside.
+  // a foreign party's ledger is in the base currency, with its own currency alongside
   const foreignClosing =
     kind === "account" ? null : (partyLedger.data?.foreignClosing ?? null);
   const foreignCurrency = foreignClosing?.currency ?? null;
@@ -206,7 +201,7 @@ const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
     })).filter((group) => group.options.length > 0);
   }, [kind, accounts.data, parties.data]);
 
-  // A supplier opened on the customer page (or the other way round): move it.
+  // a supplier opened on the customer page (or the other way round) moves to its own
   const party = partyLedger.data?.party;
   if (kind !== "account" && party && party.type !== kind) {
     return (
@@ -269,7 +264,7 @@ const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
     render: (_, line) => {
       if (line.kind !== "row") return null;
       const { row } = line;
-      // The Customers and Suppliers accounts name the party on every row.
+      // the Customers and Suppliers accounts name the party on every row
       const who = kind === "account" ? row.party?.name : undefined;
       if (!who && !row.narration) {
         return <Typography.Text type="secondary">—</Typography.Text>;
@@ -341,7 +336,7 @@ const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
         );
       },
     },
-    // Party ledgers name nobody else, so the column only earns its place with narrations.
+    // party ledgers name nobody else, so the column only shows when there are narrations
     ...(kind === "account" || statement?.rows.some((row) => row.narration)
       ? [particulars]
       : []),
@@ -439,7 +434,7 @@ const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
                 const id = search.id;
                 if (!id) return;
                 download.mutate(() =>
-                  exportStatement(
+                  reportService.exportStatement(
                     kind === "account" ? "account" : "party",
                     id,
                     {
@@ -595,8 +590,8 @@ const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
                     : ""
                   : "ledger-row-balance"
               }
-              // Paged below: the opening and closing lines aren't postings, and
-              // antd would cut them (or a posting) off its own page count.
+              // paged below: antd's own paging would count the opening and closing
+              // lines as postings and push one off the page
               pagination={false}
               locale={{
                 emptyText: (

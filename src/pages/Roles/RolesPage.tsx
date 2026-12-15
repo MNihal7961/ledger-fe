@@ -40,7 +40,7 @@ import {
 } from "../../utils/rolePermissions.ts";
 import "./RolesPage.scss";
 
-// Most access first; roles added later follow, by name.
+// most access first, roles added later follow by name
 const ROLE_ORDER = ["Admin", "Accountant", "Clerk", "Viewer"];
 const sortRoles = (roles: Role[]) =>
   [...roles].sort((a, b) => {
@@ -51,13 +51,13 @@ const sortRoles = (roles: Role[]) =>
     return rank(a) - rank(b) || a.name.localeCompare(b.name);
   });
 
-/** "Accountant and Clerk", "Accountant, Clerk and Viewer". */
+// "Accountant and Clerk", "Accountant, Clerk and Viewer"
 const joinNames = (names: string[]) =>
   names.length <= 1
     ? (names[0] ?? "")
     : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 
-/** Admin's cells: a fixed tick, not a checkbox, since it can't be changed. */
+// Admin can't be changed, so its cells get a fixed tick, not a checkbox
 const LockedTick: FC<{ label: string }> = ({ label }) => (
   <Tooltip title="Admin always has every permission">
     <div className="roles-grid-locked" role="img" aria-label={label}>
@@ -66,7 +66,7 @@ const LockedTick: FC<{ label: string }> = ({ label }) => (
   </Tooltip>
 );
 
-/** What each role gains and loses, for the save confirmation. */
+// shown in the save confirmation
 const ChangeSummary: FC<{
   changes: RoleChange[];
   labelOf: (key: string) => string;
@@ -95,10 +95,7 @@ const ChangeSummary: FC<{
   </div>
 );
 
-/**
- * Every role and what it may do, as a grid of checkboxes: one row per permission,
- * one column per role. Ticks are kept as a draft until saved; Admin is locked.
- */
+// ticks are kept as a draft until saved, Admin is locked
 const RolesPage: FC = () => {
   const rolesQuery = useRolesQuery();
   const permissionsQuery = usePermissionsQuery();
@@ -128,7 +125,7 @@ const RolesPage: FC = () => {
   );
   const total = permissionByKey.size;
 
-  // Reloading or closing the tab with unsaved ticks asks first.
+  // reloading or closing the tab with unsaved ticks asks first
   useEffect(() => {
     if (changes.length === 0) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -136,7 +133,7 @@ const RolesPage: FC = () => {
     return () => window.removeEventListener("beforeunload", warn);
   }, [changes.length]);
 
-  /** "Vouchers · Post" for a key; the key itself if the server didn't list it. */
+  // "Vouchers · Post", or the key itself if the server didn't list it
   const labelOf = (key: string) => {
     const permission = permissionByKey.get(key);
     const group = groups.find((item) => item.module.key === permission?.module);
@@ -168,8 +165,8 @@ const RolesPage: FC = () => {
             `Permissions saved for ${joinNames(changes.map(({ role }) => role.name))}`,
           );
         } catch {
-          // apiClient showed the error. Roles saved before it drop out of the
-          // changes once the list reloads; the rest stay ticked to retry.
+          // apiClient showed the error. roles saved before it drop out once the list
+          // reloads, the rest stay ticked to retry
         }
       },
     });

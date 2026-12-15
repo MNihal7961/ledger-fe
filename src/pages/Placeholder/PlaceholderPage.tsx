@@ -7,7 +7,6 @@ import type { RoutedNavLink } from "../../config/navigation.tsx";
 import { PATHS } from "../../routes/paths.ts";
 import "./PlaceholderPage.scss";
 
-/** Stand-in for a menu page that isn't built yet. */
 const PlaceholderPage: FC<{ link: RoutedNavLink }> = ({ link }) => {
   const navigate = useNavigate();
 
