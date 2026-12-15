@@ -97,7 +97,7 @@ const AppRoutes: FC = () => (
           />
         ))}
         {VOUCHER_TYPES.flatMap((type) => [
-          // The form is a drawer on the type's page now; keep old links working.
+          // the form is a drawer on the type's page now, this keeps old links working
           <Route
             key={`${type.code}-new`}
             path={`${type.path}/new`}
