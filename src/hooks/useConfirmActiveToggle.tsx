@@ -2,17 +2,14 @@ import { CheckCircleOutlined, StopOutlined } from "@ant-design/icons";
 import { useConfirmDialog } from "./useConfirmDialog.tsx";
 
 interface ActiveToggleOptions {
-  /** "Cash", "Al Noor Trading". */
   name: string;
   isActive: boolean;
-  /** Saves the new state; the dialog's button spins until it settles. */
+  // the dialog's button spins until it settles
   onConfirm: (nextActive: boolean, successMessage: string) => Promise<unknown>;
 }
 
-/**
- * Asks before turning a master on or off. Masters are never deleted: an inactive
- * one stays in past vouchers and reports but can't be picked on new ones.
- */
+// masters are never deleted: an inactive one stays in past vouchers and reports
+// but can't be picked on new ones
 export const useConfirmActiveToggle = () => {
   const confirm = useConfirmDialog();
 

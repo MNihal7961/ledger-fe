@@ -3,10 +3,7 @@ import { useDebouncedValue } from "./useDebouncedValue.ts";
 
 export type ActiveFilter = "active" | "inactive";
 
-/**
- * State behind a list's toolbar: page, search box (debounced) and active filter.
- * Changing the search or the filter goes back to page 1.
- */
+// changing the search or the filter goes back to page 1
 export const useListControls = () => {
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInputState] = useState("");
@@ -26,9 +23,9 @@ export const useListControls = () => {
       setActiveState(value);
       setPage(1);
     },
-    /** The debounced search, trimmed; "" when empty. */
+    // debounced and trimmed, "" when empty
     search,
-    /** For the API's isActive filter: undefined = both. */
+    // undefined means both
     isActive: active === undefined ? undefined : active === "active",
     filtered: Boolean(search || active),
   };

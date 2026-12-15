@@ -1,6 +1,6 @@
 import { useBranch } from "../context/branch/useBranch.ts";
 
-/** The active branch's company: its base currency and whether drafts need a checker. */
+// from the active branch's company: base currency and whether drafts need a checker
 export const useCompanySettings = () => {
   const { activeBranch } = useBranch();
   return {
