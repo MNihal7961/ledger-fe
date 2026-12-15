@@ -24,7 +24,7 @@ import {
   type VoucherFormValues,
 } from "./voucherForm.ts";
 
-/** Control accounts: a row on one of these must name a party of that kind. */
+// control accounts: a row on one of these must name a party of that kind
 const CONTROL_PARTY: Record<string, "customer" | "supplier"> = {
   CUSTOMERS: "customer",
   SUPPLIERS: "supplier",
@@ -42,7 +42,6 @@ interface JournalEntriesEditorProps {
 const money = (minor: bigint) =>
   formatAmount(fromMinor(minor < 0n ? -minor : minor));
 
-/** A journal's rows: account, party where needed, and a debit or a credit. */
 const JournalEntriesEditor: FC<JournalEntriesEditorProps> = ({
   form,
   accounts,
@@ -58,7 +57,6 @@ const JournalEntriesEditor: FC<JournalEntriesEditorProps> = ({
   );
   const sums = sumJournal(entries);
 
-  // Active accounts under their group headings, as in the chart of accounts.
   const accountOptions = ACCOUNT_GROUPS.map((group) => ({
     label: group.plural,
     title: group.plural,
@@ -117,7 +115,7 @@ const JournalEntriesEditor: FC<JournalEntriesEditorProps> = ({
                     options={accountOptions}
                     loading={loading}
                     disabled={disabled}
-                    // A different account may not take a party (or the same kind).
+                    // a different account may not take a party (or the same kind)
                     onChange={() =>
                       form.setFieldValue(["entries", name, "partyId"], null)
                     }
@@ -175,7 +173,7 @@ const JournalEntriesEditor: FC<JournalEntriesEditorProps> = ({
                               new Error("Up to 2 decimals"),
                             );
                           }
-                          // Reported once per row, under the debit.
+                          // reported once per row, under the debit
                           if (side === "credit") return Promise.resolve();
                           const other: string =
                             getFieldValue(["entries", name, "credit"]) ?? "";
@@ -193,7 +191,7 @@ const JournalEntriesEditor: FC<JournalEntriesEditorProps> = ({
                     <Input
                       inputMode="decimal"
                       className="journal-entries-amount"
-                      // A row is one side only: typing a debit clears the credit.
+                      // a row is one side only, typing a debit clears the credit
                       onChange={(event) => {
                         if (event.target.value) {
                           form.setFieldValue(

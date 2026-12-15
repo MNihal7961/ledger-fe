@@ -100,7 +100,7 @@ const amountColumn = <T,>(title: string, key: keyof T & string) => ({
   ),
 });
 
-// Lines and entries have no ids of their own; their order never changes.
+// lines and entries have no ids of their own, but their order never changes
 const withKeys = <T,>(rows: T[]) => rows.map((row, key) => ({ ...row, key }));
 
 const LINE_COLUMNS: TableColumnsType<VoucherLine> = [
@@ -220,7 +220,6 @@ const TotalsBlock: FC<{ voucher: Voucher; baseCurrency: string }> = ({
   );
 };
 
-/** An invoice's payments: how much is settled, what's left, and by which receipts. */
 const SettlementPanel: FC<{ voucher: Voucher }> = ({ voucher }) => {
   const settlement = voucher.settlement;
   if (!settlement) return null;
@@ -277,7 +276,6 @@ const SettlementPanel: FC<{ voucher: Voucher }> = ({ voucher }) => {
   );
 };
 
-/** A receipt's or payment's links: which invoices it settles. */
 const AllocationsPanel: FC<{ voucher: Voucher; baseCurrency: string }> = ({
   voucher,
   baseCurrency,
@@ -329,11 +327,7 @@ const AllocationsPanel: FC<{ voucher: Voucher; baseCurrency: string }> = ({
   );
 };
 
-/**
- * One saved voucher: its number, status, details, lines and the ledger rows it
- * wrote, with what the user may do to it next (edit, post, cancel, delete, copy,
- * print). `?edit` in the address opens the edit drawer.
- */
+// `?edit` in the address opens the edit drawer
 const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
   const { voucherId } = useParams();
   const navigate = useNavigate();
@@ -408,7 +402,7 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
     );
   }
 
-  // A voucher opened under another type's address moves to its own.
+  // a voucher opened under another type's address moves to its own
   if (data && data.type !== type.code) {
     return (
       <Navigate to={`${voucherType(data.type).path}/${data.id}`} replace />
@@ -514,8 +508,8 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
   ];
   const pdfName = () =>
     `${data?.number ?? `draft-${type.code.toLowerCase()}-${data?.date ?? ""}`}.pdf`;
-  // The tab opens now, while the click still counts as the user's: a tab opened
-  // after the download would be blocked as a pop-up.
+  // the tab opens while the click still counts as the user's, a tab opened after
+  // the download would be blocked as a pop-up
   const openPdf = () => {
     if (!data?.id) return;
     const tab = window.open("", "_blank");

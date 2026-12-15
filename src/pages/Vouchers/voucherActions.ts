@@ -7,23 +7,19 @@ export interface VoucherActions {
   cancel: boolean;
   delete: boolean;
   copy: boolean;
-  /** Maker–checker: you could post, but this draft is yours, so someone else must. */
+  // maker–checker: you could post, but the draft is yours so someone else must
   selfApproval: boolean;
 }
 
 export interface ApprovalContext {
-  /** The company requires a second user to post drafts. */
+  // the company wants a second user to post drafts
   makerChecker: boolean;
-  /** The current user created or last edited the draft. */
+  // the current user created or last edited the draft
   ownDraft: boolean;
 }
 
-/**
- * What can be done to a voucher, from its status and the user's permissions; the
- * same rules the server enforces. Drafts are edited with voucher.create, posted
- * vouchers only with voucher.edit; posted vouchers are cancelled, never deleted.
- * Under maker–checker nobody posts a draft they created or last edited.
- */
+// same rules the server enforces: drafts are edited with voucher.create, posted
+// vouchers only with voucher.edit, and posted ones are cancelled, never deleted
 export const voucherActions = (
   status: VoucherStatus,
   can: (permission: PermissionKey) => boolean,
@@ -43,7 +39,7 @@ export const voucherActions = (
   };
 };
 
-/** The server's rule: the creator and the last editor are both makers. */
+// server rule: the creator and the last editor both count as makers
 export const isOwnDraft = (
   voucher: { createdBy: UserRef | null; updatedBy: UserRef | null },
   userId: string | undefined,

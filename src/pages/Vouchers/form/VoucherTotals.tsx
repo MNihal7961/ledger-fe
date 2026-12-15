@@ -18,14 +18,11 @@ import {
 
 const money = (minor: bigint) => formatAmount(fromMinor(minor));
 
-/**
- * An item voucher's totals: the sum of its rounded lines (exactly as the server
- * adds them), with the optional round off to the payable total.
- */
+// sums the rounded lines exactly as the server adds them, then the optional round off
 const VoucherTotals: FC<{
   form: FormInstance<VoucherFormValues>;
   taxes: Tax[];
-  /** A foreign party's voucher: totals are in its currency, shown in the base too. */
+  // totals are in the party's currency, shown in the base too
   foreign?: { currency: string; baseCurrency: string; rate: string };
 }> = ({ form, taxes, foreign }) => {
   const lines: LineFormValues[] = Form.useWatch("lines", form) ?? [];

@@ -25,9 +25,9 @@ interface ItemLinesEditorProps {
   form: FormInstance<VoucherFormValues>;
   items: Item[];
   taxes: Tax[];
-  /** A foreign party's currency: rates are typed in it. */
+  // a foreign party's currency, rates are typed in it
   currency?: string;
-  /** With currency: the voucher's rate, to turn item prices into that currency. */
+  // the voucher's rate, used to turn item prices into that currency
   exchangeRate?: string;
   loading: boolean;
   disabled: boolean;
@@ -35,10 +35,7 @@ interface ItemLinesEditorProps {
 
 const money = (minor: bigint) => formatAmount(fromMinor(minor));
 
-/**
- * The voucher's item lines: item, quantity, rate, discount and VAT per line, with
- * the line's amount and total worked out as you type (exactly, as the server does).
- */
+// line amounts and totals are worked out as you type, exactly as the server does
 const ItemLinesEditor: FC<ItemLinesEditorProps> = ({
   form,
   items,
@@ -62,15 +59,14 @@ const ItemLinesEditor: FC<ItemLinesEditorProps> = ({
     .filter((item) => item.isActive)
     .map((item) => ({ value: item.id, label: `${item.code} · ${item.name}` }));
 
-  // Active taxes, plus any inactive one a line still uses.
+  // active taxes, plus any inactive one a line still uses
   const taxOptions = (current?: string) =>
     taxes
       .filter((tax) => tax.isActive || tax.id === current)
       .map((tax) => ({ value: tax.id, label: `${tax.name}` }));
 
-  // Picking an item fills in its price and VAT; they can still be changed. Prices
-  // are in the base currency: a foreign party's line gets the price at the rate,
-  // or stays empty (the server converts it) until there is a rate.
+  // prices are in the base currency, so a foreign party's line gets the price at the
+  // rate, or stays empty (the server converts it) until there is a rate
   const handleItemChange = (index: number, itemId: string) => {
     const item = itemById.get(itemId);
     if (!item) return;
