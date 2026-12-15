@@ -34,7 +34,7 @@ const FIELDS = [
   "makerChecker",
 ] as const;
 
-// Fields that can be edited after creation (code and currency can't).
+// fields editable after creation, code and currency can't change
 const EDITABLE = ["name", "trn", "email", "phone", "address"] as const;
 
 const EMPTY: CompanyFormValues = {
@@ -57,12 +57,10 @@ const CURRENCY_OPTIONS = CURRENCIES.map((currency) => ({
 
 interface CompanyFormModalProps {
   open: boolean;
-  /** The company to edit; leave out to create one. */
   company?: Company | null;
   onClose: () => void;
 }
 
-/** Create a company, or edit one's name, TRN and contact details. */
 const CompanyFormModal: FC<CompanyFormModalProps> = ({
   open,
   company,
@@ -73,7 +71,7 @@ const CompanyFormModal: FC<CompanyFormModalProps> = ({
   const update = useUpdateCompanyMutation();
   const saving = create.isPending || update.isPending;
 
-  // Fresh values every time it opens: blank for a new company, the current ones to edit.
+  // fresh values on every open: blank for a new company, the current ones to edit
   useEffect(() => {
     if (!open) return;
     form.resetFields();
@@ -90,7 +88,7 @@ const CompanyFormModal: FC<CompanyFormModalProps> = ({
 
     try {
       if (company) {
-        // Send only what changed; the API rejects an empty update.
+        // send only what changed, the API rejects an empty update
         const changes: UpdateCompanyRequest = {};
         for (const key of EDITABLE) {
           const value = values[key].trim();
@@ -174,7 +172,7 @@ const CompanyFormModal: FC<CompanyFormModalProps> = ({
               disabled={!!company}
               placeholder="Choose a currency"
               showSearch={{ optionFilterProp: "label" }}
-              // An existing company's currency may not be in the list; still show it.
+              // an existing company's currency may not be in the list, still show it
               options={
                 company &&
                 !CURRENCIES.some((item) => item.code === company.baseCurrency)
