@@ -15,7 +15,6 @@ const PAYMENT: Record<PaymentStatus, { label: string; color: string }> = {
   paid: { label: "Paid", color: "green" },
 };
 
-/** Draft, Posted or Cancelled. */
 export const VoucherStatusTag: FC<{
   status: VoucherStatus;
   className?: string;
@@ -28,7 +27,7 @@ export const VoucherStatusTag: FC<{
   </Tag>
 );
 
-/** Unpaid, Partly paid or Paid: posted invoices only. */
+// posted invoices only
 export const PaymentStatusTag: FC<{ status: PaymentStatus }> = ({ status }) => (
   <Tag
     variant="outlined"

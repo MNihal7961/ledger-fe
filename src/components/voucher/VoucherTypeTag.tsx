@@ -4,7 +4,7 @@ import { voucherType } from "../../config/voucherTypes.tsx";
 import type { VoucherType } from "../../interface/voucher.ts";
 import "../common/CodeTag.scss";
 
-/** "SI · Sales invoice"; just "SI" when `short`. */
+// "SI · Sales invoice", just "SI" when short
 const VoucherTypeTag: FC<{ type: VoucherType; short?: boolean }> = ({
   type,
   short = false,
