@@ -5,10 +5,7 @@ import type { AuditChange } from "../../interface/audit.ts";
 import { groupChanges } from "../../utils/auditLog.ts";
 import "./ChangesTable.scss";
 
-/**
- * What an edit changed, field by field: before → after, grouped as the voucher
- * reads (its fields, each line, totals). Whole lines added or removed say so.
- */
+// before → after per field, grouped as the voucher reads (fields, lines, totals)
 const ChangesTable: FC<{ changes: AuditChange[] }> = ({ changes }) => {
   const groups = useMemo(() => groupChanges(changes), [changes]);
 
