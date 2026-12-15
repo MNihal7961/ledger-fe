@@ -12,6 +12,8 @@ export interface Company {
   isActive: boolean;
   /** "YYYY-MM-DD": vouchers dated on or before it can't be posted or edited. */
   lockDate: string | null;
+  /** Drafts must be posted by someone other than their maker. */
+  makerChecker: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -34,7 +36,13 @@ export interface MyBranch {
   id: string;
   code: string;
   name: string;
-  company: { id: string; code: string; name: string };
+  company: {
+    id: string;
+    code: string;
+    name: string;
+    baseCurrency: string;
+    makerChecker: boolean;
+  };
   roles: string[];
   /** Exactly what the server allows in this branch (global roles included). */
   permissions: string[];
@@ -60,10 +68,14 @@ export interface CreateCompanyRequest {
   address?: string;
   phone?: string;
   email?: string;
+  makerChecker?: boolean;
 }
 
 export type UpdateCompanyRequest = Partial<
-  Pick<Company, "name" | "trn" | "address" | "phone" | "email" | "isActive">
+  Pick<
+    Company,
+    "name" | "trn" | "address" | "phone" | "email" | "isActive" | "makerChecker"
+  >
 >;
 
 export interface CreateBranchRequest {

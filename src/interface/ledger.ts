@@ -1,7 +1,7 @@
 import type { AccountGroup, PartyType } from "./master.ts";
 import type { CalendarDate } from "./period.ts";
 import type { Pagination } from "./user.ts";
-import type { NamedRef, VoucherType } from "./voucher.ts";
+import type { ForeignAmount, NamedRef, VoucherType } from "./voucher.ts";
 
 export interface Balance {
   amount: string;
@@ -20,6 +20,8 @@ export interface LedgerRow {
   narration: string;
   debit: string;
   credit: string;
+  /** A foreign party's row in the party's currency. */
+  foreign?: ForeignAmount | null;
   isReversal: boolean;
   balance: Balance;
 }
@@ -41,9 +43,13 @@ export interface AccountLedger extends LedgerStatement {
 export interface PartyLedger extends LedgerStatement {
   party: NamedRef & {
     type: PartyType;
+    currency: string;
     creditLimit: string | null;
     isActive: boolean;
   };
+  baseCurrency: string;
+  /** Foreign parties: the closing balance in their currency. */
+  foreignClosing: (Balance & { currency: string }) | null;
 }
 
 export interface LedgerQuery {

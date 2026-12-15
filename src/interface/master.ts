@@ -61,6 +61,8 @@ export interface Party {
   phone: string;
   address: string;
   trn: string;
+  /** Set when created (the company's base currency by default); never changes. */
+  currency: string;
   /** Decimal string with 2 places ("50000.00"); null = no limit. */
   creditLimit: string | null;
   isActive: boolean;
@@ -76,6 +78,8 @@ export interface CreatePartyRequest {
   phone: string;
   address: string;
   trn: string;
+  /** Leave out for the company's base currency. */
+  currency?: string;
   creditLimit: string | null;
 }
 
