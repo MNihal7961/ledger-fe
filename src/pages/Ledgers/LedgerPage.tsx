@@ -173,6 +173,10 @@ const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
   const statement: LedgerStatement | undefined = ledger.data;
   const subject =
     kind === "account" ? accountLedger.data?.account : partyLedger.data?.party;
+  // A foreign party: the ledger is in the base currency, with its own alongside.
+  const foreignClosing =
+    kind === "account" ? null : (partyLedger.data?.foreignClosing ?? null);
+  const foreignCurrency = foreignClosing?.currency ?? null;
 
   const accounts = useAccountsQuery();
   const parties = usePartiesQuery({
@@ -369,6 +373,26 @@ const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
           </Typography.Text>
         ) : null,
     },
+    ...(foreignCurrency
+      ? [
+          {
+            title: `In ${foreignCurrency}`,
+            key: "foreign",
+            align: "right" as const,
+            responsive: ["md" as const],
+            render: (_: unknown, line: StatementLine) =>
+              line.kind === "row" && line.row.foreign ? (
+                <Typography.Text type="secondary" className="list-amount">
+                  {isZero(line.row.foreign.debit)
+                    ? `Cr ${formatAmount(line.row.foreign.credit)}`
+                    : `Dr ${formatAmount(line.row.foreign.debit)}`}
+                </Typography.Text>
+              ) : line.kind === "closing" && foreignClosing ? (
+                <BalanceText balance={foreignClosing} strong />
+              ) : null,
+          },
+        ]
+      : []),
     {
       title: "Balance",
       key: "balance",
@@ -528,11 +552,13 @@ const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
                   label="Closing balance"
                   value={<BalanceText balance={statement.closing} strong />}
                   hint={
-                    creditLimit !== null
-                      ? `Credit limit ${formatAmount(creditLimit)}`
-                      : search.to
-                        ? `On ${formatCalendarDate(search.to)}`
-                        : "Up to today"
+                    foreignClosing
+                      ? `${foreignClosing.currency} ${formatAmount(foreignClosing.amount)}${foreignClosing.side ? ` ${foreignClosing.side}` : ""} in their currency`
+                      : creditLimit !== null
+                        ? `Credit limit ${formatAmount(creditLimit)}`
+                        : search.to
+                          ? `On ${formatCalendarDate(search.to)}`
+                          : "Up to today"
                   }
                 />
               </>
@@ -547,7 +573,9 @@ const LedgerPage: FC<{ kind: LedgerKind }> = ({ kind }) => {
 
           <ListPanel
             title={
-              subject ? `${subject.code} · ${subject.name}` : "Transactions"
+              subject
+                ? `${subject.code} · ${subject.name}${foreignCurrency ? ` (${foreignCurrency})` : ""}`
+                : "Transactions"
             }
             count={pagination?.total}
           >
