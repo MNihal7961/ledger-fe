@@ -61,10 +61,12 @@ const VouchersPage: FC = () => {
   const date = fromDayjs(day);
 
   const previews = useNextVoucherNumbersQueries(TYPE_CODES, date, canCreate);
-  const first = previews[0];
   const yearCode = previews.find((query) => query.data)?.data?.financialYear
     .code;
-  const noYear = first?.error?.code === "NO_FINANCIAL_YEAR";
+  // Any type will do: the seven answer in any order, and all share the year.
+  const noYear = previews.some(
+    (query) => query.error?.code === "NO_FINANCIAL_YEAR",
+  );
   const otherError = !noYear
     ? previews.find((query) => query.isError)?.error
     : undefined;
