@@ -17,12 +17,12 @@ export const palette = {
   surface: "#ffffff", // cards, header, sider
 } as const;
 
-// Inter is bundled with the app (@fontsource-variable/inter); the system fonts are the fallback.
+// Inter is bundled (@fontsource-variable/inter), system fonts are the fallback
 export const fontFamily =
   "'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
 export const antdTheme: ThemeConfig = {
-  algorithm: theme.defaultAlgorithm, // light; dark algorithm is never used
+  algorithm: theme.defaultAlgorithm, // light only, the dark algorithm is never used
   token: {
     colorPrimary: palette.primary,
     colorPrimaryHover: palette.primaryHover,
@@ -45,7 +45,6 @@ export const antdTheme: ThemeConfig = {
     borderRadius: 8,
     borderRadiusLG: 12,
     controlHeight: 36,
-    // Hairline-light dividers inside panels and lists.
     colorSplit: palette.border,
     boxShadowSecondary:
       "0 12px 32px -8px rgb(15 23 42 / 0.16), 0 0 0 1px rgb(15 23 42 / 0.05)",
@@ -56,7 +55,6 @@ export const antdTheme: ThemeConfig = {
       siderBg: palette.surface,
       bodyBg: palette.canvas,
     },
-    // Quiet tables: a light header without column dividers, a soft row hover.
     Table: {
       headerBg: palette.canvas,
       headerColor: palette.muted,
@@ -64,7 +62,6 @@ export const antdTheme: ThemeConfig = {
       rowHoverBg: palette.canvas,
       borderColor: palette.border,
     },
-    // Flat buttons: no drop shadow under them.
     Button: {
       primaryShadow: "none",
       defaultShadow: "none",
@@ -78,7 +75,7 @@ export const antdTheme: ThemeConfig = {
       defaultBg: "#f1f5f9",
     },
     Menu: {
-      // 8px from the sidebar edges, as the branch switcher above it.
+      // lines up with the branch switcher above it
       itemMarginInline: 8,
       itemBorderRadius: 8,
       itemHeight: 36,
@@ -88,7 +85,7 @@ export const antdTheme: ThemeConfig = {
       itemSelectedBg: palette.primaryBg,
       itemSelectedColor: palette.primary,
       iconSize: 15,
-      // An open section keeps the sidebar's white instead of a grey band.
+      // keeps the sidebar's white instead of a grey band
       subMenuItemBg: palette.surface,
     },
   },
