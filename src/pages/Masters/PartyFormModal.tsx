@@ -1,12 +1,14 @@
 import { EditOutlined, ShopOutlined, UserAddOutlined } from "@ant-design/icons";
-import { Form, Input } from "antd";
+import { Form, Input, Select } from "antd";
 import { useEffect, type FC } from "react";
 import FormModal from "../../components/common/FormModal.tsx";
+import { CURRENCIES, currencyLabel } from "../../config/currencies.ts";
 import { amountRules, codeRules, toUpperCase } from "../../config/masters.ts";
 import {
   useCreatePartyMutation,
   useUpdatePartyMutation,
 } from "../../hooks/api/useMasterApi.ts";
+import { useCompanySettings } from "../../hooks/useCompanySettings.ts";
 import type {
   Party,
   PartyType,
@@ -23,6 +25,7 @@ interface PartyFormValues {
   phone: string;
   trn: string;
   address: string;
+  currency: string;
   creditLimit: string;
 }
 
@@ -33,6 +36,7 @@ const FIELDS = [
   "phone",
   "trn",
   "address",
+  "currency",
   "creditLimit",
 ] as const;
 const TEXT_FIELDS = ["name", "email", "phone", "trn", "address"] as const;
@@ -44,6 +48,7 @@ const EMPTY: PartyFormValues = {
   phone: "",
   trn: "",
   address: "",
+  currency: "",
   creditLimit: "",
 };
 
@@ -70,6 +75,19 @@ const PartyFormModal: FC<PartyFormModalProps> = ({
   const update = useUpdatePartyMutation();
   const saving = create.isPending || update.isPending;
   const noun = type === "customer" ? "customer" : "supplier";
+  const { baseCurrency } = useCompanySettings();
+  const currencyOptions = [
+    ...CURRENCIES.map((currency) => currency.code),
+    ...[baseCurrency, party?.currency ?? ""].filter(
+      (code) => code && !CURRENCIES.some((currency) => currency.code === code),
+    ),
+  ].map((code) => ({
+    value: code,
+    label:
+      code === baseCurrency
+        ? `${currencyLabel(code)} (base)`
+        : currencyLabel(code),
+  }));
 
   useEffect(() => {
     if (!open) return;
@@ -77,9 +95,9 @@ const PartyFormModal: FC<PartyFormModalProps> = ({
     form.setFieldsValue(
       party
         ? { ...EMPTY, ...party, creditLimit: party.creditLimit ?? "" }
-        : EMPTY,
+        : { ...EMPTY, currency: baseCurrency },
     );
-  }, [open, party, form]);
+  }, [open, party, form, baseCurrency]);
 
   const handleOk = async () => {
     let values: PartyFormValues;
@@ -115,6 +133,10 @@ const PartyFormModal: FC<PartyFormModalProps> = ({
           phone: values.phone.trim(),
           trn: values.trn.trim(),
           address: values.address.trim(),
+          // The base currency is the server's default: send only another one.
+          ...(values.currency !== baseCurrency && {
+            currency: values.currency,
+          }),
           creditLimit,
         });
       }
@@ -139,8 +161,8 @@ const PartyFormModal: FC<PartyFormModalProps> = ({
       title={party ? `Edit ${party.name}` : `New ${noun}`}
       description={
         party
-          ? "The code can't be changed."
-          : "The code can't be changed later."
+          ? "The code and currency can't be changed."
+          : "The code and currency can't be changed later."
       }
       okText={party ? "Save changes" : `Create ${noun}`}
       saving={saving}
@@ -169,11 +191,24 @@ const PartyFormModal: FC<PartyFormModalProps> = ({
           </Form.Item>
 
           <Form.Item
+            name="currency"
+            label="Currency"
+            tooltip={`Their invoices and payments are entered in it, with an exchange rate to ${baseCurrency}. The books stay in ${baseCurrency}.`}
+            rules={[{ required: true, message: "Choose a currency" }]}
+          >
+            <Select
+              disabled={!!party}
+              showSearch={{ optionFilterProp: "label" }}
+              options={currencyOptions}
+            />
+          </Form.Item>
+
+          <Form.Item
             name="creditLimit"
-            label="Credit limit"
+            label={`Credit limit (${baseCurrency})`}
             tooltip={
               type === "customer"
-                ? "The most they can owe. Leave empty for no limit."
+                ? `The most they can owe, in ${baseCurrency}. Leave empty for no limit.`
                 : "Leave empty for no limit."
             }
             rules={amountRules()}

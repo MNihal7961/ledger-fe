@@ -4,6 +4,7 @@ import {
   Empty,
   Result,
   Table,
+  Tag,
   Typography,
   type TableColumnsType,
 } from "antd";
@@ -21,6 +22,7 @@ import {
   usePartiesQuery,
   useUpdatePartyMutation,
 } from "../../hooks/api/useMasterApi.ts";
+import { useCompanySettings } from "../../hooks/useCompanySettings.ts";
 import { useConfirmActiveToggle } from "../../hooks/useConfirmActiveToggle.tsx";
 import { useListControls } from "../../hooks/useListControls.ts";
 import { usePermission } from "../../hooks/usePermission.ts";
@@ -56,6 +58,7 @@ const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
   const list = useListControls();
   const update = useUpdatePartyMutation();
   const confirmToggle = useConfirmActiveToggle();
+  const { baseCurrency } = useCompanySettings();
   const [formTarget, setFormTarget] = useState<Party | "new" | null>(null);
 
   const parties = usePartiesQuery({
@@ -84,7 +87,14 @@ const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
             {party.code}
             {!party.isActive && " · Inactive"}
           </Typography.Text>
-          <Typography.Text strong>{party.name}</Typography.Text>
+          <span className="party-name">
+            <Typography.Text strong>{party.name}</Typography.Text>
+            {party.currency !== baseCurrency && (
+              <Tag variant="filled" color="blue" className="party-currency">
+                {party.currency}
+              </Tag>
+            )}
+          </span>
           <Typography.Text type="secondary" className="list-cell-sub">
             {party.email || "No email"}
           </Typography.Text>
@@ -106,7 +116,7 @@ const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
         trn || <Typography.Text type="secondary">—</Typography.Text>,
     },
     {
-      title: "Credit limit",
+      title: `Credit limit (${baseCurrency})`,
       dataIndex: "creditLimit",
       align: "right",
       responsive: ["sm"],
