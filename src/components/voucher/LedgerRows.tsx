@@ -52,6 +52,8 @@ const Row: FC<{ row: LedgerRow }> = ({ row }) => {
           {row.party && (
             <Typography.Text type="secondary" className="ledger-rows-party">
               {row.party.name}
+              {row.foreign &&
+                ` · ${row.foreign.currency} ${formatAmount(isZero(row.foreign.debit) ? row.foreign.credit : row.foreign.debit)}`}
             </Typography.Text>
           )}
         </div>
