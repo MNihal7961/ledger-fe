@@ -49,7 +49,6 @@ import "./FinancialYears.scss";
 const monthsIn = (year: FinancialYear) =>
   Math.round((daysBetween(year.startDate, year.endDate) + 1) / 30.44);
 
-/** A titled tile in the overview row. */
 const OverviewTile: FC<{
   icon: ReactNode;
   label: string;
@@ -68,7 +67,6 @@ const OverviewTile: FC<{
   </section>
 );
 
-/** How far through the year today is. */
 const YearProgress: FC<{ year: FinancialYear; today: CalendarDate }> = ({
   year,
   today,
@@ -99,10 +97,8 @@ const YearProgress: FC<{ year: FinancialYear; today: CalendarDate }> = ({
   );
 };
 
-/**
- * The company's financial years and its lock date: together they decide which
- * voucher dates can be posted, edited or cancelled.
- */
+// the years and the lock date together decide which voucher dates can be posted,
+// edited or cancelled
 const FinancialYearsPage: FC = () => {
   const years = useFinancialYearsQuery();
   const lock = useLockDateQuery();
