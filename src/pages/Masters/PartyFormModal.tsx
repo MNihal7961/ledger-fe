@@ -52,7 +52,7 @@ const EMPTY: PartyFormValues = {
   creditLimit: "",
 };
 
-/** "" → null (no limit); "50,000" → "50000". */
+// "" → null (no limit), "50,000" → "50000"
 const toCreditLimit = (value: string): string | null =>
   value.trim() ? normalizeAmount(value) : null;
 
@@ -63,7 +63,6 @@ interface PartyFormModalProps {
   onClose: () => void;
 }
 
-/** Create or edit a customer or supplier: contact details and credit limit. */
 const PartyFormModal: FC<PartyFormModalProps> = ({
   open,
   type,
@@ -115,7 +114,7 @@ const PartyFormModal: FC<PartyFormModalProps> = ({
           const value = values[key].trim();
           if (value !== party[key]) changes[key] = value;
         }
-        // "50000" and "50000.00" are the same limit: compare them formatted, as strings.
+        // "50000" and "50000.00" are the same limit, so compare them formatted
         const asText = (value: string | null) =>
           value === null ? null : formatAmount(value);
         if (asText(creditLimit) !== asText(party.creditLimit)) {
@@ -133,7 +132,7 @@ const PartyFormModal: FC<PartyFormModalProps> = ({
           phone: values.phone.trim(),
           trn: values.trn.trim(),
           address: values.address.trim(),
-          // The base currency is the server's default: send only another one.
+          // the base currency is the server's default, so only another one is sent
           ...(values.currency !== baseCurrency && {
             currency: values.currency,
           }),

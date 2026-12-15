@@ -9,7 +9,7 @@ export interface Account {
   name: string;
   group: AccountGroup;
   normalBalance: "debit" | "credit";
-  /** Set on the seeded accounts the posting rules use (CASH, SALES, …). */
+  // set on the seeded accounts the posting rules use (CASH, SALES, …)
   systemKey: string | null;
   isSystem: boolean;
   isCashBank: boolean;
@@ -35,7 +35,7 @@ export interface Tax {
   id: string;
   code: string;
   name: string;
-  /** Percentage, e.g. 5. Never changes after creation. */
+  // percentage, e.g. 5; never changes after creation
   rate: number;
   isActive: boolean;
   createdAt: string;
@@ -61,9 +61,9 @@ export interface Party {
   phone: string;
   address: string;
   trn: string;
-  /** Set when created (the company's base currency by default); never changes. */
+  // the company's base currency by default, never changes
   currency: string;
-  /** Decimal string with 2 places ("50000.00"); null = no limit. */
+  // 2-decimal string ("50000.00"), null means no limit
   creditLimit: string | null;
   isActive: boolean;
   createdAt: string;
@@ -78,7 +78,7 @@ export interface CreatePartyRequest {
   phone: string;
   address: string;
   trn: string;
-  /** Leave out for the company's base currency. */
+  // leave out for the company's base currency
   currency?: string;
   creditLimit: string | null;
 }
@@ -95,7 +95,7 @@ export interface Item {
   code: string;
   name: string;
   unit: string;
-  /** Decimal string with 2 places ("125.50"). */
+  // 2-decimal string ("125.50")
   price: string;
   tax: Pick<Tax, "id" | "code" | "name" | "rate"> | null;
   description: string;

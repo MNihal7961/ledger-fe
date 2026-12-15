@@ -16,13 +16,13 @@ import type {
   UpdatePartyRequest,
   UpdateTaxRequest,
 } from "../../interface/master.ts";
-import * as masterService from "../../services/master.service.ts";
+import masterService from "../../services/master.service.ts";
 import { queryKeys } from "./queryKeys.ts";
 
 interface UpdateVariables<T> {
   id: string;
   input: T;
-  /** Toast text instead of "… updated", e.g. "Cash deactivated". */
+  // toast text instead of "… updated", e.g. "Cash deactivated"
   successMessage?: string;
 }
 
@@ -31,8 +31,7 @@ const useInvalidate = (queryKey: readonly unknown[]) => {
   return () => queryClient.invalidateQueries({ queryKey });
 };
 
-// ---- Chart of accounts (the whole list: a company has tens of accounts, not thousands) ----
-
+// the whole list, not paged: a company has tens of accounts, not thousands
 export const useAccountsQuery = () =>
   useQuery({
     queryKey: queryKeys.accounts,
@@ -61,8 +60,6 @@ export const useUpdateAccountMutation = () => {
   });
 };
 
-// ---- Taxes ----
-
 export const useTaxesQuery = () =>
   useQuery({
     queryKey: queryKeys.taxes,
@@ -86,7 +83,7 @@ export const useUpdateTaxMutation = () => {
       successMessage,
     }: UpdateVariables<UpdateTaxRequest>) =>
       masterService.updateTax(id, input, successMessage),
-    // Items show their tax's name, so reload them too.
+    // items show their tax's name, so reload them too
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.taxes }),
@@ -94,8 +91,6 @@ export const useUpdateTaxMutation = () => {
       ]),
   });
 };
-
-// ---- Customers and suppliers (paged on the server) ----
 
 export const usePartiesQuery = (params: ListPartiesParams) =>
   useQuery({
@@ -124,8 +119,6 @@ export const useUpdatePartyMutation = () => {
     onSuccess: invalidate,
   });
 };
-
-// ---- Items (paged on the server) ----
 
 export const useItemsQuery = (params: PagedListParams) =>
   useQuery({

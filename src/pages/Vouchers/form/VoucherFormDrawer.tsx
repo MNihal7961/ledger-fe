@@ -82,7 +82,7 @@ import "./VoucherForm.scss";
 
 const MASTER_LIMIT = 100;
 
-/** Which server field paths the form shows under a field. */
+// server field paths the form can show under a field, the rest go in the error list
 const HEADER_FIELDS = new Set([
   "date",
   "partyId",
@@ -101,28 +101,24 @@ const isFormField = (path: NamePath) =>
 
 type SaveMode = "draft" | "post";
 
-/** Lets the drawer's footer buttons save the form. */
+// lets the drawer's footer buttons save the form
 interface VoucherFormHandle {
   save: (post: boolean) => void;
 }
 
 interface VoucherFormProps {
   type: VoucherTypeInfo;
-  /** Editing this voucher; without it, a new one. */
+  // undefined for a new voucher
   voucher?: Voucher;
   ref: Ref<VoucherFormHandle>;
-  /** The first edit, so closing knows to ask. */
+  // the first edit, so closing knows to ask
   onEdit: () => void;
   onSavingChange: (mode: SaveMode | null) => void;
-  /** Editing: the voucher was saved. */
+  // editing only
   onSaved?: () => void;
 }
 
-/**
- * A voucher of one type, new or being edited. The user picks and types; the server
- * numbers, calculates and posts. Totals update as you type (same maths as the
- * server), and the ledger rows posting would write come from the server's preview.
- */
+// the server numbers, calculates and posts; the ledger rows shown come from its preview
 const VoucherForm: FC<VoucherFormProps> = ({
   type,
   voucher,
@@ -143,7 +139,7 @@ const VoucherForm: FC<VoucherFormProps> = ({
   const [startValues] = useState(() =>
     voucher ? fromVoucher(voucher, baseCurrency) : initialValues(type.code),
   );
-  // What this voucher already put on each invoice: that much is payable again.
+  // what this voucher already put on each invoice is payable again
   const savedAllocations = useMemo(
     () =>
       new Map(
@@ -156,8 +152,8 @@ const VoucherForm: FC<VoucherFormProps> = ({
   );
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const errorsRef = useRef<HTMLDivElement>(null);
-  // Errors that belong to no field (an unbalanced journal, say): show where they are,
-  // unless a field error is there to scroll to instead.
+  // scroll to errors that belong to no field (an unbalanced journal, say), unless a
+  // field error is there to scroll to instead
   useEffect(() => {
     const onAField = form
       .getFieldsError()
@@ -166,7 +162,7 @@ const VoucherForm: FC<VoucherFormProps> = ({
       errorsRef.current?.scrollIntoView(errorScrollOptions());
     }
   }, [formErrors, form]);
-  // Blocks a second save while the first is on its way (double clicks, Enter).
+  // blocks a second save while the first is on its way (double clicks, Enter)
   const saving = useRef(false);
 
   const accounts = useAccountsQuery();
@@ -199,7 +195,7 @@ const VoucherForm: FC<VoucherFormProps> = ({
     ? fromDayjs(values.date)
     : fromDayjs(startValues.date);
 
-  // A foreign-currency party: amounts are typed in its currency, with a rate to the base.
+  // a foreign party's amounts are typed in its currency, with a rate to the base
   const partyId = values ? values.partyId : startValues.partyId;
   const currencyOf = (id?: string) =>
     parties.find((party) => party.id === id)?.currency ??
@@ -216,10 +212,10 @@ const VoucherForm: FC<VoucherFormProps> = ({
       ? null
       : `${baseCurrency} ${formatAmount(fromMinor(base))}`;
   };
-  // A posted voucher keeps its number; anything else shows the next one.
+  // a posted voucher keeps its number, anything else shows the next one
   const nextNumber = useNextVoucherNumberQuery(type.code, date, !posted);
 
-  // Default the cash/bank account to the first one (Cash) once accounts load.
+  // defaults to the first cash/bank account (Cash) once accounts load
   useEffect(() => {
     if (
       kind === "payment" &&
@@ -230,7 +226,7 @@ const VoucherForm: FC<VoucherFormProps> = ({
     }
   }, [kind, cashBankAccounts, form]);
 
-  // The server's preview runs once typing pauses, and only on a complete enough voucher.
+  // the preview runs once typing pauses, and only on a complete enough voucher
   const previewKey = JSON.stringify(
     values?.date
       ? toVoucherInput(type.code, values, { preview: true, foreign })
@@ -335,15 +331,15 @@ const VoucherForm: FC<VoucherFormProps> = ({
       requiredMark="optional"
       initialValues={startValues}
       disabled={busy}
-      // No submit on Enter: posting should never happen by accident.
+      // no submit on Enter, posting should never happen by accident
       className="voucher-form"
       onValuesChange={(changed: Partial<VoucherFormValues>) => {
         onEdit();
-        // Invoices belong to a party: another party, other invoices.
+        // invoices belong to a party, so a new party clears them
         if (kind === "payment" && "partyId" in changed) {
           form.setFieldValue("allocations", []);
         }
-        // Only a foreign party has a rate; a base-currency one must send none.
+        // only a foreign party has a rate, a base-currency one must send none
         if (
           "partyId" in changed &&
           !isForeign(currencyOf(changed.partyId), baseCurrency)
@@ -563,7 +559,7 @@ const VoucherForm: FC<VoucherFormProps> = ({
               loading={mastersLoading}
               disabled={busy}
             />
-            {/* The foot of the invoice: totals right under the lines they add up. */}
+            {/* totals sit right under the lines they add up */}
             <div className="voucher-form-totals">
               <VoucherTotals
                 form={form}
@@ -704,17 +700,13 @@ const VoucherForm: FC<VoucherFormProps> = ({
 
 interface VoucherFormDrawerProps {
   type: VoucherTypeInfo;
-  /** Edit this voucher instead of making a new one. */
   voucher?: Voucher;
   open: boolean;
   onClose: () => void;
 }
 
-/**
- * The voucher form in a drawer: a new voucher over the type's page, or an edit over
- * the voucher's own page. Each opening starts from fresh values; closing with
- * unsaved input asks first, and nothing closes mid-save.
- */
+// each opening starts from fresh values, closing with unsaved input asks first, and
+// nothing closes mid-save
 const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
   type,
   voucher,
@@ -725,7 +717,6 @@ const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
   const can = usePermission();
   const canPost = can("voucher.post");
   const { makerChecker } = useCompanySettings();
-  // Half the screen from md up; the whole screen below that.
   const { md } = Grid.useBreakpoint();
   const formRef = useRef<VoucherFormHandle>(null);
   const edited = useRef(false);
@@ -771,7 +762,7 @@ const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
       size={md ? "50%" : "100%"}
       title={title}
       rootClassName="voucher-drawer"
-      // Fixed at the bottom; only the form above it scrolls.
+      // fixed at the bottom, only the form above it scrolls
       footer={
         <div className="voucher-form-bar">
           {!posted && (makerChecker || !canPost) && (

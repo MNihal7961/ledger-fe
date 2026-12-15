@@ -1,0 +1,62 @@
+// Plot plus the x-axis band, so the labels are never cut off.
+.monthly-chart,
+.monthly-empty {
+  height: 260px;
+}
+
+.monthly-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--color-border);
+  border-radius: 8px;
+}
+
+.monthly-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 200px;
+  padding: 10px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  font-size: 13px;
+}
+
+.monthly-tooltip-title {
+  margin-bottom: 2px;
+}
+
+.monthly-tooltip-row {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.monthly-tooltip-summary {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border);
+}
+
+.monthly-tooltip-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.monthly-tooltip-amount {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.monthly-tooltip .monthly-tooltip-currency {
+  font-size: 12px;
+}
+
+.monthly-table .monthly-table-amount {
+  font-variant-numeric: tabular-nums;
+}

@@ -21,7 +21,7 @@ export const branchStore = {
     try {
       localStorage.setItem(storageKey(userId), branchId);
     } catch {
-      // Not remembered across reloads; nothing else depends on it.
+      // just not remembered across reloads
     }
   },
 };

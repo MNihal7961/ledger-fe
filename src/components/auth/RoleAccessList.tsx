@@ -19,10 +19,7 @@ interface ModuleAccess extends PermissionModule {
   granted: Set<string>;
 }
 
-/**
- * Every module with the actions this role has in it. Listing every action lets a
- * role see what it can't do as well as what it can.
- */
+// every action is listed so a role sees what it can't do as well as what it can
 const getModuleAccess = (permissions: string[]): ModuleAccess[] => {
   const granted = new Map<string, Set<string>>();
   for (const key of permissions) {
@@ -41,7 +38,7 @@ const getModuleAccess = (permissions: string[]): ModuleAccess[] => {
   }));
 };
 
-/** "Full access", "No access" or "2 of 6" under the module name. */
+// "Full access", "No access" or "2 of 6"
 const ModuleSummary: FC<{ module: ModuleAccess }> = ({ module }) => {
   const count = module.actions.filter((action) =>
     module.granted.has(action),
@@ -149,11 +146,10 @@ const RoleCard: FC<RoleCardProps> = ({ assignment, branchLabel }) => {
 
 interface RoleAccessListProps {
   roles: RoleAssignment[];
-  /** Name for a branch id, e.g. "Dubai (DXB)". Defaults to the id itself. */
+  // e.g. "Dubai (DXB)", defaults to the id itself
   branchLabel?: (branchId: string) => string;
 }
 
-/** One card per role the user holds: each module, and which of its actions are allowed. */
 const RoleAccessList: FC<RoleAccessListProps> = ({
   roles,
   branchLabel = (branchId) => `Branch ${branchId}`,

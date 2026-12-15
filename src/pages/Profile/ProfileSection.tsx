@@ -4,12 +4,11 @@ import type { FC, ReactNode } from "react";
 interface ProfileSectionProps {
   title: string;
   description?: string;
-  /** Heading only, no panel: for content that brings its own panels. */
+  // heading only, for content that brings its own panels
   plain?: boolean;
   children: ReactNode;
 }
 
-/** A titled panel on the profile page. */
 const ProfileSection: FC<ProfileSectionProps> = ({
   title,
   description,
@@ -39,7 +38,6 @@ interface ProfileFieldProps {
   children: ReactNode;
 }
 
-/** One label / value pair inside a section. */
 export const ProfileField: FC<ProfileFieldProps> = ({ label, children }) => (
   <div className="profile-field">
     <Typography.Text type="secondary" className="profile-field-label">

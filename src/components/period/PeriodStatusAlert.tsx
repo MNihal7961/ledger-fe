@@ -16,16 +16,13 @@ const PROBLEM_HINTS: Record<PeriodProblem, string> = {
 
 interface PeriodStatusAlertProps {
   date: CalendarDate | null;
-  /** Also say so when the date is open; by default only problems show. */
+  // by default only problems show
   showWhenOpen?: boolean;
   className?: string;
 }
 
-/**
- * Whether a voucher dated `date` can be posted or edited, as the server decides
- * (lock date, financial year, closed year). For voucher forms and the
- * financial years page.
- */
+// whether a voucher on this date can be posted or edited, as the server decides
+// (lock date, financial year, closed year)
 const PeriodStatusAlert: FC<PeriodStatusAlertProps> = ({
   date,
   showWhenOpen = false,

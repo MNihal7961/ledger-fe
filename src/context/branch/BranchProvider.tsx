@@ -18,9 +18,7 @@ import { pickActiveBranch } from "../../utils/branches.ts";
 import { useAuth } from "../auth/useAuth.ts";
 import { BranchContext, type BranchContextValue } from "./BranchContext.ts";
 
-// Queries that don't depend on X-Branch-Id: the branch list and the admin screens
-// (companies, roles, permissions, users, the audit report), which the server
-// checks globally.
+// the branch list and admin screens, which the server checks globally, not per X-Branch-Id
 const GLOBAL_QUERY_ROOTS = new Set<unknown>([
   "branches",
   "companies",
@@ -32,11 +30,7 @@ const GLOBAL_QUERY_ROOTS = new Set<unknown>([
 const isBranchScoped = (query: Query) =>
   !GLOBAL_QUERY_ROOTS.has(query.queryKey[0]);
 
-/**
- * Loads the branches the user can work in and keeps one of them active.
- * Everything under it can read the active branch with useBranch(); apiClient sends
- * it as X-Branch-Id. Render inside ProtectedRoute: it needs a logged-in user.
- */
+// apiClient sends the active branch as X-Branch-Id; needs a logged-in user (inside ProtectedRoute)
 const BranchProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -53,17 +47,16 @@ const BranchProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const activeBranch = pickActiveBranch(branches, selectedId);
   const activeBranchId = activeBranch?.id ?? null;
 
-  // A layout effect runs before any child's queries start fetching, so the first
-  // requests already carry the header.
+  // a layout effect runs before children's queries fetch, so the first requests carry the header
   useLayoutEffect(() => {
     branchStore.set(activeBranchId);
   }, [activeBranchId]);
 
-  // Logged out: stop sending the header.
+  // logged out: stop sending the header
   useEffect(() => () => branchStore.set(null), []);
 
-  // The server refused our branch (deactivated, or access removed): reload the list,
-  // and pickActiveBranch falls back to another branch.
+  // the server refused our branch (deactivated or access removed), so reload the list
+  // and pickActiveBranch falls back to another branch
   useEffect(
     () =>
       onBranchRejected(() => {
@@ -80,8 +73,7 @@ const BranchProvider: FC<{ children: ReactNode }> = ({ children }) => {
       branchStore.set(branchId);
       if (user) branchStore.save(user.id, branchId);
       setSelectedId(branchId);
-      // Drop the old branch's data so none of it shows under the new branch;
-      // queries on screen fetch again with the new header.
+      // drop the old branch's data so none of it shows under the new one
       void queryClient.resetQueries({ predicate: isBranchScoped });
       showSuccessToast(`Switched to ${branch.name} (${branch.code})`);
     },
@@ -93,8 +85,8 @@ const BranchProvider: FC<{ children: ReactNode }> = ({ children }) => {
     [branches, activeBranch, switchBranch],
   );
 
-  // Wait for the first list so pages never fetch without a branch. If it fails
-  // (apiClient shows the error), carry on with no branch: only global roles apply.
+  // wait for the first list so pages never fetch without a branch
+  // if it fails (apiClient shows the error), carry on with only global roles
   if (branchesQuery.isPending) return <FullPageLoader />;
 
   return <BranchContext value={value}>{children}</BranchContext>;

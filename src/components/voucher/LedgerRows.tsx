@@ -11,7 +11,7 @@ interface LedgerRowsProps {
   totalCredit: string;
 }
 
-/** "0.00" and friends: no amount on that side. Compared as text, never as a float. */
+// "0.00" means no amount on that side, compared as text, never as a float
 const isZero = (value: string) => /^-?0*(\.0*)?$/.test(value);
 
 const Amount: FC<{ value: string }> = ({ value }) =>
@@ -23,7 +23,7 @@ const Amount: FC<{ value: string }> = ({ value }) =>
     </Typography.Text>
   );
 
-// Debits first, then credits, each in the server's order.
+// each side keeps the server's order
 const debitsFirst = (rows: LedgerRow[]) => [
   ...rows.filter((row) => !isZero(row.debit)),
   ...rows.filter((row) => isZero(row.debit)),
@@ -68,11 +68,7 @@ const Row: FC<{ row: LedgerRow }> = ({ row }) => {
   );
 };
 
-/**
- * The debit and credit rows a voucher posts: debits first, one row per account
- * (and party), with the two totals underneath. A cancelled voucher's reversing
- * rows follow under their own heading. Text only, nothing to edit.
- */
+// a cancelled voucher's reversing rows follow under their own heading
 const LedgerRows: FC<LedgerRowsProps> = ({ rows, totalDebit, totalCredit }) => {
   const originals = debitsFirst(rows.filter((row) => !row.isReversal));
   const reversals = debitsFirst(rows.filter((row) => row.isReversal));

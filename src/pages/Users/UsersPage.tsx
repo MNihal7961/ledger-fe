@@ -48,7 +48,7 @@ import "./UsersPage.scss";
 
 const PAGE_SIZE = 20;
 
-/** The roles a user holds: the global one first, then one tag per branch. */
+// the global role first, then one tag per branch
 const RoleTags: FC<{ assignments: UserAssignment[] }> = ({ assignments }) => {
   if (assignments.length === 0) {
     return (
@@ -88,37 +88,21 @@ const RoleTags: FC<{ assignments: UserAssignment[] }> = ({ assignments }) => {
   );
 };
 
-/** Status changes offered for a user, as menu items. */
-const statusItems = (status: UserStatus): NonNullable<MenuProps["items"]> => [
-  ...(status !== "active"
-    ? [
-        {
-          key: "status:active",
-          icon: <CheckCircleOutlined />,
-          label: "Activate",
-        },
-      ]
-    : []),
-  ...(status !== "inactive"
-    ? [
-        {
-          key: "status:inactive",
-          icon: <PauseCircleOutlined />,
-          label: "Deactivate",
-        },
-      ]
-    : []),
-  ...(status !== "suspended"
-    ? [
-        {
-          key: "status:suspended",
-          icon: <StopOutlined />,
-          label: "Suspend",
-          danger: true,
-        },
-      ]
-    : []),
-];
+const statusItems = (status: UserStatus): NonNullable<MenuProps["items"]> =>
+  [
+    { key: "status:active", icon: <CheckCircleOutlined />, label: "Activate" },
+    {
+      key: "status:inactive",
+      icon: <PauseCircleOutlined />,
+      label: "Deactivate",
+    },
+    {
+      key: "status:suspended",
+      icon: <StopOutlined />,
+      label: "Suspend",
+      danger: true,
+    },
+  ].filter((item) => item.key !== `status:${status}`);
 
 const STATUS_CONFIRM: Record<
   UserStatus,
@@ -149,7 +133,7 @@ const STATUS_CONFIRM: Record<
   },
 };
 
-/** Every user, with their roles in each branch. Needs user.view; changes need user.manage. */
+// needs user.view, changes need user.manage
 const UsersPage: FC = () => {
   const { user: me } = useAuth();
   const can = usePermission();
@@ -169,7 +153,7 @@ const UsersPage: FC = () => {
     status,
   });
 
-  // null = closed; "new" = creating; a user = editing them.
+  // null = closed, "new" = creating, a user = editing them
   const [formTarget, setFormTarget] = useState<ManagedUser | "new" | null>(
     null,
   );
@@ -197,7 +181,7 @@ const UsersPage: FC = () => {
             input: { status: next },
             successMessage: `${user.name} ${done}`,
           })
-          .catch(() => undefined), // apiClient showed the error; just close
+          .catch(() => undefined), // apiClient showed the error, just close
     });
   };
 
@@ -287,7 +271,7 @@ const UsersPage: FC = () => {
                           icon: <EditOutlined />,
                           label: "Edit details",
                         },
-                        // Phones hide the Roles button; offer it here instead.
+                        // phones hide the Roles button, so it's offered here instead
                         ...(isSelf
                           ? []
                           : [

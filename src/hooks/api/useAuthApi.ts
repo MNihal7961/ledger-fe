@@ -4,7 +4,7 @@ import type {
   ChangePasswordRequest,
   LoginRequest,
 } from "../../interface/auth.ts";
-import * as authService from "../../services/auth.service.ts";
+import authService from "../../services/auth.service.ts";
 
 export const useLoginMutation = () => {
   const { signIn } = useAuth();

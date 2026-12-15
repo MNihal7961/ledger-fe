@@ -29,13 +29,13 @@ import CompanyFormModal from "./CompanyFormModal.tsx";
 import { useConfirmCompanyStatus } from "./useStatusConfirm.tsx";
 import "./Companies.scss";
 
-/** Every company, with links to manage each one's branches. Needs company.manage. */
+// needs company.manage
 const CompaniesPage: FC = () => {
   const companies = useCompaniesQuery();
   const navigate = useNavigate();
   const confirmStatus = useConfirmCompanyStatus();
 
-  // null = closed; "new" = creating; a company = editing it.
+  // null = closed, "new" = creating, a company = editing it
   const [formTarget, setFormTarget] = useState<Company | "new" | null>(null);
 
   const columns: TableColumnsType<Company> = [
@@ -71,7 +71,7 @@ const CompaniesPage: FC = () => {
     {
       title: "Currency",
       dataIndex: "baseCurrency",
-      // Narrow screens keep name, status and actions; these show on the detail page.
+      // narrow screens keep name, status and actions, these show on the detail page
       responsive: ["lg"],
       render: (code: string) => currencyLabel(code),
     },
@@ -93,7 +93,7 @@ const CompaniesPage: FC = () => {
       align: "right",
       render: (_, company) => (
         <div className="companies-actions">
-          {/* Hidden on phones, where the company name (a link to the same page) is enough. */}
+          {/* hidden on phones, where the company name links to the same page */}
           <Button
             size="small"
             className="companies-open"

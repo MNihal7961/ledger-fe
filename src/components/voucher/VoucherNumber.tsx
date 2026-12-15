@@ -3,20 +3,17 @@ import type { FC } from "react";
 import "./VoucherNumber.scss";
 
 interface VoucherNumberProps {
-  /** As the server gave it; null for a draft, which gets its number when posted. */
+  // null for a draft, which gets its number when posted
   number: string | null;
-  /** A preview of the next number: shown muted, not copyable. */
+  // a preview of the next number, shown muted and not copyable
   preview?: boolean;
-  /** Copy button; on by default for saved numbers. Off inside links. */
+  // on by default for saved numbers, off inside links
   copyable?: boolean;
   size?: "default" | "large";
   className?: string;
 }
 
-/**
- * A voucher number such as DXB-SI-2026-00001. Always text, never an input: the
- * server assigns numbers and nobody can type or change one.
- */
+// always text, never an input: the server assigns numbers and nobody can change one
 const VoucherNumber: FC<VoucherNumberProps> = ({
   number,
   preview = false,

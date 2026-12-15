@@ -17,7 +17,7 @@ import "./Vouchers.scss";
 
 const TYPE_CODES = VOUCHER_TYPES.map((type) => type.code);
 
-/** DXB - SI - 2026 - 00001, each part labelled. */
+// DXB - SI - 2026 - 00001, each part labelled
 const NumberAnatomy: FC<{ branch: string; year: string }> = ({
   branch,
   year,
@@ -48,10 +48,7 @@ const NumberAnatomy: FC<{ branch: string; year: string }> = ({
   </div>
 );
 
-/**
- * All vouchers: the list of every type, then the next number of each voucher type
- * in the active branch for a voucher dated on the chosen day.
- */
+// next numbers are for the active branch, for a voucher dated on the chosen day
 const VouchersPage: FC = () => {
   const { activeBranch } = useBranch();
   const can = usePermission();
@@ -63,7 +60,7 @@ const VouchersPage: FC = () => {
   const previews = useNextVoucherNumbersQueries(TYPE_CODES, date, canCreate);
   const yearCode = previews.find((query) => query.data)?.data?.financialYear
     .code;
-  // Any type will do: the seven answer in any order, and all share the year.
+  // any type will do: the seven answer in any order, and all share the year
   const noYear = previews.some(
     (query) => query.error?.code === "NO_FINANCIAL_YEAR",
   );

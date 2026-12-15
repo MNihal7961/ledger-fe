@@ -9,61 +9,61 @@ import type {
 } from "../interface/period.ts";
 import { apiClient } from "./api/apiClient.ts";
 
-// Financial years and the lock date belong to the active branch's company.
+// financial years and the lock date belong to the active branch's company
+class PeriodService {
+  async listFinancialYears() {
+    const response =
+      await apiClient.get<FinancialYearsResponse>("/financial-years");
+    return response.data.financialYears;
+  }
 
-export const listFinancialYears = async (): Promise<FinancialYear[]> => {
-  const { data } =
-    await apiClient.get<FinancialYearsResponse>("/financial-years");
-  return data.financialYears;
-};
+  async createFinancialYear(input: CreateFinancialYearRequest) {
+    const response = await apiClient.post<FinancialYear>(
+      "/financial-years",
+      input,
+      { successMessage: "Financial year created" },
+    );
+    return response.data;
+  }
 
-export const createFinancialYear = async (
-  input: CreateFinancialYearRequest,
-): Promise<FinancialYear> => {
-  const { data } = await apiClient.post<FinancialYear>(
-    "/financial-years",
-    input,
-    {
-      successMessage: "Financial year created",
-    },
-  );
-  return data;
-};
+  async updateFinancialYear(
+    id: string,
+    input: UpdateFinancialYearRequest,
+    successMessage = "Financial year updated",
+  ) {
+    const response = await apiClient.patch<FinancialYear>(
+      `/financial-years/${id}`,
+      input,
+      { successMessage },
+    );
+    return response.data;
+  }
 
-export const updateFinancialYear = async (
-  id: string,
-  input: UpdateFinancialYearRequest,
-  successMessage = "Financial year updated",
-): Promise<FinancialYear> => {
-  const { data } = await apiClient.patch<FinancialYear>(
-    `/financial-years/${id}`,
-    input,
-    { successMessage },
-  );
-  return data;
-};
+  async getLockDate() {
+    const response =
+      await apiClient.get<LockDateResponse>("/periods/lock-date");
+    return response.data.lockDate;
+  }
 
-export const getLockDate = async (): Promise<CalendarDate | null> => {
-  const { data } = await apiClient.get<LockDateResponse>("/periods/lock-date");
-  return data.lockDate;
-};
+  async setLockDate(lockDate: CalendarDate | null) {
+    const response = await apiClient.put<LockDateResponse>(
+      "/periods/lock-date",
+      { lockDate },
+      { successMessage: lockDate ? "Lock date saved" : "Lock date removed" },
+    );
+    return response.data.lockDate;
+  }
 
-export const setLockDate = async (
-  lockDate: CalendarDate | null,
-): Promise<CalendarDate | null> => {
-  const { data } = await apiClient.put<LockDateResponse>(
-    "/periods/lock-date",
-    { lockDate },
-    { successMessage: lockDate ? "Lock date saved" : "Lock date removed" },
-  );
-  return data.lockDate;
-};
+  // silent: the caller shows the result, and any error, in place
+  async checkDate(date: CalendarDate) {
+    const response = await apiClient.get<PeriodCheck>("/periods/check", {
+      params: { date },
+      silent: true,
+    });
+    return response.data;
+  }
+}
 
-export const checkDate = async (date: CalendarDate): Promise<PeriodCheck> => {
-  // Silent: the caller shows the result (and any error) in place.
-  const { data } = await apiClient.get<PeriodCheck>("/periods/check", {
-    params: { date },
-    silent: true,
-  });
-  return data;
-};
+const periodService = new PeriodService();
+
+export default periodService;

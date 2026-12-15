@@ -24,19 +24,17 @@ import {
 
 interface AllocationsEditorProps {
   form: FormInstance<VoucherFormValues>;
-  /** RV pays sales invoices; PV pays purchase invoices. */
+  // RV pays sales invoices, PV pays purchase invoices
   type: "RV" | "PV";
-  /** What the voucher being edited already put on each invoice, by invoice id. */
+  // what the voucher being edited already put on each invoice, by invoice id
   saved: Map<string, string>;
   disabled: boolean;
 }
 
 const money = (minor: bigint) => formatAmount(fromMinor(minor));
 
-/**
- * Which invoices a receipt or payment settles. Optional: the ledger is the same
- * either way; links only decide which invoices show as paid.
- */
+// optional: the ledger is the same either way, links only decide which invoices
+// show as paid
 const AllocationsEditor: FC<AllocationsEditorProps> = ({
   form,
   type,
@@ -62,7 +60,7 @@ const AllocationsEditor: FC<AllocationsEditorProps> = ({
     Boolean(partyId),
   );
 
-  // Each posted invoice with the most this voucher may put on it.
+  // each posted invoice with the most this voucher may put on it
   const open = useMemo(
     () =>
       (partyId ? (invoices.data?.vouchers ?? []) : []).map((invoice) => ({

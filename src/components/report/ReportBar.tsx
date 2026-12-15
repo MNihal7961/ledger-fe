@@ -4,7 +4,6 @@ import type { FC, ReactNode } from "react";
 import type { ReportScope } from "../../interface/report.ts";
 import "./ReportBar.scss";
 
-/** A labelled choice in the report bar. */
 export const ReportControl: FC<{ label: string; children: ReactNode }> = ({
   label,
   children,
@@ -18,18 +17,16 @@ export const ReportControl: FC<{ label: string; children: ReactNode }> = ({
 );
 
 interface ReportBarProps {
-  /** The report's own choices: period, date, party type. */
   children: ReactNode;
   scope: ReportScope;
   onScope: (scope: ReportScope) => void;
-  /** Only people with a company-wide role get the all-branches view. */
+  // only people with a company-wide role get the all-branches view
   canAllBranches: boolean;
   onExport: () => void;
   exporting: boolean;
   exportDisabled?: boolean;
 }
 
-/** The choices above every report, the branch / all-branches switch and Export. */
 const ReportBar: FC<ReportBarProps> = ({
   children,
   scope,

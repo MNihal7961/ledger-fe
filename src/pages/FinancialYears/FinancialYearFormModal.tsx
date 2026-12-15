@@ -26,19 +26,18 @@ interface YearFormValues {
 }
 
 const FIELDS = ["code", "name", "startDate", "endDate"] as const;
-// The server's limit: 548 days, so a first or changed year can run up to 18 months.
+// the server allows 548 days, so a first or changed year can run up to 18 months
 const MAX_DAYS = 548;
 
 interface FinancialYearFormModalProps {
   open: boolean;
-  /** The year to rename; null to add one. */
   year: FinancialYear | null;
-  /** Existing years, to suggest the next one. */
+  // existing years, to suggest the next one
   years: FinancialYear[];
   onClose: () => void;
 }
 
-/** Add a financial year, or rename one. Code and dates never change once saved. */
+// code and dates never change once saved, only the name
 const FinancialYearFormModal: FC<FinancialYearFormModalProps> = ({
   open,
   year,
@@ -49,7 +48,7 @@ const FinancialYearFormModal: FC<FinancialYearFormModalProps> = ({
   const create = useCreateFinancialYearMutation();
   const update = useUpdateFinancialYearMutation();
   const saving = create.isPending || update.isPending;
-  // Once the code is typed by hand, date changes stop suggesting one.
+  // once the code is typed by hand, date changes stop suggesting one
   const codeEdited = useRef(false);
 
   useEffect(() => {
@@ -63,11 +62,11 @@ const FinancialYearFormModal: FC<FinancialYearFormModalProps> = ({
       startDate: toDayjs(values.startDate),
       endDate: toDayjs(values.endDate),
     });
-    // Only on open: a refetch of `years` mustn't wipe what's being typed.
+    // only on open, a refetch of years mustn't wipe what's being typed
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, year, form]);
 
-  // While the code is still the suggested one, keep it in step with the dates.
+  // while the code is still the suggested one, keep it in step with the dates
   const handleValuesChange = (
     changed: Partial<YearFormValues>,
     all: YearFormValues,

@@ -44,15 +44,12 @@ const GROUP_OPTIONS = ACCOUNT_GROUPS.map(({ value, label }) => ({
 
 interface AccountFormModalProps {
   open: boolean;
-  /** The account to edit; leave out to create one. */
   account?: Account | null;
   onClose: () => void;
 }
 
-/**
- * Create an account, or edit one. A system account (Cash, Sales, VAT Output, …)
- * can be renamed, but its group and cash/bank flag are locked: posting relies on them.
- */
+// a system account (Cash, Sales, VAT Output...) can be renamed, but its group
+// and cash/bank flag are locked since posting relies on them
 const AccountFormModal: FC<AccountFormModalProps> = ({
   open,
   account,
@@ -71,7 +68,7 @@ const AccountFormModal: FC<AccountFormModalProps> = ({
     form.setFieldsValue(account ? { ...EMPTY, ...account } : EMPTY);
   }, [open, account, form]);
 
-  // Only asset accounts can be cash or bank: turn the flag off when the group changes.
+  // only asset accounts can be cash or bank, so the flag goes off when the group changes
   useEffect(() => {
     if (group && group !== "asset") form.setFieldValue("isCashBank", false);
   }, [group, form]);

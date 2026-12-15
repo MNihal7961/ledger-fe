@@ -14,10 +14,10 @@ import type {
   VoucherType,
 } from "../../interface/voucher.ts";
 import { showSuccessToast } from "../../services/api/apiToasts.ts";
-import * as voucherService from "../../services/voucher.service.ts";
+import voucherService from "../../services/voucher.service.ts";
 import { queryKeys } from "./queryKeys.ts";
 
-// Another user can save at any time, so a preview is never trusted from cache.
+// another user can save at any time, so a preview is never trusted from cache
 const nextNumberQuery = (
   params: NextVoucherNumberParams,
   enabled: boolean,
@@ -29,14 +29,13 @@ const nextNumberQuery = (
   refetchOnWindowFocus: true,
 });
 
-/** The number the next saved voucher of `type`, dated `date`, would get. */
 export const useNextVoucherNumberQuery = (
   type: VoucherType,
   date: CalendarDate,
   enabled = true,
 ) => useQuery(nextNumberQuery({ type, date }, enabled));
 
-/** Previews for several types at once, in the same order. */
+// same order as the types passed in
 export const useNextVoucherNumbersQueries = (
   types: VoucherType[],
   date: CalendarDate,
@@ -53,10 +52,8 @@ export const useVoucherQuery = (voucherId: string | undefined) =>
     enabled: Boolean(voucherId),
   });
 
-/**
- * The server's calculation of what's typed so far: totals, the ledger rows posting
- * would write, the period and credit-limit checks. Idle while `input` is null.
- */
+// the server's totals, ledger rows and period/credit-limit checks for what's typed so far
+// idle while input is null
 export const useVoucherPreviewQuery = (input: VoucherInput | null) =>
   useQuery({
     queryKey: queryKeys.voucherPreview(input as VoucherInput),
@@ -66,9 +63,8 @@ export const useVoucherPreviewQuery = (input: VoucherInput | null) =>
     staleTime: 0,
   });
 
-// A saved voucher uses a number and changes balances: reload lists, previews, the
-// invoices a receipt settles and open statements. The voucher itself is set from
-// the response, so it isn't fetched again.
+// a saved voucher uses a number and changes balances, so lists, previews, the invoices a
+// receipt settles and open statements reload; the voucher itself is set from the response
 const useRefreshAfter = () => {
   const queryClient = useQueryClient();
   return (
@@ -82,8 +78,7 @@ const useRefreshAfter = () => {
     }
     return queryClient.invalidateQueries({
       queryKey: queryKeys.vouchers,
-      // The voucher's own detail was just set from the response. A deleted one's
-      // detail and history are left alone: fetching them again would only 404.
+      // own detail was just set from the response, and a deleted one's would only 404
       predicate: (query) =>
         query.queryKey[2] !== voucherId ||
         (query.queryKey[1] !== "detail" &&
@@ -182,8 +177,8 @@ export const useDeleteVoucherMutation = () => {
   return useMutation({
     mutationFn: (voucherId: string) => voucherService.deleteVoucher(voucherId),
     onSuccess: (_, voucherId) => {
-      // Stale, not removed: the page still showing it would fetch it again (a 404)
-      // before it navigates away. Opened again later, it refetches and says not found.
+      // stale, not removed: removing makes the page still showing it refetch (a 404) before it
+      // navigates away; opened again later, it refetches and says not found
       for (const queryKey of [
         queryKeys.voucher(voucherId),
         queryKeys.voucherHistory(voucherId),
@@ -196,7 +191,7 @@ export const useDeleteVoucherMutation = () => {
   });
 };
 
-/** Posts each draft on its own; the caller reports which ones failed and why. */
+// each draft is posted on its own, the caller reports which failed and why
 export const useBulkPostMutation = () => {
   const refresh = useRefreshAfter();
   return useMutation({
@@ -206,7 +201,7 @@ export const useBulkPostMutation = () => {
   });
 };
 
-/** Fetches a voucher's PDF; the caller opens or saves it. */
+// the caller opens or saves the PDF
 export const useVoucherPdfMutation = () =>
   useMutation({
     mutationFn: (voucherId: string) => voucherService.getVoucherPdf(voucherId),

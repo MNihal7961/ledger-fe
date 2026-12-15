@@ -49,7 +49,6 @@ import {
 import "./Companies.scss";
 import "./CompanyDetailPage.scss";
 
-/** One company detail: an icon, its label, and the value or "Not added". */
 const Detail: FC<{ icon: ReactNode; label: string; value: string }> = ({
   icon,
   label,
@@ -74,7 +73,6 @@ const Detail: FC<{ icon: ReactNode; label: string; value: string }> = ({
   </div>
 );
 
-/** One company: its details, and its branches with create / edit / (de)activate. */
 const CompanyDetailPage: FC = () => {
   const { companyId = "" } = useParams();
   const navigate = useNavigate();
@@ -86,7 +84,7 @@ const CompanyDetailPage: FC = () => {
   useDocumentTitle(company.data?.name ?? "Company");
 
   const [companyFormOpen, setCompanyFormOpen] = useState(false);
-  // null = closed; "new" = creating; a branch = editing it.
+  // null = closed, "new" = creating, a branch = editing it
   const [branchTarget, setBranchTarget] = useState<Branch | "new" | null>(null);
 
   const backButton = (
@@ -178,7 +176,7 @@ const CompanyDetailPage: FC = () => {
     {
       title: "Contact",
       key: "contact",
-      // Narrow screens keep name, status and actions; Edit shows the contact details.
+      // narrow screens keep name, status and actions, Edit shows the contact details
       responsive: ["lg"],
       render: (_, branch) =>
         branch.phone || branch.address ? (
@@ -260,7 +258,7 @@ const CompanyDetailPage: FC = () => {
     <div className="companies-page">
       {backButton}
 
-      {/* ---- Company summary ---- */}
+      {/* company summary */}
       <div className="company-hero">
         <div className="company-hero-top">
           <div className="company-hero-identity">
@@ -343,7 +341,7 @@ const CompanyDetailPage: FC = () => {
         />
       )}
 
-      {/* ---- Branches ---- */}
+      {/* branches */}
       <div className="companies-panel">
         <div className="companies-panel-header">
           <div className="companies-panel-heading">

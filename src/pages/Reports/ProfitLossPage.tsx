@@ -24,7 +24,6 @@ import { branchAmount } from "../../utils/reports.ts";
 import { useReportPage } from "./useReportPage.ts";
 import "./Reports.scss";
 
-/** Income less expenses for a period: the profit or loss. */
 const ProfitLossPage: FC = () => {
   const can = usePermission();
   const presets = useRangePresets(can("period.view"));

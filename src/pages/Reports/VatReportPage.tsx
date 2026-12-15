@@ -34,10 +34,7 @@ type RateRow = VatReport["byRate"][number];
 
 const isZero = (amount: string) => !/[1-9]/.test(amount);
 
-/**
- * VAT for a period: output VAT on sales less input VAT on purchases, by rate
- * from the invoices and notes, and the net from the VAT accounts.
- */
+// by rate from the invoices and notes, the net from the VAT accounts
 const VatReportPage: FC = () => {
   const can = usePermission();
   const presets = useRangePresets(can("period.view"));

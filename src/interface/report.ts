@@ -10,9 +10,10 @@ export type ReportKind =
   | "profit-and-loss"
   | "balance-sheet"
   | "party-ageing"
-  | "vat";
+  | "vat"
+  | "dashboard";
 
-/** One branch ("branch") or every branch of its company ("company", Admin). */
+// one branch, or every branch of its company ("company", Admin)
 export type ReportScope = "branch" | "company";
 
 export interface ReportParams {
@@ -21,13 +22,13 @@ export interface ReportParams {
   to?: CalendarDate;
   asOf?: CalendarDate;
   partyType?: "customer" | "supplier";
-  /** Comma-separated voucher types (Day Book). */
+  // comma-separated voucher types (Day Book)
   type?: string;
   page?: number;
   limit?: number;
 }
 
-/** One branch's share of a figure, in the all-branches view. */
+// one branch's share of a figure in the all-branches view
 export interface BranchFigure<T = string> {
   branchId: string;
   branchCode: string;
@@ -72,7 +73,7 @@ export interface TrialBalance extends ReportBase {
   };
 }
 
-/** A line of a statement. No account: a calculated line (profit for the year). */
+// no account means a calculated line (profit for the year)
 export interface StatementRow {
   account: ReportAccount | null;
   label: string;
@@ -114,7 +115,7 @@ export interface BalanceSheet extends ReportBase {
 
 export interface DayBookVoucher {
   voucherId: string;
-  /** The opposite rows a cancellation added. */
+  // the opposite rows a cancellation added
   isReversal: boolean;
   date: CalendarDate;
   number: string;
@@ -140,7 +141,7 @@ export type AgeingBucket = "0-30" | "31-60" | "61-90" | "90+";
 
 export interface AgeingFigures {
   buckets: Record<AgeingBucket, string>;
-  /** Credits with nothing left to settle (advances): reduce the balance. */
+  // credits with nothing left to settle (advances), they reduce the balance
   unapplied: string;
   balance: string;
 }
@@ -177,8 +178,49 @@ export interface VatReport extends ReportBase {
     netPayable: string;
     result: "payable" | "refundable";
   };
-  /** Ledger − documents: non-zero only when a journal posted to a VAT account. */
+  // ledger − documents, non-zero only when a journal posted to a VAT account
   adjustments: { outputVat: string; inputVat: string };
+}
+
+// net figures keep their sign
+export interface DashboardMonth {
+  // "2026-03"
+  month: string;
+  income: string;
+  expenses: string;
+  netProfit: string;
+  cashIn: string;
+  cashOut: string;
+  // cash and bank at the month's end
+  cashBalance: string;
+}
+
+export interface Dashboard extends ReportBase {
+  report: "dashboard";
+  asOf: CalendarDate;
+  currency: string;
+  financialYear: { code: string | null; from: CalendarDate };
+  summary: {
+    // financial year to asOf
+    income: string;
+    expenses: string;
+    netProfit: string;
+    // at asOf; negative receivables or payables are advances
+    cashAndBank: string;
+    receivables: string;
+    payables: string;
+  };
+  // the 12 months ending with asOf's month, oldest first
+  months: DashboardMonth[];
+  receivablesAgeing: AgeingFigures;
+  payablesAgeing: AgeingFigures;
+  // by amount billed this financial year (invoices − credit notes, incl. VAT)
+  topCustomers: {
+    party: { id: string; code: string; name: string };
+    amount: string;
+  }[];
+  // vouchers dated this financial year
+  vouchers: Record<"draft" | "posted" | "cancelled", number>;
 }
 
 export interface ReportByKind {
@@ -188,4 +230,5 @@ export interface ReportByKind {
   "balance-sheet": BalanceSheet;
   "party-ageing": PartyAgeing;
   vat: VatReport;
+  dashboard: Dashboard;
 }

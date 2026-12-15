@@ -1,0 +1,33 @@
+// Status badges: a soft pill with a dot in the status colour. The text stays the
+// status word, so colour never carries the meaning on its own.
+.ant-tag.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  border-color: transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 22px;
+
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+  }
+}
+
+// Payment status: the same pill with a ring instead of a dot, so it reads as a
+// second, different fact beside the voucher's status.
+.ant-tag.status-badge-ring {
+  border-color: currentColor;
+  background: transparent;
+
+  &::before {
+    display: none;
+  }
+}

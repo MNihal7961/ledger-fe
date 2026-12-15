@@ -4,16 +4,15 @@ import type { FC } from "react";
 import "./RowActions.scss";
 
 interface RowActionsProps {
-  /** The record's name, for screen readers: "Edit Cash". */
+  // for screen readers, e.g. "Edit Cash"
   name: string;
   isActive: boolean;
   onEdit: () => void;
   onToggleActive: () => void;
-  /** Set when it can't be deactivated, e.g. "System accounts stay active". */
+  // e.g. "System accounts stay active"
   lockedReason?: string;
 }
 
-/** Edit and activate/deactivate icon buttons at the end of a table row. */
 const RowActions: FC<RowActionsProps> = ({
   name,
   isActive,

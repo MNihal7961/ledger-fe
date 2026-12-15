@@ -35,7 +35,7 @@ const confirmPasswordRules: FormRule[] = [
   }),
 ];
 
-/** On success every session ends and the user is sent to the login page. */
+// on success every session ends and the user is sent to the login page
 const ChangePasswordForm: FC = () => {
   const [form] = Form.useForm<ChangePasswordValues>();
   const newPassword = Form.useWatch("newPassword", form) ?? "";
@@ -50,7 +50,7 @@ const ChangePasswordForm: FC = () => {
     changePassword.mutate(
       { currentPassword, newPassword },
       {
-        // apiClient already toasted the message; also show field errors under the fields.
+        // apiClient already toasted the message, this adds the field errors
         onError: (error) =>
           applyFieldErrors(form, error.fields, [
             "currentPassword",

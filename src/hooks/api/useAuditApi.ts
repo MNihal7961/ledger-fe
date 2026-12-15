@@ -4,7 +4,7 @@ import type {
   AuditLogListParams,
 } from "../../interface/audit.ts";
 import { saveFile } from "../../services/api/download.ts";
-import * as auditService from "../../services/audit.service.ts";
+import auditService from "../../services/audit.service.ts";
 import { queryKeys } from "./queryKeys.ts";
 
 export const useVoucherHistoryQuery = (voucherId: string, enabled = true) =>
@@ -14,7 +14,7 @@ export const useVoucherHistoryQuery = (voucherId: string, enabled = true) =>
     enabled: enabled && Boolean(voucherId),
   });
 
-/** Keeps the last page on screen while the next one loads. */
+// keeps the last page on screen while the next one loads
 export const useAuditLogsQuery = (params: AuditLogListParams) =>
   useQuery({
     queryKey: queryKeys.auditLogs(params),
@@ -22,7 +22,6 @@ export const useAuditLogsQuery = (params: AuditLogListParams) =>
     placeholderData: keepPreviousData,
   });
 
-/** Downloads the filtered report as CSV. */
 export const useExportAuditLogsMutation = () =>
   useMutation({
     mutationFn: (filters: AuditLogFilters) =>

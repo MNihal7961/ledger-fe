@@ -22,7 +22,3 @@ export interface RolesResponse {
 export interface PermissionsResponse {
   permissions: Permission[];
 }
-
-export interface UpdateRolePermissionsRequest {
-  permissions: string[];
-}

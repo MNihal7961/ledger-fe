@@ -5,7 +5,7 @@ import type {
   UpdateBranchRequest,
   UpdateCompanyRequest,
 } from "../../interface/company.ts";
-import * as companyService from "../../services/company.service.ts";
+import companyService from "../../services/company.service.ts";
 import { queryKeys } from "./queryKeys.ts";
 
 export const useMyBranchesQuery = (enabled = true) =>
@@ -33,10 +33,7 @@ export const useCompanyBranchesQuery = (companyId: string) =>
     queryFn: () => companyService.listBranches(companyId),
   });
 
-/**
- * After any company or branch change: reload the company lists, and the branch
- * switcher too, since a new or deactivated branch changes what it offers.
- */
+// the branch switcher reloads too, since a new or deactivated branch changes what it offers
 const useInvalidateCompanies = () => {
   const queryClient = useQueryClient();
   return () =>

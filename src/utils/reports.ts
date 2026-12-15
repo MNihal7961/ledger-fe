@@ -8,8 +8,7 @@ import type {
 import type { VoucherType } from "../interface/voucher.ts";
 import { isCalendarDate } from "./calendarDate.ts";
 
-// The reports' choices, kept in the address so a report can be bookmarked or
-// shared, and turned into each report's API query. Pure: no React.
+// kept in the address so a report can be bookmarked or shared
 
 export interface ReportSearch {
   from: CalendarDate | null;
@@ -21,7 +20,7 @@ export interface ReportSearch {
   page: number;
 }
 
-/** Nothing chosen: the server's defaults (today, this branch, customers). */
+// the server's defaults: today, this branch, customers
 export const EMPTY_REPORT_SEARCH: ReportSearch = {
   from: null,
   to: null,
@@ -36,7 +35,7 @@ const TYPES: VoucherType[] = ["SI", "PI", "RV", "PV", "JV", "CN", "DN"];
 
 const date = (value: string | null) => (isCalendarDate(value) ? value : null);
 
-/** What the address asks for; anything the server would refuse is dropped. */
+// anything the server would refuse is dropped
 export const readReportSearch = (params: URLSearchParams): ReportSearch => {
   const from = date(params.get("from"));
   const to = date(params.get("to"));
@@ -54,7 +53,7 @@ export const readReportSearch = (params: URLSearchParams): ReportSearch => {
   };
 };
 
-/** The address for a set of choices; leaves out whatever is at its default. */
+// leaves out whatever is at its default
 export const reportSearch = (search: ReportSearch): string => {
   const params = new URLSearchParams();
   const set = (key: string, value: string | null) => {
@@ -70,7 +69,7 @@ export const reportSearch = (search: ReportSearch): string => {
   return params.toString();
 };
 
-/** A report's API query: only the choices that report takes. */
+// only the choices that report takes
 export const toReportParams = (
   kind: ReportKind,
   search: ReportSearch,
@@ -101,7 +100,7 @@ export const toReportParams = (
   }
 };
 
-/** A branch's share of a figure in the all-branches view ("0.00" if it has none). */
+// "0.00" when the branch has none
 export const branchAmount = (
   byBranch: BranchFigure[] | undefined,
   branchId: string,

@@ -10,119 +10,106 @@ import type {
 } from "../interface/voucher.ts";
 import { apiClient } from "./api/apiClient.ts";
 
-// The server numbers, calculates and posts every voucher; the client sends only
-// what the user chose and typed.
+// the server numbers, calculates and posts every voucher; the client sends only what was typed
+class VoucherService {
+  // silent: a missing financial year is shown in place, not as a toast
+  async previewNextNumber(params: NextVoucherNumberParams) {
+    const response = await apiClient.get<NextVoucherNumber>(
+      "/vouchers/next-number",
+      { params, silent: true },
+    );
+    return response.data;
+  }
 
-/** Silent: callers show a missing financial year in place, not as a toast. */
-export const previewNextNumber = async (
-  params: NextVoucherNumberParams,
-): Promise<NextVoucherNumber> => {
-  const { data } = await apiClient.get<NextVoucherNumber>(
-    "/vouchers/next-number",
-    { params, silent: true },
-  );
-  return data;
-};
+  // calculates the voucher and its ledger rows without saving
+  async previewVoucher(input: VoucherInput) {
+    const response = await apiClient.post<VoucherPreview>(
+      "/vouchers/preview",
+      input,
+      { silent: true },
+    );
+    return response.data;
+  }
 
-/** Calculates the voucher and its ledger rows without saving. Silent: shown in the form. */
-export const previewVoucher = async (
-  input: VoucherInput,
-): Promise<VoucherPreview> => {
-  const { data } = await apiClient.post<VoucherPreview>(
-    "/vouchers/preview",
-    input,
-    { silent: true },
-  );
-  return data;
-};
+  async createVoucher(input: VoucherInput) {
+    const response = await apiClient.post<Voucher>("/vouchers", input);
+    return response.data;
+  }
 
-export const createVoucher = async (input: VoucherInput): Promise<Voucher> => {
-  const { data } = await apiClient.post<Voucher>("/vouchers", input);
-  return data;
-};
+  async postVoucher(voucherId: string, version?: number) {
+    const response = await apiClient.post<Voucher>(
+      `/vouchers/${voucherId}/post`,
+      version === undefined ? {} : { version },
+    );
+    return response.data;
+  }
 
-export const postVoucher = async (
-  voucherId: string,
-  version?: number,
-): Promise<Voucher> => {
-  const { data } = await apiClient.post<Voucher>(
-    `/vouchers/${voucherId}/post`,
-    version === undefined ? {} : { version },
-  );
-  return data;
-};
+  async listVouchers(params: VoucherListParams) {
+    const response = await apiClient.get<VoucherListResponse>("/vouchers", {
+      params,
+    });
+    return response.data;
+  }
 
-export const listVouchers = async (
-  params: VoucherListParams,
-): Promise<VoucherListResponse> => {
-  const { data } = await apiClient.get<VoucherListResponse>("/vouchers", {
-    params,
-  });
-  return data;
-};
+  // same body as create, plus the version that was loaded
+  async updateVoucher(voucherId: string, input: VoucherInput) {
+    const response = await apiClient.put<Voucher>(
+      `/vouchers/${voucherId}`,
+      input,
+    );
+    return response.data;
+  }
 
-/** Same body as create, plus the version that was loaded. */
-export const updateVoucher = async (
-  voucherId: string,
-  input: VoucherInput,
-): Promise<Voucher> => {
-  const { data } = await apiClient.put<Voucher>(
-    `/vouchers/${voucherId}`,
-    input,
-  );
-  return data;
-};
+  async cancelVoucher(
+    voucherId: string,
+    body: { reason: string; version?: number },
+  ) {
+    const response = await apiClient.post<Voucher>(
+      `/vouchers/${voucherId}/cancel`,
+      body,
+    );
+    return response.data;
+  }
 
-export const cancelVoucher = async (
-  voucherId: string,
-  body: { reason: string; version?: number },
-): Promise<Voucher> => {
-  const { data } = await apiClient.post<Voucher>(
-    `/vouchers/${voucherId}/cancel`,
-    body,
-  );
-  return data;
-};
+  // drafts only
+  async deleteVoucher(voucherId: string) {
+    await apiClient.delete(`/vouchers/${voucherId}`);
+  }
 
-/** Drafts only. */
-export const deleteVoucher = async (voucherId: string): Promise<void> => {
-  await apiClient.delete(`/vouchers/${voucherId}`);
-};
+  // a new draft with the same party and lines, dated today unless a date is given
+  async copyVoucher(voucherId: string, date?: string) {
+    const response = await apiClient.post<Voucher>(
+      `/vouchers/${voucherId}/copy`,
+      date ? { date } : {},
+    );
+    return response.data;
+  }
 
-/** A new draft with the same party and lines, dated `date` (default today). */
-export const copyVoucher = async (
-  voucherId: string,
-  date?: string,
-): Promise<Voucher> => {
-  const { data } = await apiClient.post<Voucher>(
-    `/vouchers/${voucherId}/copy`,
-    date ? { date } : {},
-  );
-  return data;
-};
+  // each draft is posted on its own, so one failure doesn't stop the rest;
+  // silent because the caller shows the outcome per voucher
+  async bulkPostVouchers(voucherIds: string[]) {
+    const response = await apiClient.post<BulkPostResult>(
+      "/vouchers/bulk-post",
+      { voucherIds },
+      { silent: true },
+    );
+    return response.data;
+  }
 
-/** Each draft is posted on its own: one failure doesn't stop the rest. */
-export const bulkPostVouchers = async (
-  voucherIds: string[],
-): Promise<BulkPostResult> => {
-  const { data } = await apiClient.post<BulkPostResult>(
-    "/vouchers/bulk-post",
-    { voucherIds },
-    // The caller shows the outcome per voucher.
-    { silent: true },
-  );
-  return data;
-};
+  async getVoucher(voucherId: string) {
+    const response = await apiClient.get<Voucher>(`/vouchers/${voucherId}`);
+    return response.data;
+  }
 
-export const getVoucher = async (voucherId: string): Promise<Voucher> => {
-  const { data } = await apiClient.get<Voucher>(`/vouchers/${voucherId}`);
-  return data;
-};
+  // an A4 PDF drawn by the server, with DRAFT / CANCELLED stamped on it
+  async getVoucherPdf(voucherId: string) {
+    const response = await apiClient.get<Blob>(`/vouchers/${voucherId}/pdf`, {
+      responseType: "blob",
+    });
+    return response.data;
+  }
+}
 
-/** The voucher as an A4 PDF, drawn by the server (DRAFT / CANCELLED stamped). */
-export const getVoucherPdf = async (voucherId: string): Promise<Blob> => {
-  const { data } = await apiClient.get<Blob>(`/vouchers/${voucherId}/pdf`, {
-    responseType: "blob",
-  });
-  return data;
-};
+const voucherService = new VoucherService();
+
+export default voucherService;

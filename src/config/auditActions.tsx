@@ -15,9 +15,9 @@ export type AuditTone =
   "neutral" | "primary" | "success" | "warning" | "danger";
 
 export interface AuditActionInfo {
-  /** For filters and the report: "Voucher posted". */
+  // for filters and the report: "Voucher posted"
   label: string;
-  /** On a voucher's history: "Posted". */
+  // on a voucher's history: "Posted"
   verb: string;
   icon: ReactNode;
   tone: AuditTone;

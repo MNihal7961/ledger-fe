@@ -27,7 +27,7 @@ interface BranchRow {
   id: string;
   code: string;
   name: string;
-  /** Not in the active branch list: deactivated (or its company is). */
+  // not in the active branch list: deactivated (or its company is)
   inactive: boolean;
 }
 
@@ -52,10 +52,8 @@ interface UserRolesModalProps {
   onClose: () => void;
 }
 
-/**
- * Which role a user has where: one role for every branch (global), and one per
- * branch on top of it. Saving replaces all of the user's roles at once.
- */
+// one global role plus one per branch on top, saving replaces all of the
+// user's roles at once
 const UserRolesModal: FC<UserRolesModalProps> = ({ open, user, onClose }) => {
   const [form] = Form.useForm<RolesFormValues>();
   const values = Form.useWatch([], form) as RolesFormValues | undefined;
@@ -74,8 +72,8 @@ const UserRolesModal: FC<UserRolesModalProps> = ({ open, user, onClose }) => {
     [roles.data],
   );
 
-  // Every active branch (an admin's switcher lists them all), plus any branch the
-  // user holds a role in that has since been deactivated, so saving keeps it.
+  // every active branch, plus any deactivated one the user still holds a role in,
+  // so saving keeps it
   const companies = useMemo<CompanyGroup[]>(() => {
     const groups = new Map<string, CompanyGroup>();
     const add = (company: { id: string; name: string }, row: BranchRow) => {
@@ -97,7 +95,7 @@ const UserRolesModal: FC<UserRolesModalProps> = ({ open, user, onClose }) => {
 
   const initial = useMemo(() => toRoleDraft(user?.assignments ?? []), [user]);
 
-  // The user's current roles every time it opens.
+  // the user's current roles on every open
   useEffect(() => {
     if (!open) return;
     form.resetFields();
@@ -124,7 +122,7 @@ const UserRolesModal: FC<UserRolesModalProps> = ({ open, user, onClose }) => {
       });
       onClose();
     } catch {
-      // apiClient showed the error (e.g. a role with more access than yours).
+      // apiClient showed the error (e.g. a role with more access than yours)
     }
   };
 

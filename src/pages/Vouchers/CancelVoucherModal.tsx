@@ -16,10 +16,8 @@ interface CancelVoucherModalProps {
   onClose: () => void;
 }
 
-/**
- * Asks why, then cancels a posted voucher: the server adds an opposite row for each
- * ledger row, so the balances return to what they were. The number stays used.
- */
+// the server reverses each ledger row so balances return to what they were, and the
+// number stays used
 const CancelVoucherModal: FC<CancelVoucherModalProps> = ({
   voucher,
   open,
@@ -31,7 +29,7 @@ const CancelVoucherModal: FC<CancelVoucherModalProps> = ({
   const payments = voucher.settlement?.payments ?? [];
   const paymentType = voucher.type === "PI" ? "PV" : "RV";
 
-  // A blank reason each time it opens.
+  // a blank reason each time it opens
   useEffect(() => {
     if (open) form.resetFields();
   }, [open, form]);
@@ -58,7 +56,7 @@ const CancelVoucherModal: FC<CancelVoucherModalProps> = ({
       });
       close();
     } catch (err) {
-      // Refusals stay in the dialog too, so the reason typed isn't lost.
+      // refusals stay in the dialog too, so the typed reason isn't lost
       if (err instanceof ApiError && err.status === 409) {
         setRefusal(readableMessage(err.message));
       }

@@ -36,7 +36,6 @@ const LEDGER_PATHS: Record<LedgerKind, string> = {
   supplier: PATHS.supplierLedger,
 };
 
-/** An account's or party's ledger page, opened on it. */
 export const ledgerPath = (kind: LedgerKind, id?: string): string =>
   id
     ? `${LEDGER_PATHS[kind]}?id=${encodeURIComponent(id)}`

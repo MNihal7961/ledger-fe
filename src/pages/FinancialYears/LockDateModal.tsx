@@ -26,7 +26,6 @@ interface LockDateModalProps {
   onClose: () => void;
 }
 
-/** What moving the lock date from `current` to `next` does, in one sentence. */
 const describeChange = (current: CalendarDate | null, next: CalendarDate) => {
   if (!current) {
     return {
@@ -46,10 +45,8 @@ const describeChange = (current: CalendarDate | null, next: CalendarDate) => {
   };
 };
 
-/**
- * Sets the company's lock date. Vouchers dated on or before it can't be posted,
- * edited or cancelled. It can't be in the future (the server's calendar is UTC).
- */
+// vouchers dated on or before the lock date can't be posted, edited or cancelled
+// it can't be in the future (the server's calendar is UTC)
 const LockDateModal: FC<LockDateModalProps> = ({ open, lockDate, onClose }) => {
   const [form] = Form.useForm<LockDateFormValues>();
   const save = useSetLockDateMutation();

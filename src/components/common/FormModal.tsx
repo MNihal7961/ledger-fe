@@ -8,11 +8,10 @@ interface FormModalProps {
   open: boolean;
   title: string;
   description?: string;
-  /** Shown in a tinted tile beside the title, instead of a plain heading. */
   icon: ReactNode;
   tone?: FormModalTone;
   okText: string;
-  /** Keeps the OK button spinning and blocks a second submit while saving. */
+  // also blocks a second submit while saving
   saving?: boolean;
   onOk: () => void;
   onCancel: () => void;
@@ -20,13 +19,8 @@ interface FormModalProps {
   children: ReactNode;
 }
 
-/**
- * Dialog around a form: our own header with an icon tile, the fields, then
- * Cancel / OK. Centred like every modal (ConfigProvider). Clicking outside
- * doesn't close it, so typed values aren't lost by accident. The content stays
- * mounted (forceRender), so the parent's Form instance is always connected; the
- * parent resets the fields each time it opens.
- */
+// clicking outside doesn't close it, so typed values aren't lost by accident
+// forceRender keeps the parent's Form connected; the parent resets the fields on open
 const FormModal: FC<FormModalProps> = ({
   open,
   title,

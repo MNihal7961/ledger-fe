@@ -18,10 +18,7 @@ import {
 } from "../../utils/calendarDate.ts";
 import { getYearStatus } from "../../utils/financialYears.ts";
 
-/**
- * The active branch's company's current financial year, in the header, with a lock
- * when there's a lock date. Links to the financial years page.
- */
+// with a lock when there's a lock date
 const FinancialYearChip: FC = () => {
   const can = usePermission();
   const allowed = can("period.view");

@@ -9,14 +9,11 @@ import {
 export interface YearStatus {
   label: string;
   color: "success" | "warning" | "error" | "default";
-  /** One line on what can be posted in it. */
+  // one line on what can be posted in it
   detail: string;
 }
 
-/**
- * What a year allows, from its closed flag and the company's lock date: the same
- * rules the server checks (dated on or before the lock date = locked).
- */
+// the server's rules: a closed year, or anything dated on or before the lock date, is locked
 export const getYearStatus = (
   year: FinancialYear,
   lockDate: CalendarDate | null,
@@ -45,7 +42,7 @@ export const getYearStatus = (
   return { label: "Open", color: "success", detail: "Open for posting." };
 };
 
-/** "2026" for a calendar year, "2026-27" for one that spans two. */
+// "2026" for a calendar year, "2026-27" for one that spans two
 export const suggestYearCode = (
   start: CalendarDate,
   end: CalendarDate,
@@ -54,7 +51,7 @@ export const suggestYearCode = (
   return startYear === endYear ? startYear : `${startYear}-${endYear.slice(2)}`;
 };
 
-/** The year after the latest one, or this calendar year if there are none. */
+// the year after the latest, or this calendar year if there are none
 export const suggestNextYear = (years: FinancialYear[]) => {
   const latestEnd = years.reduce<CalendarDate | null>(
     (latest, year) =>

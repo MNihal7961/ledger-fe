@@ -1,0 +1,124 @@
+.ageing-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ageing-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  & + & {
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.ageing-row-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ageing-row-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ageing-row .ageing-row-title {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.ageing-row-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ageing-row .ageing-row-value {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ageing-row .ageing-row-caption,
+.ageing-row .ageing-row-note {
+  font-size: 12px;
+}
+
+.ageing-row-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+
+  .anticon {
+    font-size: 10px;
+  }
+}
+
+// The tall segmented bar: 28px, each part its own block with 4px corners and a 2px gap.
+.ageing-bar {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.ageing-block {
+  display: flex;
+  align-items: center;
+  min-width: 6px;
+  padding-inline: 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: default;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+}
+
+.ageing-bar-empty {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding-inline: 10px;
+  border: 1px dashed var(--color-border);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.ageing-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.ageing-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ageing-legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.ageing-legend-amount {
+  font-variant-numeric: tabular-nums;
+}

@@ -12,11 +12,8 @@ import VoucherFormDrawer from "./form/VoucherFormDrawer.tsx";
 import VoucherList from "./list/VoucherList.tsx";
 import "./Vouchers.scss";
 
-/**
- * A voucher type's page: its list, and "New …", which opens the form in a drawer.
- * `?new` in the address keeps the drawer open, so Back closes it and the link can
- * be shared; the list's own filters stay as they are.
- */
+// `?new` in the address keeps the drawer open, so Back closes it and the link can
+// be shared; the list's own filters stay as they are
 const VoucherTypePage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const can = usePermission();

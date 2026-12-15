@@ -1,7 +1,7 @@
 /* Layer order: later layers win. antd sits above Tailwind's reset (base)
    but below utilities, so Tailwind classes can override antd styles. */
 @layer theme, base, antd, components, utilities;
-@import 'tailwindcss';
+@import "tailwindcss";
 
 /* Light theme only: `dark:` classes only match under a .dark class,
    which the app never sets, so they never apply. */
@@ -28,8 +28,12 @@
   --color-surface: #ffffff;
 
   --font-sans:
-    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    sans-serif;
+    "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Panels lift slightly off the canvas. */
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.03);
 }
 
 @layer base {
@@ -48,4 +52,29 @@
     max-width: 1440px;
     margin-inline: auto;
   }
+}
+
+/* App-wide polish. Unlayered, so it wins over antd's own layer. */
+
+/* Table headers: small uppercase labels, so the figures carry the weight. */
+.ant-table-wrapper .ant-table-thead > tr > th {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Figures in tables line up digit under digit. */
+.ant-table-wrapper .ant-table-tbody > tr > td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thin, quiet scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+::selection {
+  background: rgb(37 99 235 / 0.18);
 }

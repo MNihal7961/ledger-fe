@@ -34,7 +34,7 @@ import "./Masters.scss";
 
 type GroupFilter = AccountGroup | "all";
 
-/** The company's chart of accounts, by group. A company has tens of accounts, so it loads them all. */
+// a company has tens of accounts, so it loads them all
 const AccountsPage: FC = () => {
   const accounts = useAccountsQuery();
   const update = useUpdateAccountMutation();

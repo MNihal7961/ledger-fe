@@ -22,7 +22,7 @@ import "./BranchSwitcher.scss";
 
 const MANAGE_KEY = "manage-branches";
 
-/** Branches grouped under their company, in the order the API returns them. */
+// in the order the API returns them
 const groupByCompany = (branches: MyBranch[]) => {
   const groups = new Map<string, { name: string; branches: MyBranch[] }>();
   for (const branch of branches) {
@@ -36,7 +36,6 @@ const groupByCompany = (branches: MyBranch[]) => {
   return [...groups.entries()];
 };
 
-/** Square tile with the branch code, like a workspace avatar. */
 const CodeTile: FC<{ code: string; size?: "md" | "sm" }> = ({
   code,
   size = "md",
@@ -50,16 +49,13 @@ const CodeTile: FC<{ code: string; size?: "md" | "sm" }> = ({
 );
 
 interface BranchSwitcherProps {
-  /** Sidebar collapsed to icons: show only the code tile, name in a tooltip. */
+  // collapsed to icons: only the code tile, name in a tooltip
   collapsed?: boolean;
-  /** Called after a branch is picked, e.g. to close the mobile drawer. */
+  // e.g. to close the mobile drawer
   onSwitch?: () => void;
 }
 
-/**
- * Top of the side menu: the branch the user is working in. Picking another one
- * switches every page and request to it (see BranchProvider).
- */
+// picking another branch switches every page and request to it (see BranchProvider)
 const BranchSwitcher: FC<BranchSwitcherProps> = ({
   collapsed = false,
   onSwitch,
@@ -130,7 +126,7 @@ const BranchSwitcher: FC<BranchSwitcherProps> = ({
     }),
   }));
 
-  // Admins get a way to add or edit branches right from the list.
+  // admins can add or edit branches right from the list
   const items: MenuProps["items"] = can("company.manage", "global")
     ? [
         ...branchItems,
@@ -160,7 +156,7 @@ const BranchSwitcher: FC<BranchSwitcherProps> = ({
         className: "branch-switcher-menu",
       }}
     >
-      {/* Tooltip only when collapsed, where the name is hidden. */}
+      {/* only when collapsed, where the name is hidden */}
       <Tooltip
         title={
           collapsed
@@ -175,7 +171,7 @@ const BranchSwitcher: FC<BranchSwitcherProps> = ({
           className={className}
           aria-label={`Branch: ${activeBranch.name}, ${activeBranch.company.name}. Switch branch`}
         >
-          {/* One row inside the button, so antd doesn't wrap the parts separately. */}
+          {/* one row inside the button, so antd doesn't wrap the parts separately */}
           <div className="branch-switcher-row">
             <CodeTile code={activeBranch.code} />
             {!collapsed && (
@@ -191,7 +187,7 @@ const BranchSwitcher: FC<BranchSwitcherProps> = ({
                     {activeBranch.company.name}
                   </Typography.Text>
                 </div>
-                {/* Up/down chevrons: "pick from a list". */}
+                {/* up/down chevrons: "pick from a list" */}
                 <div className="branch-switcher-chevrons" aria-hidden="true">
                   <UpOutlined />
                   <DownOutlined />

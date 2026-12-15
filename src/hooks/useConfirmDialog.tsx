@@ -7,19 +7,16 @@ export type ConfirmTone = "danger" | "warning" | "primary";
 export interface ConfirmDialogOptions {
   title: ReactNode;
   content?: ReactNode;
-  /** Icon shown in the tinted tile; pick one that names the action. */
+  // pick one that names the action
   icon: ReactNode;
   tone?: ConfirmTone;
   okText?: string;
   cancelText?: string;
-  /** Return a promise to keep the OK button loading until it settles. */
+  // return a promise to keep OK loading until it settles
   onOk?: () => unknown;
 }
 
-/**
- * Every confirm dialog in the app goes through here, so they all look the same:
- * centred, with our own icon tile instead of antd's default warning icon.
- */
+// every confirm dialog goes through here, so they all look the same
 export const useConfirmDialog = () => {
   const { modal } = App.useApp();
 

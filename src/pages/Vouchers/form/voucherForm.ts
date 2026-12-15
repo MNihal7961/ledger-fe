@@ -19,7 +19,7 @@ import {
   toSignedMinor,
 } from "../../../utils/voucherMath.ts";
 
-// The voucher form's values and how they become API bodies. Pure: no React.
+// form values and how they become API bodies, kept free of React
 
 export interface LineFormValues {
   itemId?: string;
@@ -37,7 +37,6 @@ export interface EntryFormValues {
   credit: string;
 }
 
-/** One invoice a receipt or payment settles. */
 export interface AllocationFormValues {
   invoiceId: string;
   amount: string;
@@ -46,18 +45,18 @@ export interface AllocationFormValues {
 export interface VoucherFormValues {
   date: Dayjs;
   partyId?: string;
-  /** Foreign-currency parties: base units for 1 foreign unit. */
+  // foreign parties only: base units for 1 foreign unit
   exchangeRate: string;
   reference: string;
   narration: string;
-  // Item vouchers
+  // item vouchers
   lines: LineFormValues[];
   roundOff: string;
-  // Receipts and payments
+  // receipts and payments
   cashBankAccountId?: string;
   amount: string;
   allocations: AllocationFormValues[];
-  // Journals
+  // journals
   entries: EntryFormValues[];
 }
 
@@ -70,7 +69,6 @@ export const kindOf = (type: VoucherType): VoucherKind =>
       ? "payment"
       : "item";
 
-/** Customers for sales, credit notes and receipts; suppliers for the rest. */
 export const PARTY_TYPE: Record<Exclude<VoucherType, "JV">, PartyType> = {
   SI: "customer",
   CN: "customer",
@@ -111,7 +109,6 @@ export const initialValues = (
 
 const blankIfZero = (amount: string) => (/[1-9]/.test(amount) ? amount : "");
 
-/** A saved voucher as form values, to edit it. */
 export const fromVoucher = (
   voucher: Voucher,
   baseCurrency = "",
@@ -155,7 +152,7 @@ export const isValidQuantity = (value: string) =>
   QUANTITY.test(clean(value)) && /[1-9]/.test(value);
 export const isValidPercent = (value: string) =>
   PERCENT.test(value.trim()) && Number(value) <= 100;
-/** −0.99 to 0.99. */
+// −0.99 to 0.99
 export const isValidRoundOff = (value: string) => {
   const minor = toSignedMinor(value);
   return minor !== null && minor >= -99n && minor <= 99n;
@@ -192,7 +189,7 @@ const toAllocationInputs = (
       amount: clean(allocation.amount),
     }));
 
-/** What the allocations add up to, in fils; blanks count as nothing. */
+// in fils, blanks count as nothing
 export const allocationTotal = (allocations: AllocationFormValues[]): bigint =>
   allocations.reduce(
     (sum, allocation) =>
@@ -201,10 +198,8 @@ export const allocationTotal = (allocations: AllocationFormValues[]): bigint =>
     0n,
   );
 
-/**
- * The most a receipt can put on an invoice, in fils: what the invoice still owes,
- * plus what this receipt already put on it when it's being edited.
- */
+// in fils: what the invoice still owes, plus what this receipt already put on it
+// when it's being edited
 export const allocationLimit = (
   outstanding: string | null,
   alreadyAllocated = "",
@@ -212,7 +207,7 @@ export const allocationLimit = (
   (outstanding ? (toMinor(outstanding) ?? 0n) : 0n) +
   (alreadyAllocated.trim() ? (toMinor(alreadyAllocated) ?? 0n) : 0n);
 
-/** Spreads an amount over invoices (oldest first), paying each in full. */
+// pays each invoice in full, in the order given (oldest first)
 export const fillOldestFirst = (
   amount: string,
   invoices: { id: string; limit: bigint }[],
@@ -238,20 +233,17 @@ const toEntryInput = (entry: EntryFormValues): JournalEntryInput => ({
 });
 
 interface ToInputOptions {
-  /** Save and post (true), or save a draft. Ignored for previews. */
+  // ignored for previews, which never post
   post?: boolean;
-  /**
-   * For the live preview: skip unfinished rows and return null until there's
-   * enough to calculate, rather than sending something the server will reject.
-   */
+  // skips unfinished rows and returns null until there's enough to calculate,
+  // rather than sending something the server will reject
   preview?: boolean;
-  /** Editing: the version of the voucher that was loaded. */
+  // editing: the version of the voucher that was loaded
   version?: number;
-  /** The party is in another currency: send the exchange rate. */
   foreign?: boolean;
 }
 
-/** The API body for the form's current values, or null when a preview can't run yet. */
+// null when a preview can't run yet
 export const toVoucherInput = (
   type: VoucherType,
   values: VoucherFormValues,
@@ -262,7 +254,7 @@ export const toVoucherInput = (
     foreign = false,
   }: ToInputOptions = {},
 ): VoucherInput | null => {
-  // A form watched before it mounts reports {}: nothing to preview yet.
+  // a form watched before it mounts reports {}, nothing to preview yet
   if (!values.date) return null;
   const rate = (values.exchangeRate ?? "").trim();
   if (foreign && preview && !isValidRate(rate)) return null;
@@ -303,9 +295,8 @@ export const toVoucherInput = (
       ) {
         return null;
       }
-      // In the base currency allocations only say which invoices are paid, so the
-      // preview leaves them out. In a foreign one each invoice clears at its own
-      // rate, which changes the ledger (exchange gain or loss).
+      // base-currency allocations don't change the ledger, so the preview skips them;
+      // in a foreign one each invoice clears at its own rate (exchange gain or loss)
       const allocations =
         preview && !foreign ? [] : toAllocationInputs(values.allocations);
       return {

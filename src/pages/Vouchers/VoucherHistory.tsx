@@ -8,7 +8,7 @@ import { formatDateTime } from "../../utils/format.ts";
 import { formatAmount } from "../../utils/money.ts";
 import "./VoucherHistory.scss";
 
-/** What the voucher looked like when it was first saved: who for, how much. */
+// the voucher as first saved: who for and how much
 const summary = (entry: VoucherHistoryEntry) => {
   const after = entry.after;
   if (!after) return null;
@@ -69,10 +69,7 @@ const Entry: FC<{ entry: VoucherHistoryEntry }> = ({ entry }) => {
   );
 };
 
-/**
- * A voucher's history, oldest first: who created, edited, posted or cancelled it,
- * when, from where, and what each edit changed.
- */
+// entries come oldest first
 const VoucherHistory: FC<{ voucherId: string }> = ({ voucherId }) => {
   const history = useVoucherHistoryQuery(voucherId);
 

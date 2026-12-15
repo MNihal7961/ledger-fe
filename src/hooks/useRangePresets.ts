@@ -3,10 +3,7 @@ import { useMemo } from "react";
 import { toDayjs } from "../utils/calendarDate.ts";
 import { useFinancialYearsQuery } from "./api/usePeriodApi.ts";
 
-/**
- * Date-range shortcuts an accountant asks for most: each recent financial year,
- * this month and last month. Financial years only for people who may see them.
- */
+// recent financial years (only for people who may see them), this month and last month
 export const useRangePresets = (withYears: boolean) => {
   const years = useFinancialYearsQuery(withYears);
   return useMemo(() => {

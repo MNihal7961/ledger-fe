@@ -4,23 +4,20 @@ import AppLogo from "./AppLogo.tsx";
 import "./AppWordmark.scss";
 
 interface AppWordmarkProps {
-  /** Height of the L tile in px; the text scales with it. */
+  // height of the L tile in px, the text scales with it
   size?: number;
-  /** White tile with a blue L, for use on blue backgrounds. */
+  // white tile with a blue L, for blue backgrounds
   inverse?: boolean;
   className?: string;
 }
 
-/**
- * The L tile followed by "edger", read together as "Ledger".
- * The text takes its colour from the parent, so it works on light and blue backgrounds.
- */
+// the L tile reads with "edger" as "Ledger"; the text takes the parent's colour
 const AppWordmark: FC<AppWordmarkProps> = ({
   size = 32,
   inverse = false,
   className,
 }) => (
-  // role="img" makes screen readers say "Ledger" once, not "Ledger edger".
+  // role="img" so screen readers say "Ledger" once, not "Ledger edger"
   <div
     className={className ? `app-wordmark ${className}` : "app-wordmark"}
     role="img"

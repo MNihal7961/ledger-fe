@@ -6,8 +6,8 @@ import {
 import { useConfirmDialog } from "../../hooks/useConfirmDialog.tsx";
 import type { Branch, Company } from "../../interface/company.ts";
 
-// Nothing is ever deleted: companies and branches are switched off and on.
-// Returning the promise keeps OK loading; apiClient already toasts errors.
+// nothing is ever deleted, companies and branches are switched off and on
+// returning the promise keeps OK loading, apiClient already toasts errors
 
 export const useConfirmCompanyStatus = () => {
   const confirm = useConfirmDialog();

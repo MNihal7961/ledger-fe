@@ -1,15 +1,11 @@
-// The server reports field errors with dotted paths ("lines.1.itemId"); antd forms
-// name fields with arrays (["lines", 1, "itemId"]).
+// server field errors use dotted paths ("lines.1.itemId"), antd forms use arrays (["lines", 1, "itemId"])
 
 export type NamePath = (string | number)[];
 
 export const toNamePath = (path: string): NamePath =>
   path.split(".").map((part) => (/^\d+$/.test(part) ? Number(part) : part));
 
-/**
- * Splits a server error's fields into those the form has a field for and the rest
- * (such as "lines" or "entries" as a whole), which need a message of their own.
- */
+// the rest (e.g. "lines" as a whole) have no form field and need a message of their own
 export const splitFieldErrors = (
   fields: Record<string, string>,
   isField: (path: NamePath) => boolean,

@@ -37,14 +37,13 @@ const EMPTY: UserFormValues = {
 
 interface UserFormModalProps {
   open: boolean;
-  /** The user to edit; leave out to create one. */
   user?: ManagedUser | null;
-  /** The logged-in user's id: nobody can change their own status. */
+  // nobody can change their own status
   currentUserId?: string;
   onClose: () => void;
 }
 
-/** Create a user (they get roles afterwards), or edit one's name, phone and status. */
+// a new user gets roles afterwards, in the roles modal
 const UserFormModal: FC<UserFormModalProps> = ({
   open,
   user,
@@ -58,7 +57,7 @@ const UserFormModal: FC<UserFormModalProps> = ({
   const saving = create.isPending || update.isPending;
   const isSelf = !!user && user.id === currentUserId;
 
-  // Fresh values every time it opens: blank for a new user, the current ones to edit.
+  // fresh values on every open: blank for a new user, the current ones to edit
   useEffect(() => {
     if (!open) return;
     form.resetFields();
@@ -86,7 +85,7 @@ const UserFormModal: FC<UserFormModalProps> = ({
     const phone = values.phone.trim() || null;
     try {
       if (user) {
-        // Send only what changed; the API rejects an empty update.
+        // send only what changed, the API rejects an empty update
         const changes: UpdateUserRequest = {};
         if (values.name.trim() !== user.name) changes.name = values.name.trim();
         if (phone !== user.phone) changes.phone = phone;

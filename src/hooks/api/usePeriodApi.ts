@@ -4,7 +4,7 @@ import type {
   CreateFinancialYearRequest,
   UpdateFinancialYearRequest,
 } from "../../interface/period.ts";
-import * as periodService from "../../services/period.service.ts";
+import periodService from "../../services/period.service.ts";
 import { queryKeys } from "./queryKeys.ts";
 
 export const useFinancialYearsQuery = (enabled = true) =>
@@ -21,7 +21,7 @@ export const useLockDateQuery = (enabled = true) =>
     enabled,
   });
 
-/** Whether a voucher dated `date` can be posted; idle while there's no date. */
+// idle while there's no date
 export const usePeriodCheckQuery = (date: CalendarDate | null) =>
   useQuery({
     queryKey: queryKeys.periodCheck(date ?? ""),
@@ -29,8 +29,7 @@ export const usePeriodCheckQuery = (date: CalendarDate | null) =>
     enabled: Boolean(date),
   });
 
-// Years and the lock date together decide every check, so a change to either
-// reloads both.
+// years and the lock date together decide every check, so a change to either reloads both
 const useInvalidatePeriods = () => {
   const queryClient = useQueryClient();
   return () =>
@@ -72,7 +71,7 @@ export const useSetLockDateMutation = () => {
   return useMutation({
     mutationFn: (lockDate: CalendarDate | null) =>
       periodService.setLockDate(lockDate),
-    // The company detail shows the lock date too.
+    // the company detail shows the lock date too
     onSuccess: () =>
       Promise.all([
         invalidate(),

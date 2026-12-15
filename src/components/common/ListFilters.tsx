@@ -3,7 +3,6 @@ import { Input, Select } from "antd";
 import type { FC } from "react";
 import type { ActiveFilter } from "../../hooks/useListControls.ts";
 
-/** Search box for a list's toolbar. */
 export const SearchInput: FC<{
   value: string;
   onChange: (value: string) => void;
@@ -25,7 +24,7 @@ const ACTIVE_OPTIONS: { value: ActiveFilter; label: string }[] = [
   { value: "inactive", label: "Inactive" },
 ];
 
-/** Active / inactive filter; cleared means both. */
+// cleared means both
 export const ActiveSelect: FC<{
   value: ActiveFilter | undefined;
   onChange: (value: ActiveFilter | undefined) => void;

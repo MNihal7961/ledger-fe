@@ -19,10 +19,8 @@ export type PermissionKey =
   | "period.view"
   | "period.manage";
 
-/**
- * Where the server checks a permission. "branch": the active branch's role plus
- * global roles. "global": global roles only (companies, roles and permissions).
- */
+// "branch": the active branch's role plus global roles,
+// "global": global roles only (companies, roles and permissions)
 export type PermissionScope = "branch" | "global";
 
 export interface RoleAssignment {

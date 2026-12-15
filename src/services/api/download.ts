@@ -5,11 +5,7 @@ export interface DownloadedFile {
   fileName: string;
 }
 
-/**
- * GETs a file (CSV exports). The name comes from Content-Disposition when the
- * server exposes it (CORS); otherwise `<baseName>-<today>.csv`, as the server
- * would name it.
- */
+// name from Content-Disposition when CORS exposes it, else <baseName>-<today>.csv like the server
 export const downloadFile = async (
   url: string,
   params: object,
@@ -26,7 +22,6 @@ export const downloadFile = async (
   return { blob: response.data, fileName };
 };
 
-/** Hands a downloaded file to the browser to save. */
 export const saveFile = ({ blob, fileName }: DownloadedFile): void => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

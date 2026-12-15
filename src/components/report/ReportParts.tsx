@@ -8,7 +8,7 @@ import "./ReportParts.scss";
 
 const isZero = (amount: string) => !/[1-9]/.test(amount);
 
-/** An amount: negatives in red, zero as a dash where `dashZero`. */
+// negatives in red, zero as a dash when dashZero
 export const Money: FC<{
   value: string;
   strong?: boolean;
@@ -25,7 +25,7 @@ export const Money: FC<{
     </Typography.Text>
   );
 
-/** A balance with its side: 1,499.50 Dr. */
+// with its side, e.g. "1,499.50 Dr"
 export const BalanceMoney: FC<{ balance: Balance; strong?: boolean }> = ({
   balance,
   strong,
@@ -41,7 +41,6 @@ export const BalanceMoney: FC<{ balance: Balance; strong?: boolean }> = ({
     </Typography.Text>
   );
 
-/** A headline figure above a report. */
 export const ReportTile: FC<{
   label: string;
   value: ReactNode;
@@ -76,7 +75,7 @@ export const ReportTiles: FC<{ children: ReactNode; loading?: boolean }> = ({
   </div>
 );
 
-/** "Balanced" with a tick, or what's off. Debits = credits is the books' proof. */
+// debits = credits is the books' proof
 export const BalancedBadge: FC<{ balanced: boolean; label?: string }> = ({
   balanced,
   label,
@@ -89,7 +88,6 @@ export const BalancedBadge: FC<{ balanced: boolean; label?: string }> = ({
   </span>
 );
 
-/** Why a report didn't load, with a way to try again. */
 export const ReportError: FC<{ error: Error; onRetry: () => void }> = ({
   error,
   onRetry,

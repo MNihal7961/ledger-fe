@@ -11,7 +11,7 @@ import { usePermission } from "../../hooks/usePermission.ts";
 
 type MenuItem = Required<MenuProps>["items"][number];
 
-/** The menu entry for the current URL: the longest path that matches it. */
+// the longest matching path wins
 const findActivePath = (pathname: string): string | undefined =>
   NAV_LINKS.map((link) => link.path)
     .filter((path) =>
@@ -27,7 +27,6 @@ const toMenuLink = (link: NavLink): MenuItem => ({
   label: <Link to={link.path}>{link.label}</Link>,
 });
 
-/** Key of the section that holds the page at `path`, if any. */
 const findGroupKey = (path: string | undefined): string | undefined => {
   const group = NAVIGATION.find(
     (item) =>
@@ -37,20 +36,14 @@ const findGroupKey = (path: string | undefined): string | undefined => {
 };
 
 interface SideMenuProps {
-  /**
-   * The sidebar is collapsed to icons. Render with key={String(collapsed)} so the
-   * menu starts fresh on each switch: closed when collapsed (sections show as hover
-   * pop-ups), the current page's section open when expanded.
-   */
+  // render with key={String(collapsed)} so the menu starts fresh on each switch:
+  // closed when collapsed (hover pop-ups), the current section open when expanded
   collapsed?: boolean;
-  /** Called after a link is clicked, e.g. to close the mobile drawer. */
+  // e.g. to close the mobile drawer
   onNavigate?: () => void;
 }
 
-/**
- * Side menu built from NAVIGATION, showing only what the user may open.
- * Only one section is open at a time: opening one closes the other.
- */
+// shows only what the user may open, one section at a time
 const SideMenu: FC<SideMenuProps> = ({ collapsed = false, onNavigate }) => {
   const can = usePermission();
   const { pathname } = useLocation();
@@ -61,10 +54,8 @@ const SideMenu: FC<SideMenuProps> = ({ collapsed = false, onNavigate }) => {
     !collapsed && activeGroup ? [activeGroup] : [],
   );
 
-  // Follow the URL: however the user got to a page (menu, quick link, branch
-  // switcher, back button), open the section that holds it, or close every
-  // section for a page outside them (the dashboard). Done while rendering, not in
-  // an effect, so the menu never draws with the old section open.
+  // open the section holding the URL however the user got there, none for the dashboard
+  // done while rendering, not in an effect, so the old section never draws open
   const [shownGroup, setShownGroup] = useState(activeGroup);
   if (activeGroup !== shownGroup) {
     setShownGroup(activeGroup);
@@ -72,15 +63,13 @@ const SideMenu: FC<SideMenuProps> = ({ collapsed = false, onNavigate }) => {
   }
 
   const handleClick: MenuProps["onClick"] = ({ keyPath }) => {
-    // A top-level page (no section in its path) closes any open section, even
-    // when it is the page already shown and the URL doesn't change.
+    // a top-level page closes any open section, even when the URL doesn't change
     if (keyPath.length === 1) setOpenKeys([]);
     onNavigate?.();
   };
 
   const handleOpenChange: MenuProps["onOpenChange"] = (keys) => {
-    // antd passes every open key. Keep only the one just opened; when a section
-    // is closed, `keys` already has it removed.
+    // antd passes every open key, keep only the one just opened
     const opened = keys.find((key) => !openKeys.includes(key));
     setOpenKeys(opened ? [opened] : keys);
   };
@@ -100,7 +89,7 @@ const SideMenu: FC<SideMenuProps> = ({ collapsed = false, onNavigate }) => {
           }),
         )
         .map(toMenuLink);
-      // Hide a section when the user can open none of its pages.
+      // hide a section when the user can open none of its pages
       return children.length
         ? [{ key: item.key, icon: item.icon, label: item.label, children }]
         : [];

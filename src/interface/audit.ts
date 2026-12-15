@@ -14,7 +14,7 @@ export type AuditAction =
 
 export type AuditEntityType = "voucher" | "user";
 
-/** One field that differs: `lines.1.qty` 3 → 4. Null `from`: added; null `to`: removed. */
+// lines.1.qty 3 → 4; a null from means added, a null to means removed
 export interface AuditChange {
   path: string;
   from: unknown;
@@ -23,22 +23,22 @@ export interface AuditChange {
 
 export interface AuditLog {
   id: string;
-  /** ISO timestamp. */
+  // ISO timestamp
   at: string;
   action: AuditAction;
   user: { id: string; name: string; email: string } | null;
-  /** The address typed, for sign-ins (also failed ones with no user). */
+  // the address typed, for sign-ins (also failed ones with no user)
   email: string | null;
   branch: { id: string; code: string; name: string } | null;
   entity: { type: AuditEntityType; id: string | null; label: string };
-  /** A cancellation's reason, "Copied from …", why a sign-in failed. */
+  // a cancellation's reason, "Copied from …", why a sign-in failed
   note: string;
   ipAddress: string | null;
   userAgent: string | null;
   changes: AuditChange[];
 }
 
-/** How a voucher read at that moment: names and amounts, not ids. */
+// how a voucher read at that moment: names and amounts, not ids
 export interface VoucherSnapshot {
   number: string | null;
   type: VoucherType;
@@ -64,12 +64,12 @@ export interface VoucherHistory {
     type: VoucherType;
     status: VoucherStatus;
   };
-  /** Oldest first. */
+  // oldest first
   history: VoucherHistoryEntry[];
 }
 
 export interface AuditLogFilters {
-  /** Comma-separated. */
+  // comma-separated
   action?: string;
   entityType?: AuditEntityType;
   entityId?: string;

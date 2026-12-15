@@ -20,7 +20,7 @@ export interface LedgerRow {
   narration: string;
   debit: string;
   credit: string;
-  /** A foreign party's row in the party's currency. */
+  // a foreign party's row in the party's currency
   foreign?: ForeignAmount | null;
   isReversal: boolean;
   balance: Balance;
@@ -29,7 +29,7 @@ export interface LedgerRow {
 export interface LedgerStatement {
   period: { from: CalendarDate | null; to: CalendarDate | null };
   opening: Balance;
-  /** Over the whole range, not just the page. */
+  // over the whole range, not just the page
   totals: { debit: string; credit: string };
   closing: Balance;
   rows: LedgerRow[];
@@ -48,7 +48,7 @@ export interface PartyLedger extends LedgerStatement {
     isActive: boolean;
   };
   baseCurrency: string;
-  /** Foreign parties: the closing balance in their currency. */
+  // foreign parties: the closing balance in their currency
   foreignClosing: (Balance & { currency: string }) | null;
 }
 

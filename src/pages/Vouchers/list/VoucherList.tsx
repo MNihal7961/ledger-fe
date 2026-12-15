@@ -48,7 +48,6 @@ import type {
   BulkPostResult,
   PaymentStatus,
   VoucherListItem,
-  VoucherSortField,
   VoucherStatus,
 } from "../../../interface/voucher.ts";
 import {
@@ -83,8 +82,7 @@ const PAYMENT_OPTIONS: { value: PaymentStatus; label: string }[] = [
   { value: "paid", label: "Paid" },
 ];
 
-// The list owns these keys in the address; others (the new-voucher drawer's
-// `new`) are left as they are.
+// the list owns these address keys, others (like the drawer's `new`) are left alone
 const LIST_KEYS = [
   "q",
   "type",
@@ -105,10 +103,7 @@ const LIST_KEYS = [
 const voucherHref = (voucher: { type: VoucherListItem["type"]; id: string }) =>
   `${voucherType(voucher.type).path}/${voucher.id}`;
 
-/**
- * An amount filter that's applied when you leave the box or press Enter. Give it
- * `key={value}` so it starts again from the address when that changes.
- */
+// applied on blur or Enter; give it `key={value}` so it resets when the address changes
 const AmountInput: FC<{
   value: string | null;
   placeholder: string;
@@ -136,7 +131,7 @@ const AmountInput: FC<{
   );
 };
 
-/** Anyone, me, or, for people who may see users, any user. */
+// only people who may see users can pick someone other than themselves
 const CreatedBySelect: FC<{
   value: string | null;
   onChange: (value: string | null) => void;
@@ -158,7 +153,7 @@ const CreatedBySelect: FC<{
   );
 };
 
-// Only mounted for people with user.view: the users list needs it.
+// mounted only for people with user.view, the users list needs it
 const AllUsersSelect: FC<{
   value: string | null;
   onChange: (value: string | null) => void;
@@ -184,14 +179,11 @@ const AllUsersSelect: FC<{
 };
 
 interface VoucherListProps {
-  /** A type's own page lists only that type. */
+  // set on a type's own page, which lists only that type
   type?: VoucherTypeInfo;
 }
 
-/**
- * The voucher console: search, filters, sorting and server-side paging, all kept
- * in the address. Drafts can be picked and posted together.
- */
+// search, filters, sorting and server-side paging are all kept in the address
 const VoucherList: FC<VoucherListProps> = ({ type }) => {
   const can = usePermission();
   const confirm = useConfirmDialog();
@@ -209,14 +201,14 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
       return next;
     });
 
-  // The search box updates the address once typing pauses.
+  // the search box updates the address once typing pauses
   const [searchText, setSearchText] = useState(search.search);
   const debouncedSearch = useDebouncedValue(searchText.trim(), 400);
   useEffect(() => {
     if (debouncedSearch !== search.search.trim()) {
       update({ search: debouncedSearch });
     }
-    // Only typing should trigger this, not every address change.
+    // only typing should trigger this, not every address change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch]);
 
@@ -229,7 +221,7 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
       search.amountMax,
     ),
   );
-  // Maker–checker: the drafts someone else made, for this user to approve.
+  // maker–checker: drafts someone else made, for this user to approve
   const approvals = makerChecker && can("voucher.post");
   const awaiting = approvals && search.awaitingApproval;
   const listParams = toListParams(
@@ -271,7 +263,7 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
     ];
   }, [partyKind, customers.data, suppliers.data]);
 
-  // Payment status means something only for sales and purchase invoices.
+  // payment status only means something for sales and purchase invoices
   const invoiceTypes = type ? [type.code] : search.types;
   const paymentApplies =
     invoiceTypes.length > 0 &&
@@ -292,7 +284,6 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
     Boolean(search.dateFrom || search.dateTo) ||
     moreCount > 0;
 
-  // ---- Bulk posting ----
   const canPost = can("voucher.post");
   const bulkPost = useBulkPostMutation();
   const [picked, setPicked] = useState<string[]>([]);
@@ -302,7 +293,7 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
   } | null>(null);
   const rows = list.data?.vouchers;
   const draftsOnPage = (rows ?? []).filter((row) => row.status === "draft");
-  // Only drafts still on this page count, so a refetch or a new page drops the rest.
+  // only drafts still on this page count, so a refetch or a new page drops the rest
   const selected = picked.filter((id) =>
     draftsOnPage.some((row) => row.id === id),
   );
@@ -332,20 +323,10 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
     });
   };
 
-  const sortOrder = (key: VoucherSortField) =>
-    search.sortBy === key
-      ? search.order === "asc"
-        ? ("ascend" as const)
-        : ("descend" as const)
-      : null;
-
   const columns: TableColumnsType<VoucherListItem> = [
     {
       title: "Number",
       key: "number",
-      sorter: true,
-      sortOrder: sortOrder("number"),
-      sortDirections: ["descend", "ascend"],
       render: (_, voucher) => (
         <div className="list-cell-main voucher-list-number">
           <Link to={voucherHref(voucher)} className="voucher-list-link">
@@ -369,9 +350,6 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
       title: "Date",
       key: "date",
       responsive: ["sm"],
-      sorter: true,
-      sortOrder: sortOrder("date"),
-      sortDirections: ["descend", "ascend"],
       render: (_, voucher) => (
         <Typography.Text className="voucher-list-date">
           {formatCalendarDate(voucher.date)}
@@ -407,9 +385,6 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
       title: "Total",
       key: "total",
       align: "right",
-      sorter: true,
-      sortOrder: sortOrder("total"),
-      sortDirections: ["descend", "ascend"],
       render: (_, voucher) => (
         <div className="voucher-list-total">
           <Typography.Text
@@ -458,25 +433,9 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
     },
   ];
 
-  const onTableChange: TableProps<VoucherListItem>["onChange"] = (
-    pagination,
-    _filters,
-    sorter,
-    extra,
-  ) => {
-    if (extra.action === "paginate") {
-      update({ page: pagination.current ?? 1 });
-      return;
-    }
-    if (extra.action === "sort" && !Array.isArray(sorter)) {
-      const key = sorter.columnKey as VoucherSortField | undefined;
-      update(
-        sorter.order && key
-          ? { sortBy: key, order: sorter.order === "ascend" ? "asc" : "desc" }
-          : { sortBy: "date", order: "desc" },
-      );
-    }
-  };
+  // columns don't sort or filter, the list keeps its order (newest date first)
+  const onTableChange: TableProps<VoucherListItem>["onChange"] = (pagination) =>
+    update({ page: pagination.current ?? 1 });
 
   const range: [Dayjs | null, Dayjs | null] = [
     search.dateFrom ? toDayjs(search.dateFrom) : null,

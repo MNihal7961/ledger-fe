@@ -10,8 +10,7 @@ import { isCalendarDate } from "./calendarDate.ts";
 import { isValidAmount, normalizeAmount } from "./money.ts";
 import { toMinor } from "./voucherMath.ts";
 
-// The voucher list's filters, kept in the address so a filtered list can be
-// bookmarked and Back returns to it. Pure: no React.
+// filters kept in the address so a filtered list can be bookmarked and Back returns to it
 
 export interface VoucherListSearch {
   search: string;
@@ -27,7 +26,7 @@ export interface VoucherListSearch {
   sortBy: VoucherSortField;
   order: "asc" | "desc";
   page: number;
-  /** Maker–checker: only drafts the current user may post. */
+  // maker–checker: only drafts the current user may post
   awaitingApproval: boolean;
 }
 
@@ -74,7 +73,7 @@ const listOf = <T extends string>(
 const amount = (value: string | null) =>
   value && isValidAmount(value) ? value : null;
 
-/** What the address asks for; anything the server would refuse is dropped. */
+// anything the server would refuse is dropped
 export const readVoucherListSearch = (
   params: URLSearchParams,
 ): VoucherListSearch => {
@@ -109,7 +108,7 @@ export const readVoucherListSearch = (
   };
 };
 
-/** The address for a set of filters; leaves out whatever is at its default. */
+// leaves out whatever is at its default
 export const voucherListSearch = (search: VoucherListSearch): string => {
   const params = new URLSearchParams();
   const set = (key: string, value: string | null) => {
@@ -132,7 +131,7 @@ export const voucherListSearch = (search: VoucherListSearch): string => {
   return params.toString();
 };
 
-/** The API query. A type's own page lists that type only, whatever the address says. */
+// a type's own page lists that type only, whatever the address says
 export const toListParams = (
   search: VoucherListSearch,
   limit: number,

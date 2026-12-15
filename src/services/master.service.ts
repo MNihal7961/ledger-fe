@@ -21,118 +21,106 @@ import type {
 } from "../interface/master.ts";
 import { apiClient } from "./api/apiClient.ts";
 
-// Masters belong to the company of the active branch: apiClient sends X-Branch-Id
-// and the server picks the company from it.
+// masters belong to the active branch's company: the server picks it from X-Branch-Id
+class MasterService {
+  async listAccounts(params: ListParams = {}) {
+    const response = await apiClient.get<AccountsResponse>("/accounts", {
+      params,
+    });
+    return response.data.accounts;
+  }
 
-// ---- Chart of accounts ----
+  async createAccount(input: CreateAccountRequest) {
+    const response = await apiClient.post<Account>("/accounts", input, {
+      successMessage: "Account created",
+    });
+    return response.data;
+  }
 
-export const listAccounts = async (
-  params: ListParams = {},
-): Promise<Account[]> => {
-  const { data } = await apiClient.get<AccountsResponse>("/accounts", {
-    params,
-  });
-  return data.accounts;
-};
+  async updateAccount(
+    id: string,
+    input: UpdateAccountRequest,
+    successMessage = "Account updated",
+  ) {
+    const response = await apiClient.patch<Account>(`/accounts/${id}`, input, {
+      successMessage,
+    });
+    return response.data;
+  }
 
-export const createAccount = async (
-  input: CreateAccountRequest,
-): Promise<Account> => {
-  const { data } = await apiClient.post<Account>("/accounts", input, {
-    successMessage: "Account created",
-  });
-  return data;
-};
+  async listTaxes(params: ListParams = {}) {
+    const response = await apiClient.get<TaxesResponse>("/taxes", { params });
+    return response.data.taxes;
+  }
 
-export const updateAccount = async (
-  id: string,
-  input: UpdateAccountRequest,
-  successMessage = "Account updated",
-): Promise<Account> => {
-  const { data } = await apiClient.patch<Account>(`/accounts/${id}`, input, {
-    successMessage,
-  });
-  return data;
-};
+  async createTax(input: CreateTaxRequest) {
+    const response = await apiClient.post<Tax>("/taxes", input, {
+      successMessage: "Tax created",
+    });
+    return response.data;
+  }
 
-// ---- Taxes ----
+  async updateTax(
+    id: string,
+    input: UpdateTaxRequest,
+    successMessage = "Tax updated",
+  ) {
+    const response = await apiClient.patch<Tax>(`/taxes/${id}`, input, {
+      successMessage,
+    });
+    return response.data;
+  }
 
-export const listTaxes = async (params: ListParams = {}): Promise<Tax[]> => {
-  const { data } = await apiClient.get<TaxesResponse>("/taxes", { params });
-  return data.taxes;
-};
+  async listParties(params: ListPartiesParams) {
+    const response = await apiClient.get<PartiesResponse>("/parties", {
+      params,
+    });
+    return response.data;
+  }
 
-export const createTax = async (input: CreateTaxRequest): Promise<Tax> => {
-  const { data } = await apiClient.post<Tax>("/taxes", input, {
-    successMessage: "Tax created",
-  });
-  return data;
-};
+  async createParty(input: CreatePartyRequest) {
+    const response = await apiClient.post<Party>("/parties", input, {
+      successMessage:
+        input.type === "customer" ? "Customer created" : "Supplier created",
+    });
+    return response.data;
+  }
 
-export const updateTax = async (
-  id: string,
-  input: UpdateTaxRequest,
-  successMessage = "Tax updated",
-): Promise<Tax> => {
-  const { data } = await apiClient.patch<Tax>(`/taxes/${id}`, input, {
-    successMessage,
-  });
-  return data;
-};
+  async updateParty(
+    id: string,
+    input: UpdatePartyRequest,
+    successMessage = "Details updated",
+  ) {
+    const response = await apiClient.patch<Party>(`/parties/${id}`, input, {
+      successMessage,
+    });
+    return response.data;
+  }
 
-// ---- Customers and suppliers ----
+  async listItems(params: PagedListParams) {
+    const response = await apiClient.get<ItemsResponse>("/items", { params });
+    return response.data;
+  }
 
-export const listParties = async (
-  params: ListPartiesParams,
-): Promise<PartiesResponse> => {
-  const { data } = await apiClient.get<PartiesResponse>("/parties", { params });
-  return data;
-};
+  async createItem(input: CreateItemRequest) {
+    const response = await apiClient.post<Item>("/items", input, {
+      successMessage: "Item created",
+    });
+    return response.data;
+  }
 
-export const createParty = async (
-  input: CreatePartyRequest,
-): Promise<Party> => {
-  const { data } = await apiClient.post<Party>("/parties", input, {
-    successMessage:
-      input.type === "customer" ? "Customer created" : "Supplier created",
-  });
-  return data;
-};
+  async updateItem(
+    id: string,
+    input: UpdateItemRequest,
+    successMessage = "Item updated",
+  ) {
+    const response = await apiClient.patch<Item>(`/items/${id}`, input, {
+      successMessage,
+    });
+    return response.data;
+  }
+}
 
-export const updateParty = async (
-  id: string,
-  input: UpdatePartyRequest,
-  successMessage = "Details updated",
-): Promise<Party> => {
-  const { data } = await apiClient.patch<Party>(`/parties/${id}`, input, {
-    successMessage,
-  });
-  return data;
-};
+const masterService = new MasterService();
 
-// ---- Items ----
-
-export const listItems = async (
-  params: PagedListParams,
-): Promise<ItemsResponse> => {
-  const { data } = await apiClient.get<ItemsResponse>("/items", { params });
-  return data;
-};
-
-export const createItem = async (input: CreateItemRequest): Promise<Item> => {
-  const { data } = await apiClient.post<Item>("/items", input, {
-    successMessage: "Item created",
-  });
-  return data;
-};
-
-export const updateItem = async (
-  id: string,
-  input: UpdateItemRequest,
-  successMessage = "Item updated",
-): Promise<Item> => {
-  const { data } = await apiClient.patch<Item>(`/items/${id}`, input, {
-    successMessage,
-  });
-  return data;
-};
+export default masterService;

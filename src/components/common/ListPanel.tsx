@@ -4,15 +4,11 @@ import "./ListPanel.scss";
 
 interface ListPanelProps {
   title: string;
-  /** Shown as a pill beside the title once known. */
   count?: number;
-  /** Search box, filters: on the right of the title, under it on phones. */
   filters?: ReactNode;
-  /** Usually an antd Table; the panel draws the frame around it. */
   children: ReactNode;
 }
 
-/** White panel with a toolbar (title, count, filters) above a listing table. */
 const ListPanel: FC<ListPanelProps> = ({ title, count, filters, children }) => (
   <div className="list-panel">
     <div className="list-panel-toolbar">

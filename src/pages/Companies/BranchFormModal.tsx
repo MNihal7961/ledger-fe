@@ -20,7 +20,7 @@ interface BranchFormValues {
 
 const FIELDS = ["name", "code", "phone", "address"] as const;
 
-// Fields that can be edited after creation (the code is in voucher numbers).
+// fields editable after creation, the code can't change since it's in voucher numbers
 const EDITABLE = ["name", "phone", "address"] as const;
 
 const EMPTY: BranchFormValues = { name: "", code: "", phone: "", address: "" };
@@ -31,14 +31,12 @@ interface BranchFormModalProps {
   open: boolean;
   companyId: string;
   companyName: string;
-  /** The company's base currency: every branch keeps its books in it. */
+  // every branch keeps its books in the company's base currency
   companyCurrency: string;
-  /** The branch to edit; leave out to create one. */
   branch?: Branch | null;
   onClose: () => void;
 }
 
-/** Add a branch to a company, or edit one's name and contact details. */
 const BranchFormModal: FC<BranchFormModalProps> = ({
   open,
   companyId,
@@ -135,8 +133,7 @@ const BranchFormModal: FC<BranchFormModalProps> = ({
             <Input placeholder="DXB" maxLength={5} disabled={!!branch} />
           </Form.Item>
 
-          {/* Not a branch field: shown so the currency is clear while setting one up.
-              The API keeps one base currency per company. */}
+          {/* not a branch field, the API keeps one base currency per company */}
           <Form.Item
             label="Currency"
             extra="Comes from the company. All its branches use the same base currency."

@@ -1,8 +1,5 @@
-// Voucher maths for live totals, mirroring the server (ledger-be posting.service.ts):
-// every value is an exact integer (fils for money, thousandths for quantities,
-// hundredths for percentages) held in a BigInt, and each line value is rounded
-// half-up to 1 fil. No floats are added or multiplied. The server recalculates
-// everything on save; this only lets the form show totals as you type.
+// mirrors ledger-be posting.service.ts: exact BigInt integers (fils, thousandths of qty,
+// hundredths of %), each line rounded half-up to 1 fil; the server recalculates on save
 
 const MONEY = /^(\d{1,13})(?:\.(\d{1,2}))?$/;
 const SIGNED_MONEY = /^(-?)(\d{1,13})(?:\.(\d{1,2}))?$/;
@@ -11,14 +8,14 @@ const PERCENT = /^(\d{1,3})(?:\.(\d{1,2}))?$/;
 
 const clean = (value: string) => value.replace(/[\s,]/g, "");
 
-/** "1,250.5" → 125050n fils; null for anything the API would reject. */
+// "1,250.5" → 125050n fils; null for anything the API would reject
 export const toMinor = (value: string): bigint | null => {
   const match = MONEY.exec(clean(value));
   if (!match) return null;
   return BigInt(match[1]) * 100n + BigInt((match[2] ?? "").padEnd(2, "0"));
 };
 
-/** Like toMinor, but allows a minus sign (round off). */
+// like toMinor, but allows a minus sign (round off)
 export const toSignedMinor = (value: string): bigint | null => {
   const match = SIGNED_MONEY.exec(clean(value));
   if (!match) return null;
@@ -27,14 +24,14 @@ export const toSignedMinor = (value: string): bigint | null => {
   return match[1] ? -minor : minor;
 };
 
-/** 125050n → "1250.50", the API's format. */
+// 125050n → "1250.50", the API's format
 export const fromMinor = (minor: bigint): string => {
   const sign = minor < 0n ? "-" : "";
   const abs = minor < 0n ? -minor : minor;
   return `${sign}${abs / 100n}.${String(abs % 100n).padStart(2, "0")}`;
 };
 
-/** "2.5" → 2500n thousandths; above 0, up to 3 decimals. */
+// "2.5" → 2500n thousandths; above 0, up to 3 decimals
 const toThousandths = (value: string): bigint | null => {
   const match = QUANTITY.exec(clean(value));
   if (!match) return null;
@@ -43,7 +40,7 @@ const toThousandths = (value: string): bigint | null => {
   return qty > 0n ? qty : null;
 };
 
-/** "5.25" → 525n hundredths; 0 to 100, up to 2 decimals. */
+// "5.25" → 525n hundredths; 0 to 100, up to 2 decimals
 const toHundredths = (value: string): bigint | null => {
   const match = PERCENT.exec(clean(value));
   if (!match) return null;
@@ -52,7 +49,7 @@ const toHundredths = (value: string): bigint | null => {
   return percent <= 10_000n ? percent : null;
 };
 
-/** numerator ÷ denominator, rounded half-up (values here are never negative). */
+// rounded half-up (values here are never negative)
 const roundDivHalfUp = (numerator: bigint, denominator: bigint) =>
   (numerator * 2n + denominator) / (denominator * 2n);
 
@@ -71,10 +68,8 @@ export interface LineAmounts {
   total: bigint;
 }
 
-/**
- * amount = qty × rate, discount = amount × % ÷ 100, net = amount − discount,
- * VAT = net × % ÷ 100, total = net + VAT. Null until every value is valid.
- */
+// amount = qty × rate, discount = amount × % ÷ 100, net = amount − discount,
+// VAT = net × % ÷ 100, total = net + VAT; null until every value is valid
 export const calculateLine = ({
   qty,
   rate,
@@ -98,7 +93,7 @@ export interface VoucherTotals extends LineAmounts {
   roundOff: bigint;
 }
 
-/** Totals are the sum of the already-rounded lines, plus the round off. */
+// sum of the already-rounded lines, plus the round off
 export const sumLines = (
   lines: LineAmounts[],
   roundOff: bigint,
@@ -118,11 +113,11 @@ export const sumLines = (
 export interface JournalSums {
   debit: bigint;
   credit: bigint;
-  /** debit − credit: 0 when balanced. */
+  // debit − credit, 0 when balanced
   difference: bigint;
 }
 
-/** Sums a journal's sides, skipping cells that aren't amounts yet. */
+// skips cells that aren't amounts yet
 export const sumJournal = (
   entries: { debit?: string; credit?: string }[],
 ): JournalSums => {

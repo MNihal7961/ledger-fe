@@ -16,10 +16,12 @@
 }
 
 // Colours and weight come from antd Typography; only spacing and size here.
-.auth-form-title {
+.auth-form .auth-form-title {
   margin: 0 0 8px;
-  font-size: 26px;
-  line-height: 1.3;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .auth-form-subtitle {
