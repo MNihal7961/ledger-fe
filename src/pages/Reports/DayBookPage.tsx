@@ -27,6 +27,7 @@ import { useBranch } from "../../context/branch/useBranch.ts";
 import { usePermission } from "../../hooks/usePermission.ts";
 import { useRangePresets } from "../../hooks/useRangePresets.ts";
 import type { DayBookVoucher } from "../../interface/report.ts";
+import { scrollPageToTop } from "../../utils/scroll.ts";
 import {
   formatCalendarDate,
   fromDayjs,
@@ -204,7 +205,10 @@ const DayBookPage: FC = () => {
                 pageSize={PAGE_SIZE}
                 total={data.pagination.total}
                 showSizeChanger={false}
-                onChange={(page) => update({ page })}
+                onChange={(page) => {
+                  update({ page });
+                  scrollPageToTop();
+                }}
                 showTotal={(count, [from, to]) =>
                   `${from}–${to} of ${count} vouchers`
                 }

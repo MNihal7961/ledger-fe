@@ -42,6 +42,7 @@ import type {
   UserStatus,
 } from "../../interface/user.ts";
 import { formatDateTime, getInitials } from "../../utils/format.ts";
+import { scrollPageToTop } from "../../utils/scroll.ts";
 import UserFormModal from "./UserFormModal.tsx";
 import UserRolesModal from "./UserRolesModal.tsx";
 import "./UsersPage.scss";
@@ -396,7 +397,10 @@ const UsersPage: FC = () => {
               total,
               showSizeChanger: false,
               hideOnSinglePage: true,
-              onChange: setPage,
+              onChange: (next) => {
+                setPage(next);
+                scrollPageToTop();
+              },
               showTotal: (count, [from, to]) => `${from}–${to} of ${count}`,
             }}
             locale={{

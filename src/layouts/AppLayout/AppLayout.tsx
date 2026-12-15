@@ -29,6 +29,7 @@ import { useConfirmLogoutAll } from "../../hooks/useConfirmLogoutAll.tsx";
 import { PATHS } from "../../routes/paths.ts";
 import { getInitials } from "../../utils/format.ts";
 import { navTrail } from "../../utils/navTrail.ts";
+import { PAGE_SCROLL_ID } from "../../utils/scroll.ts";
 import { useBranch } from "../../context/branch/useBranch.ts";
 import BranchSwitcher from "./BranchSwitcher.tsx";
 import CommandPalette from "./CommandPalette.tsx";
@@ -235,7 +236,11 @@ const AppLayout: FC = () => {
         </Layout.Header>
 
         {/* the only scrolling area */}
-        <Layout.Content ref={contentRef} className="app-layout-content">
+        <Layout.Content
+          ref={contentRef}
+          id={PAGE_SCROLL_ID}
+          className="app-layout-content"
+        >
           <div className="app-layout-page">
             <Outlet />
           </div>

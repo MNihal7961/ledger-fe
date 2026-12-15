@@ -27,6 +27,7 @@ import { useListControls } from "../../hooks/useListControls.ts";
 import { usePermission } from "../../hooks/usePermission.ts";
 import type { Item } from "../../interface/master.ts";
 import { formatAmount } from "../../utils/money.ts";
+import { scrollPageToTop } from "../../utils/scroll.ts";
 import ItemFormModal from "./ItemFormModal.tsx";
 import "./Masters.scss";
 
@@ -194,7 +195,10 @@ const ItemsPage: FC = () => {
               total,
               showSizeChanger: false,
               hideOnSinglePage: true,
-              onChange: list.setPage,
+              onChange: (next) => {
+                list.setPage(next);
+                scrollPageToTop();
+              },
               showTotal: (count, [from, to]) => `${from}–${to} of ${count}`,
             }}
             locale={{

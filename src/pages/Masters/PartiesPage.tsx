@@ -28,6 +28,7 @@ import { useListControls } from "../../hooks/useListControls.ts";
 import { usePermission } from "../../hooks/usePermission.ts";
 import type { Party, PartyType } from "../../interface/master.ts";
 import { formatAmount } from "../../utils/money.ts";
+import { scrollPageToTop } from "../../utils/scroll.ts";
 import PartyFormModal from "./PartyFormModal.tsx";
 import "./Masters.scss";
 
@@ -225,7 +226,10 @@ const PartiesPage: FC<{ type: PartyType }> = ({ type }) => {
               total,
               showSizeChanger: false,
               hideOnSinglePage: true,
-              onChange: list.setPage,
+              onChange: (next) => {
+                list.setPage(next);
+                scrollPageToTop();
+              },
               showTotal: (count, [from, to]) => `${from}–${to} of ${count}`,
             }}
             locale={{

@@ -65,6 +65,7 @@ import {
   type VoucherListSearch,
 } from "../../../utils/voucherList.ts";
 import { PARTY_TYPE } from "../form/voucherForm.ts";
+import { scrollPageToTop } from "../../../utils/scroll.ts";
 import "../../../components/common/ListPanel.scss";
 import "./VoucherList.scss";
 
@@ -434,8 +435,12 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
   ];
 
   // columns don't sort or filter, the list keeps its order (newest date first)
-  const onTableChange: TableProps<VoucherListItem>["onChange"] = (pagination) =>
+  const onTableChange: TableProps<VoucherListItem>["onChange"] = (
+    pagination,
+  ) => {
     update({ page: pagination.current ?? 1 });
+    scrollPageToTop();
+  };
 
   const range: [Dayjs | null, Dayjs | null] = [
     search.dateFrom ? toDayjs(search.dateFrom) : null,

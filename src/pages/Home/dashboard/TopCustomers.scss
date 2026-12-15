@@ -1,7 +1,14 @@
+// the list on top, the combined total pinned to the bottom of the card
+.top-customers-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+}
+
 .top-customers {
   display: flex;
   flex-direction: column;
-  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -9,8 +16,48 @@
 
 .top-customers-row {
   display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+
+  & + & {
+    border-top: 1px dashed var(--color-border);
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
+}
+
+// rank number, the leader in the brand blue
+.top-customers-rank {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+  background: var(--color-canvas);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.top-customers-rank-first {
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+  box-shadow: inset 0 0 0 1px rgb(37 99 235 / 0.2);
+}
+
+.top-customers-main {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .top-customers-label {
@@ -22,25 +69,46 @@
 }
 
 .top-customers-name {
+  // long names wrap to a second line before they are cut short
+  display: -webkit-box;
+  min-width: 0;
   overflow: hidden;
   color: var(--color-foreground);
   font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 
   &:hover {
     color: var(--color-primary);
   }
 }
 
-.top-customers .top-customers-amount {
+.top-customers-panel .top-customers-amount {
   flex-shrink: 0;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
-// Thin bars on a light track: the bar grows from the left, rounded at its end.
+// party code, then the bar in the space left
+.top-customers-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.top-customers-panel .top-customers-code {
+  flex-shrink: 0;
+  min-width: 36px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+// thin bar on a light track, growing from the left
 .top-customers-track {
-  height: 8px;
+  flex: 1;
+  height: 6px;
   border-radius: 999px;
   background: var(--color-canvas);
   box-shadow: inset 0 0 0 1px var(--color-border);
@@ -49,6 +117,24 @@
 .top-customers-bar {
   height: 100%;
   border-radius: 999px;
+}
+
+.top-customers-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  background: var(--color-canvas);
+}
+
+.top-customers-total-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
 }
 
 .top-customers-empty {
