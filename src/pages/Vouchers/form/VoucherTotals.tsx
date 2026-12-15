@@ -1,6 +1,7 @@
 import { Form, Input, Typography, type FormInstance } from "antd";
 import type { FC } from "react";
 import type { Tax } from "../../../interface/master.ts";
+import { toBaseMinor } from "../../../utils/currency.ts";
 import { formatAmount } from "../../../utils/money.ts";
 import {
   calculateLine,
@@ -24,7 +25,9 @@ const money = (minor: bigint) => formatAmount(fromMinor(minor));
 const VoucherTotals: FC<{
   form: FormInstance<VoucherFormValues>;
   taxes: Tax[];
-}> = ({ form, taxes }) => {
+  /** A foreign party's voucher: totals are in its currency, shown in the base too. */
+  foreign?: { currency: string; baseCurrency: string; rate: string };
+}> = ({ form, taxes, foreign }) => {
   const lines: LineFormValues[] = Form.useWatch("lines", form) ?? [];
   const roundOffText: string = Form.useWatch("roundOff", form) ?? "";
   const rateOf = new Map(taxes.map((tax) => [tax.id, String(tax.rate)]));
@@ -47,6 +50,7 @@ const VoucherTotals: FC<{
       : 0n;
   const totals = sumLines(ready, roundOff);
   const incomplete = calculated.length - ready.length;
+  const baseTotal = foreign ? toBaseMinor(totals.total, foreign.rate) : null;
 
   return (
     <div className="voucher-totals">
@@ -98,7 +102,9 @@ const VoucherTotals: FC<{
         </Form.Item>
       </div>
       <div className="voucher-totals-row voucher-totals-total">
-        <Typography.Text strong>Total</Typography.Text>
+        <Typography.Text strong>
+          {foreign ? `Total (${foreign.currency})` : "Total"}
+        </Typography.Text>
         <Typography.Text
           strong
           className="voucher-totals-value"
@@ -107,6 +113,21 @@ const VoucherTotals: FC<{
           {money(totals.total)}
         </Typography.Text>
       </div>
+      {foreign && (
+        <div className="voucher-totals-row voucher-totals-base">
+          <Typography.Text type="secondary">
+            In {foreign.baseCurrency}
+            {baseTotal !== null ? ` at ${foreign.rate.trim()}` : ""}
+          </Typography.Text>
+          <Typography.Text
+            type="secondary"
+            className="voucher-totals-value"
+            data-testid="voucher-base-total"
+          >
+            {baseTotal !== null ? money(baseTotal) : "Enter the rate"}
+          </Typography.Text>
+        </div>
+      )}
       {incomplete > 0 && (
         <Typography.Text type="secondary" className="voucher-totals-note">
           {incomplete === 1

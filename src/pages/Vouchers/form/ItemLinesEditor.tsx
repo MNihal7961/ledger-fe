@@ -10,6 +10,7 @@ import {
 } from "antd";
 import { useMemo, type FC } from "react";
 import type { Item, Tax } from "../../../interface/master.ts";
+import { foreignPrice } from "../../../utils/currency.ts";
 import { formatAmount, isValidAmount } from "../../../utils/money.ts";
 import { calculateLine, fromMinor } from "../../../utils/voucherMath.ts";
 import {
@@ -24,6 +25,10 @@ interface ItemLinesEditorProps {
   form: FormInstance<VoucherFormValues>;
   items: Item[];
   taxes: Tax[];
+  /** A foreign party's currency: rates are typed in it. */
+  currency?: string;
+  /** With currency: the voucher's rate, to turn item prices into that currency. */
+  exchangeRate?: string;
   loading: boolean;
   disabled: boolean;
 }
@@ -38,6 +43,8 @@ const ItemLinesEditor: FC<ItemLinesEditorProps> = ({
   form,
   items,
   taxes,
+  currency,
+  exchangeRate,
   loading,
   disabled,
 }) => {
@@ -61,13 +68,20 @@ const ItemLinesEditor: FC<ItemLinesEditorProps> = ({
       .filter((tax) => tax.isActive || tax.id === current)
       .map((tax) => ({ value: tax.id, label: `${tax.name}` }));
 
-  // Picking an item fills in its price and VAT; they can still be changed.
+  // Picking an item fills in its price and VAT; they can still be changed. Prices
+  // are in the base currency: a foreign party's line gets the price at the rate,
+  // or stays empty (the server converts it) until there is a rate.
   const handleItemChange = (index: number, itemId: string) => {
     const item = itemById.get(itemId);
     if (!item) return;
     const tax =
       item.tax && taxById.get(item.tax.id)?.isActive ? item.tax.id : undefined;
-    form.setFieldValue(["lines", index, "rate"], item.price);
+    form.setFieldValue(
+      ["lines", index, "rate"],
+      currency
+        ? (foreignPrice(item.price, exchangeRate ?? "") ?? "")
+        : item.price,
+    );
     form.setFieldValue(
       ["lines", index, "taxId"],
       tax ?? taxes.find((t) => t.isActive)?.id,
@@ -94,7 +108,9 @@ const ItemLinesEditor: FC<ItemLinesEditorProps> = ({
           >
             <Typography.Text type="secondary">Item</Typography.Text>
             <Typography.Text type="secondary">Qty</Typography.Text>
-            <Typography.Text type="secondary">Rate</Typography.Text>
+            <Typography.Text type="secondary">
+              {currency ? `Rate (${currency})` : "Rate"}
+            </Typography.Text>
             <Typography.Text type="secondary">Disc %</Typography.Text>
             <Typography.Text type="secondary">VAT</Typography.Text>
             <Typography.Text type="secondary" className="voucher-lines-num">

@@ -26,6 +26,17 @@ const voucher = (patch: Partial<Voucher>): Voucher => ({
     roundOff: "0.00",
     total: "0.00",
   },
+  currency: "AED",
+  exchangeRate: "1",
+  baseTotals: {
+    amount: "0.00",
+    discount: "0.00",
+    net: "0.00",
+    vat: "0.00",
+    roundOff: "0.00",
+    total: "0.00",
+  },
+  exchangeDifference: "0.00",
   settlement: null,
   ledger: { rows: [], totalDebit: "0.00", totalCredit: "0.00" },
   cancellation: null,
@@ -60,6 +71,8 @@ describe("fromVoucher: a saved voucher back in the form", () => {
             net: "1192.25",
             vat: "59.61",
             total: "1251.86",
+            baseNet: "1192.25",
+            baseVat: "59.61",
           },
           {
             itemId: "i2",
@@ -77,6 +90,8 @@ describe("fromVoucher: a saved voucher back in the form", () => {
             net: "249.98",
             vat: "12.50",
             total: "262.48",
+            baseNet: "249.98",
+            baseVat: "12.50",
           },
         ],
         totals: {
@@ -138,6 +153,7 @@ describe("fromVoucher: a saved voucher back in the form", () => {
             invoiceId: "si1",
             invoiceNumber: "DXB-SI-2026-00001",
             amount: "600.00",
+            exchangeRate: "1",
           },
         ],
         totals: {
@@ -208,6 +224,7 @@ describe("fromVoucher: a saved voucher back in the form", () => {
             invoiceId: "si1",
             invoiceNumber: "DXB-SI-2026-00001",
             amount: "600.00",
+            exchangeRate: "1",
           },
         ],
         totals: {
@@ -280,6 +297,25 @@ describe("allocations", () => {
         { invoiceId: "d", amount: "1,000" },
       ]),
       100030n,
+    );
+  });
+});
+
+describe("fromVoucher: foreign-currency vouchers", () => {
+  it("keeps the rate when the voucher is in another currency than the base", () => {
+    const values = fromVoucher(
+      voucher({ currency: "USD", exchangeRate: "3.6725" }),
+      "AED",
+    );
+    assert.equal(values.exchangeRate, "3.6725");
+  });
+
+  it("leaves the rate empty for a base-currency voucher", () => {
+    assert.equal(fromVoucher(voucher({}), "AED").exchangeRate, "");
+    assert.equal(
+      fromVoucher(voucher({ currency: null, exchangeRate: "1" }), "AED")
+        .exchangeRate,
+      "",
     );
   });
 });

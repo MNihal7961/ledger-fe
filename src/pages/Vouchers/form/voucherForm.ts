@@ -11,6 +11,7 @@ import type {
   VoucherType,
 } from "../../../interface/voucher.ts";
 import { fromDayjs } from "../../../utils/calendarDate.ts";
+import { isForeign, isValidRate } from "../../../utils/currency.ts";
 import {
   fromMinor,
   sumJournal,
@@ -45,6 +46,8 @@ export interface AllocationFormValues {
 export interface VoucherFormValues {
   date: Dayjs;
   partyId?: string;
+  /** Foreign-currency parties: base units for 1 foreign unit. */
+  exchangeRate: string;
   reference: string;
   narration: string;
   // Item vouchers
@@ -95,6 +98,7 @@ export const initialValues = (
   defaults: { cashBankAccountId?: string } = {},
 ): VoucherFormValues => ({
   date: dayjs(),
+  exchangeRate: "",
   reference: "",
   narration: "",
   lines: kindOf(type) === "item" ? [emptyLine()] : [],
@@ -108,10 +112,16 @@ export const initialValues = (
 const blankIfZero = (amount: string) => (/[1-9]/.test(amount) ? amount : "");
 
 /** A saved voucher as form values, to edit it. */
-export const fromVoucher = (voucher: Voucher): VoucherFormValues => ({
+export const fromVoucher = (
+  voucher: Voucher,
+  baseCurrency = "",
+): VoucherFormValues => ({
   ...initialValues(voucher.type),
   date: dayjs(voucher.date),
   partyId: voucher.party?.id,
+  exchangeRate: isForeign(voucher.currency, baseCurrency)
+    ? voucher.exchangeRate
+    : "",
   reference: voucher.reference,
   narration: voucher.narration,
   lines: voucher.lines.map((line) => ({
@@ -237,16 +247,26 @@ interface ToInputOptions {
   preview?: boolean;
   /** Editing: the version of the voucher that was loaded. */
   version?: number;
+  /** The party is in another currency: send the exchange rate. */
+  foreign?: boolean;
 }
 
 /** The API body for the form's current values, or null when a preview can't run yet. */
 export const toVoucherInput = (
   type: VoucherType,
   values: VoucherFormValues,
-  { post = false, preview = false, version }: ToInputOptions = {},
+  {
+    post = false,
+    preview = false,
+    version,
+    foreign = false,
+  }: ToInputOptions = {},
 ): VoucherInput | null => {
   // A form watched before it mounts reports {}: nothing to preview yet.
   if (!values.date) return null;
+  const rate = (values.exchangeRate ?? "").trim();
+  if (foreign && preview && !isValidRate(rate)) return null;
+  const exchange = foreign ? { exchangeRate: rate } : {};
   const header = {
     date: fromDayjs(values.date),
     reference: (values.reference ?? "").trim(),
@@ -266,6 +286,7 @@ export const toVoucherInput = (
         type: type as ItemVoucherType,
         ...header,
         partyId: values.partyId as string,
+        ...exchange,
         lines: lines.map(toLineInput),
         roundOff:
           !roundOff || (preview && !isValidRoundOff(roundOff))
@@ -282,15 +303,18 @@ export const toVoucherInput = (
       ) {
         return null;
       }
-      // Allocations only say which invoices are paid; the ledger is the same
-      // without them, so the preview leaves them out.
-      const allocations = preview ? [] : toAllocationInputs(values.allocations);
+      // In the base currency allocations only say which invoices are paid, so the
+      // preview leaves them out. In a foreign one each invoice clears at its own
+      // rate, which changes the ledger (exchange gain or loss).
+      const allocations =
+        preview && !foreign ? [] : toAllocationInputs(values.allocations);
       return {
         type: type as PaymentVoucherType,
         ...header,
         partyId: values.partyId as string,
         cashBankAccountId: values.cashBankAccountId as string,
         amount: clean(values.amount),
+        ...exchange,
         ...(allocations.length > 0 && { allocations }),
       };
     }

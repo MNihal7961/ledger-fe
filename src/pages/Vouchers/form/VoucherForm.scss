@@ -412,6 +412,19 @@ $form-compact: 959.98px; // item and journal rows become labelled cards
   font-size: 12px;
 }
 
+// A foreign voucher's total in the base currency, under the total.
+.voucher-totals-base {
+  padding-top: 2px;
+  font-size: 13px;
+}
+
+// Under the ledger preview: why a foreign receipt or payment has a gain or loss row.
+.voucher-form-exchange.ant-typography {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
 // ---- Save bar ----
 
 // The drawer's footer: fixed below the scrolling form.
