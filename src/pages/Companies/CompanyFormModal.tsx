@@ -1,5 +1,5 @@
 import { BankOutlined, EditOutlined } from "@ant-design/icons";
-import { Form, Input, Select } from "antd";
+import { Form, Input, Select, Switch, Typography } from "antd";
 import { useEffect, type FC } from "react";
 import FormModal from "../../components/common/FormModal.tsx";
 import { CURRENCIES, currencyLabel } from "../../config/currencies.ts";
@@ -10,6 +10,7 @@ import {
 import type { Company, UpdateCompanyRequest } from "../../interface/company.ts";
 import { ApiError } from "../../services/api/ApiError.ts";
 import { applyFieldErrors, validateForm } from "../../utils/formErrors.ts";
+import "./CompanyFormModal.scss";
 
 interface CompanyFormValues {
   name: string;
@@ -19,6 +20,7 @@ interface CompanyFormValues {
   email: string;
   phone: string;
   address: string;
+  makerChecker: boolean;
 }
 
 const FIELDS = [
@@ -29,6 +31,7 @@ const FIELDS = [
   "email",
   "phone",
   "address",
+  "makerChecker",
 ] as const;
 
 // Fields that can be edited after creation (code and currency can't).
@@ -42,6 +45,7 @@ const EMPTY: CompanyFormValues = {
   email: "",
   phone: "",
   address: "",
+  makerChecker: false,
 };
 
 const toUpperCase = (value?: string) => value?.toUpperCase();
@@ -91,6 +95,9 @@ const CompanyFormModal: FC<CompanyFormModalProps> = ({
         for (const key of EDITABLE) {
           const value = values[key].trim();
           if (value !== company[key]) changes[key] = value;
+        }
+        if (values.makerChecker !== company.makerChecker) {
+          changes.makerChecker = values.makerChecker;
         }
         if (Object.keys(changes).length > 0) {
           await update.mutateAsync({ companyId: company.id, input: changes });
@@ -220,6 +227,22 @@ const CompanyFormModal: FC<CompanyFormModalProps> = ({
               autoComplete="street-address"
             />
           </Form.Item>
+
+          <div className="form-modal-span-full company-form-switch">
+            <Form.Item name="makerChecker" valuePropName="checked" noStyle>
+              <Switch id="company_makerChecker" />
+            </Form.Item>
+            <label
+              htmlFor="company_makerChecker"
+              className="company-form-switch-text"
+            >
+              <Typography.Text strong>Maker–checker approval</Typography.Text>
+              <Typography.Text type="secondary">
+                Vouchers are saved as drafts, and someone other than the person
+                who created or last edited a draft posts it.
+              </Typography.Text>
+            </label>
+          </div>
         </div>
       </Form>
     </FormModal>
