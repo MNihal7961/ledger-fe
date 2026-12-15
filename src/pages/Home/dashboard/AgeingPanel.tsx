@@ -1,6 +1,10 @@
-import { RightOutlined } from "@ant-design/icons";
+import {
+  ArrowDownOutlined,
+  ArrowUpOutlined,
+  RightOutlined,
+} from "@ant-design/icons";
 import { Tooltip, Typography } from "antd";
-import type { FC } from "react";
+import type { FC, ReactNode } from "react";
 import { Link } from "react-router";
 import type { AgeingFigures } from "../../../interface/report.ts";
 import { PATHS } from "../../../routes/paths.ts";
@@ -8,16 +12,16 @@ import { ageingSegments } from "../../../utils/dashboard.ts";
 import { formatAmount } from "../../../utils/money.ts";
 import { toSignedMinor } from "../../../utils/voucherMath.ts";
 import ChartCard from "./ChartCard.tsx";
-import { AGEING_COLORS, AGEING_TEXT } from "./chartTheme.ts";
+import { AGEING_COLORS } from "./chartTheme.ts";
 import "./AgeingPanel.scss";
 
 const BUCKET_INDEX = { "0-30": 0, "31-60": 1, "61-90": 2, "90+": 3 } as const;
 
-// a block prints its share only when "100%" fits inside it with room to spare
-const MIN_LABEL_SHARE = 12;
-
 interface AgeingRowProps {
   title: string;
+  icon: ReactNode;
+  // a home-tone-* colour for the icon tile
+  tone: "blue" | "amber";
   // what a positive balance means, and what a negative one does
   owedLabel: string;
   advanceLabel: string;
@@ -28,6 +32,8 @@ interface AgeingRowProps {
 
 const AgeingRow: FC<AgeingRowProps> = ({
   title,
+  icon,
+  tone,
   owedLabel,
   advanceLabel,
   figures,
@@ -38,27 +44,35 @@ const AgeingRow: FC<AgeingRowProps> = ({
   const balance = toSignedMinor(figures.balance) ?? 0n;
   const advance = balance < 0n;
   const shown = advance ? figures.balance.replace(/^-/, "") : figures.balance;
+  const current = segments.find((s) => s.bucket === "0-30")?.share ?? 0;
+  const caption = advance
+    ? advanceLabel
+    : segments.length > 0
+      ? `${current}% due within 30 days`
+      : owedLabel;
 
   return (
     <div className="ageing-row">
       <div className="ageing-row-head">
-        <div className="ageing-row-heading">
-          <Typography.Text type="secondary" className="ageing-row-title">
-            {title}
-          </Typography.Text>
-          <div className="ageing-row-amount">
-            <Typography.Text strong className="ageing-row-value">
-              {formatAmount(shown)}
-            </Typography.Text>
-            <Typography.Text type="secondary">{currency}</Typography.Text>
-          </div>
-          <Typography.Text type="secondary" className="ageing-row-caption">
-            {advance ? advanceLabel : owedLabel}
-          </Typography.Text>
+        <div className={`ageing-row-icon home-tone-${tone}`} aria-hidden="true">
+          {icon}
         </div>
+        <Typography.Text className="ageing-row-title">{title}</Typography.Text>
         <Link to={link} className="ageing-row-link">
           Ageing <RightOutlined />
         </Link>
+      </div>
+
+      <div className="ageing-row-figure">
+        <div className="ageing-row-amount">
+          <Typography.Text strong className="ageing-row-value">
+            {formatAmount(shown)}
+          </Typography.Text>
+          <Typography.Text type="secondary">{currency}</Typography.Text>
+        </div>
+        <Typography.Text type="secondary" className="ageing-row-caption">
+          {caption}
+        </Typography.Text>
       </div>
 
       {segments.length === 0 ? (
@@ -87,11 +101,8 @@ const AgeingRow: FC<AgeingRowProps> = ({
                     style={{
                       flexGrow: segment.share,
                       background: AGEING_COLORS[index],
-                      color: AGEING_TEXT[index],
                     }}
-                  >
-                    {segment.share >= MIN_LABEL_SHARE && `${segment.share}%`}
-                  </div>
+                  />
                 </Tooltip>
               );
             })}
@@ -106,8 +117,17 @@ const AgeingRow: FC<AgeingRowProps> = ({
                   }}
                   aria-hidden="true"
                 />
-                <Typography.Text type="secondary">
+                <Typography.Text
+                  type="secondary"
+                  className="ageing-legend-label"
+                >
                   {segment.label}
+                </Typography.Text>
+                <Typography.Text
+                  type="secondary"
+                  className="ageing-legend-share"
+                >
+                  {segment.share}%
                 </Typography.Text>
                 <Typography.Text className="ageing-legend-amount">
                   {formatAmount(segment.amount)}
@@ -147,6 +167,8 @@ const AgeingPanel: FC<AgeingPanelProps> = ({
       <div className="ageing-panel">
         <AgeingRow
           title="Customers owe you"
+          icon={<ArrowDownOutlined />}
+          tone="blue"
           owedLabel="Receivables"
           advanceLabel="Customers have paid in advance"
           figures={receivables}
@@ -155,6 +177,8 @@ const AgeingPanel: FC<AgeingPanelProps> = ({
         />
         <AgeingRow
           title="You owe suppliers"
+          icon={<ArrowUpOutlined />}
+          tone="amber"
           owedLabel="Payables"
           advanceLabel="Paid to suppliers in advance"
           figures={payables}
