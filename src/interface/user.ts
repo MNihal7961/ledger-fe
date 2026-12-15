@@ -68,7 +68,3 @@ export interface RoleAssignmentInput {
   branchId: string | null;
   roleId: string;
 }
-
-export interface SetUserRolesRequest {
-  assignments: RoleAssignmentInput[];
-}
