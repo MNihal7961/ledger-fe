@@ -1,4 +1,4 @@
-/** Up to two initials for an avatar: "Asha Rao" → "AR". */
+// "Asha Rao" → "AR"
 export const getInitials = (name: string): string =>
   name
     .split(/\s+/)
@@ -14,10 +14,10 @@ const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
-/** "14 Dec 2026, 13:05" in the browser's locale; "—" when there is no value. */
+// "14 Dec 2026, 13:05" in the browser's locale, "—" when empty
 export const formatDateTime = (iso: string | null | undefined): string =>
   iso ? dateTimeFormat.format(new Date(iso)) : "—";
 
-/** "14 Dec 2026" in the browser's locale; "—" when there is no value. */
+// "14 Dec 2026" in the browser's locale, "—" when empty
 export const formatDate = (iso: string | null | undefined): string =>
   iso ? dateFormat.format(new Date(iso)) : "—";

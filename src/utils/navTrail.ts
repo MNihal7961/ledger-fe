@@ -4,11 +4,8 @@ interface TrailLink {
   section?: { label: string };
 }
 
-/**
- * The breadcrumb for a page: its menu section, then the menu page it is on or under
- * (the longest matching path, so a voucher opens under its type). Empty when the
- * page isn't in the menu.
- */
+// menu section, then the longest matching menu path (so a voucher opens under its type);
+// empty when the page isn't in the menu
 export const navTrail = (pathname: string, links: TrailLink[]): string[] => {
   const match = links
     .filter((link) =>

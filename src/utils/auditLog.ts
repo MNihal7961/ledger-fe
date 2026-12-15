@@ -9,9 +9,7 @@ import type { VoucherType } from "../interface/voucher.ts";
 import { formatCalendarDate, isCalendarDate } from "./calendarDate.ts";
 import { formatAmount } from "./money.ts";
 
-// Audit entries as people read them: field names instead of paths, amounts and
-// dates formatted, changes grouped by line. Plus the audit report's filters in the
-// address. Pure: no React.
+// audit entries as people read them, plus the audit report's filters in the address
 
 const FIELD_LABELS: Record<string, string> = {
   number: "Number",
@@ -26,11 +24,9 @@ const FIELD_LABELS: Record<string, string> = {
   currency: "Currency",
   exchangeRate: "Exchange rate",
   baseTotal: "Total in base currency",
-  // Totals
   net: "Net",
   vat: "VAT",
   roundOff: "Round off",
-  // Lines, entries and invoice links
   item: "Item",
   description: "Description",
   qty: "Qty",
@@ -70,7 +66,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 const lastPart = (path: string) => path.slice(path.lastIndexOf(".") + 1);
 
-/** "lines.0.qty" → "Qty", "totals.total" → "Total", "reference" → "Reference". */
+// "lines.0.qty" → "Qty", "totals.total" → "Total"
 export const changeLabel = (path: string): string => {
   const parts = path.split(".");
   if (parts[0] === "totals" && parts.length === 2) {
@@ -83,7 +79,7 @@ export const changeLabel = (path: string): string => {
   return parts.length === 1 ? (FIELD_LABELS[path] ?? path) : path;
 };
 
-/** A value from a snapshot, as text: amounts grouped, dates spelled, blanks as "—". */
+// amounts grouped, dates spelled, blanks as "—"
 export const formatChangeValue = (path: string, value: unknown): string => {
   if (value === null || value === undefined || value === "") return "—";
   const field = lastPart(path);
@@ -104,16 +100,15 @@ export interface ChangeRow {
 
 export interface ChangeGroup {
   key: string;
-  /** "Line 2", "Totals"; null for the voucher's own fields. */
+  // "Line 2", "Totals"; null for the voucher's own fields
   title: string | null;
-  /** A whole line added or removed, or fields changed. */
   kind: "changed" | "added" | "removed";
   rows: ChangeRow[];
 }
 
 const ROW_ORDER = ["lines", "entries", "allocations"];
 
-/** Changes grouped as the voucher reads: its fields, each line, then totals. */
+// grouped as the voucher reads: its fields, each line, then totals
 export const groupChanges = (changes: AuditChange[]): ChangeGroup[] => {
   const groups = new Map<string, { sort: number[]; group: ChangeGroup }>();
   for (const change of changes) {
@@ -164,13 +159,11 @@ export const groupChanges = (changes: AuditChange[]): ChangeGroup[] => {
 const VOUCHER_LABEL =
   /^(?:[A-Z0-9]+-(SI|PI|RV|PV|JV|CN|DN)-\d{4}-\d+|Draft (SI|PI|RV|PV|JV|CN|DN))$/;
 
-/** An entry's voucher label ("DXB-SI-2026-00001", "Draft SI") → its type. */
+// "DXB-SI-2026-00001" or "Draft SI" → its type
 export const voucherTypeOfLabel = (label: string): VoucherType | null => {
   const match = VOUCHER_LABEL.exec(label);
   return match ? ((match[1] ?? match[2]) as VoucherType) : null;
 };
-
-// ---- The audit report's filters in the address ----
 
 export const AUDIT_ACTIONS: AuditAction[] = [
   "voucher.create",
@@ -207,7 +200,7 @@ const OBJECT_ID = /^[a-f0-9]{24}$/i;
 const objectId = (value: string | null) =>
   value && OBJECT_ID.test(value) ? value : null;
 
-/** What the address asks for; anything the server would refuse is dropped. */
+// anything the server would refuse is dropped
 export const readAuditSearch = (params: URLSearchParams): AuditSearch => {
   const from = params.get("from");
   const to = params.get("to");
@@ -227,7 +220,7 @@ export const readAuditSearch = (params: URLSearchParams): AuditSearch => {
   };
 };
 
-/** The address for a set of filters; leaves out whatever is at its default. */
+// leaves out whatever is at its default
 export const auditSearch = (search: AuditSearch): string => {
   const params = new URLSearchParams();
   const set = (key: string, value: string | null) => {
@@ -243,7 +236,7 @@ export const auditSearch = (search: AuditSearch): string => {
   return params.toString();
 };
 
-/** The filters as the API takes them: the export's query. */
+// the export's query
 export const toAuditFilters = (search: AuditSearch): AuditLogFilters => {
   const text = search.search.trim();
   return {
@@ -256,7 +249,6 @@ export const toAuditFilters = (search: AuditSearch): AuditLogFilters => {
   };
 };
 
-/** The report's API query: the filters and the page. */
 export const toAuditParams = (
   search: AuditSearch,
   limit: number,

@@ -47,14 +47,14 @@ export const groupPermissions = (
   });
 };
 
-/** Unsaved permission lists, by role id. A role not in it is unchanged. */
+// by role id; a role not in it is unchanged
 export type RoleDraft = Record<string, string[]>;
 
-/** The role's permissions as they would be saved: the draft's, else the server's. */
+// the draft's list, else the server's
 export const effectivePermissions = (role: Role, draft: RoleDraft): string[] =>
   draft[role.id] ?? role.permissions;
 
-/** Turns `keys` on or off for one role. Keeps the list sorted and without repeats. */
+// keeps the list sorted and without repeats
 export const setPermissions = (
   draft: RoleDraft,
   role: Role,
@@ -71,16 +71,13 @@ export const setPermissions = (
 
 export interface RoleChange {
   role: Role;
-  /** The full list to send to the server. */
+  // the full list to send to the server
   permissions: string[];
   added: string[];
   removed: string[];
 }
 
-/**
- * Roles whose draft differs from the server, with what each gains and loses.
- * A role edited back to its saved state is not a change.
- */
+// a role edited back to its saved state is not a change
 export const getRoleChanges = (roles: Role[], draft: RoleDraft): RoleChange[] =>
   roles.flatMap((role) => {
     const next = draft[role.id];

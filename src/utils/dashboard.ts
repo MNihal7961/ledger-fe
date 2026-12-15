@@ -5,9 +5,8 @@ import type {
 } from "../interface/report.ts";
 import { toSignedMinor } from "./voucherMath.ts";
 
-// Shapes the dashboard's figures for charts and tiles. Pure: no React. Amounts reach
-// the charts as numbers only to size bars and lines; every figure shown as text is
-// formatted from the API's string.
+// amounts reach the charts as numbers only to size bars and lines,
+// every figure shown as text is formatted from the API's string
 
 const SHORT_MONTHS = [
   "Jan",
@@ -38,7 +37,7 @@ const LONG_MONTHS = [
   "December",
 ];
 
-/** "2026-03" → "Mar" (short) or "March 2026" (long). */
+// "2026-03" → "Mar" (short) or "March 2026" (long)
 export const monthLabel = (key: string, style: "short" | "long"): string => {
   const match = /^(\d{4})-(\d{2})$/.exec(key);
   const index = match ? Number(match[2]) - 1 : -1;
@@ -79,13 +78,12 @@ export const monthSeries = (months: DashboardMonth[]): ChartMonth[] =>
 
 const minor = (amount: string): bigint => toSignedMinor(amount) ?? 0n;
 
-/** Whether any month has a figure other than zero. */
 export const hasActivity = (months: DashboardMonth[]): boolean =>
   months.some((month) => FIELDS.some((field) => minor(month[field]) !== 0n));
 
 const trimZero = (value: number) => String(value).replace(/\.0$/, "");
 
-/** Axis ticks: 950, 1.3K, 12.9K, 4.2M. */
+// axis ticks: 950, 1.3K, 12.9K, 4.2M
 export const compactAmount = (value: number): string => {
   const sign = value < 0 ? "-" : "";
   const abs = Math.abs(value);
@@ -98,11 +96,10 @@ export const compactAmount = (value: number): string => {
 export interface Change {
   current: string;
   previous: string;
-  /** Percent, measured against the size of the previous month; null when that was 0. */
+  // percent against the previous month, null when that was 0
   change: number | null;
 }
 
-/** The last month against the one before it. */
 export const monthOnMonth = (
   months: DashboardMonth[],
   field: MonthField,
@@ -123,7 +120,7 @@ export const monthOnMonth = (
 
 export type ChangeTone = "good" | "bad" | "flat";
 
-/** Whether a change is good news: more income is, more expenses aren't. */
+// more income is good news, more expenses aren't
 export const changeTone = (
   change: number | null,
   direction: "up-good" | "up-bad",
@@ -133,7 +130,7 @@ export const changeTone = (
   return up === (direction === "up-good") ? "good" : "bad";
 };
 
-/** "+12.3%", "−5.0%"; "—" when there's nothing to compare with. */
+// "+12.3%", "−5.0%"; "—" when there's nothing to compare with
 export const formatChange = (change: number | null): string => {
   if (change === null) return "—";
   const rounded = Math.round(change * 10) / 10;
@@ -152,11 +149,11 @@ export interface AgeingSegment {
   bucket: AgeingBucket;
   label: string;
   amount: string;
-  /** Whole percent of what is open; the shares add up to 100. */
+  // whole percent of what is open, the shares add up to 100
   share: number;
 }
 
-/** The buckets with something open, youngest first. */
+// youngest first
 export const ageingSegments = (
   buckets: AgeingFigures["buckets"],
 ): AgeingSegment[] => {
@@ -168,7 +165,7 @@ export const ageingSegments = (
   const total = open.reduce((sum, b) => sum + b.value, 0n);
   if (total === 0n) return [];
 
-  // Largest remainder, so rounding never makes the shares miss 100.
+  // largest remainder, so rounding never makes the shares miss 100
   const shares = open.map((b) => {
     const scaled = b.value * 100n;
     return { whole: Number(scaled / total), remainder: scaled % total };

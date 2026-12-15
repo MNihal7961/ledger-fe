@@ -2,11 +2,11 @@ export interface Command {
   id: string;
   label: string;
   group: string;
-  /** Extra words that find it, e.g. "tb" for Trial balance. */
+  // extra words that find it, e.g. "tb" for Trial balance
   keywords?: string;
 }
 
-// How well one word of the query matches: lower is better, null is no match.
+// lower is better, null is no match
 const rankWord = (command: Command, word: string): number | null => {
   const label = command.label.toLowerCase();
   if (label.startsWith(word)) return 0;
@@ -16,11 +16,8 @@ const rankWord = (command: Command, word: string): number | null => {
   return extra.includes(word) ? 3 : null;
 };
 
-/**
- * The commands matching every word of the query, best first: the label starts with
- * it, then a word of the label does, then it is anywhere in the label, then only the
- * group or keywords match. Ties keep their order. An empty query returns them all.
- */
+// label starts with the word, then a label word does, then anywhere in the label,
+// then only group or keywords; ties keep their order, an empty query returns all
 export const searchCommands = <T extends Command>(
   commands: T[],
   query: string,

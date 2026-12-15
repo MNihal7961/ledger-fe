@@ -4,7 +4,7 @@ export interface DeviceInfo {
   mobile: boolean;
 }
 
-// Order matters: Edge and Opera also say "Chrome", and Chrome also says "Safari".
+// order matters: Edge and Opera also say "Chrome", Chrome also says "Safari"
 const BROWSERS: [RegExp, string][] = [
   [/Edg\//, "Edge"],
   [/OPR\//, "Opera"],
@@ -25,7 +25,7 @@ const SYSTEMS: [RegExp, string][] = [
 const match = (ua: string, table: [RegExp, string][]): string =>
   table.find(([pattern]) => pattern.test(ua))?.[1] ?? "Unknown";
 
-/** Browser and OS of this device, for "Chrome on macOS" labels. Display only. */
+// "Chrome on macOS", display only
 export const getCurrentDevice = (
   ua: string = navigator.userAgent,
 ): DeviceInfo => ({
