@@ -118,8 +118,7 @@ const messageOf = (data: unknown): string | undefined =>
 
 apiClient.interceptors.response.use(
   (response) => {
-    // A read's body can carry a `message` that is data (the period check's
-    // "The books are locked…"), so only writes toast the server's message.
+    // a read's message can be data ("The books are locked…"), so only writes toast it
     const isRead = (response.config.method ?? "get").toLowerCase() === "get";
     const message =
       response.config.successMessage ??
@@ -128,14 +127,14 @@ apiClient.interceptors.response.use(
     return response;
   },
   async (err: unknown) => {
-    // A download (responseType "blob") gets its JSON error body as a Blob too.
+    // a blob download gets its JSON error body as a Blob too
     if (axios.isAxiosError(err) && err.response?.data instanceof Blob) {
       const body = err.response.data;
       if (body.type.includes("json")) {
         try {
           err.response.data = JSON.parse(await body.text());
         } catch {
-          // Not JSON after all: the generic message below.
+          // not JSON after all, falls through to the generic message
         }
       }
     }
