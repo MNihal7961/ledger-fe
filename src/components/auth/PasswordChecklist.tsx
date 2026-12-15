@@ -4,7 +4,6 @@ import type { FC } from "react";
 import { PASSWORD_REQUIREMENTS } from "../../utils/password.ts";
 import "./PasswordChecklist.scss";
 
-/** Ticks off each requirement as the user types. */
 const PasswordChecklist: FC<{ value: string }> = ({ value }) => (
   <div className="password-checklist" aria-live="polite">
     {PASSWORD_REQUIREMENTS.map(({ label, test }) => {

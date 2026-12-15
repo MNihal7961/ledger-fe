@@ -11,10 +11,7 @@ interface RequirePermissionProps {
   children: ReactNode;
 }
 
-/**
- * Blocks a page the user can't open, even when they type its URL. The API checks
- * again on every request; this only keeps the UI honest.
- */
+// blocks typed URLs too; the API checks again on every request, this only keeps the UI honest
 const RequirePermission: FC<RequirePermissionProps> = ({
   permission,
   scope,
