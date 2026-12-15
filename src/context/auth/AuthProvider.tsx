@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { MeResponse, PermissionKey } from "../../interface/auth.ts";
 import { onSessionEnded } from "../../services/api/apiClient.ts";
-import * as authService from "../../services/auth.service.ts";
+import authService from "../../services/auth.service.ts";
 import { getPermissions } from "../../utils/permissions.ts";
 import {
   AuthContext,
