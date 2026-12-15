@@ -14,15 +14,18 @@ import {
   UserOutlined,
   WalletOutlined,
 } from "@ant-design/icons";
-import { Button, Typography } from "antd";
+import { Button, Segmented, Typography } from "antd";
 import type { FC, ReactNode } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import PageHeader from "../../components/common/PageHeader.tsx";
 import { NAV_LINKS } from "../../config/navigation.tsx";
 import { useAuth } from "../../context/auth/useAuth.ts";
 import { useBranch } from "../../context/branch/useBranch.ts";
 import { usePermission } from "../../hooks/usePermission.ts";
+import type { ReportScope } from "../../interface/report.ts";
 import { formatDate, formatDateTime } from "../../utils/format.ts";
+import FinanceDashboard from "./dashboard/FinanceDashboard.tsx";
+import RecentVouchers from "./dashboard/RecentVouchers.tsx";
 import "./HomePage.scss";
 
 type Tone = "blue" | "green" | "amber" | "violet" | "slate";
@@ -158,13 +161,28 @@ const Section: FC<SectionProps> = ({ title, description, children }) => (
   </div>
 );
 
-/** Start page: a summary of the user's account and shortcuts to common jobs. */
+/**
+ * Start page. With report access: the branch's figures and charts. Without it: a
+ * summary of the user's account, recent vouchers and shortcuts to common jobs.
+ */
 const HomePage: FC = () => {
   const { user, roles } = useAuth();
   const { activeBranch } = useBranch();
   const can = usePermission();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   if (!user) return null; // ProtectedRoute only renders this page when logged in
+
+  const showFigures = Boolean(activeBranch) && can("report.view");
+  const canAllBranches = can("report.view", "global");
+  const scope: ReportScope =
+    canAllBranches && searchParams.get("scope") === "company"
+      ? "company"
+      : "branch";
+  const setScope = (value: ReportScope) =>
+    setSearchParams(value === "company" ? { scope: value } : {}, {
+      replace: true,
+    });
 
   const now = new Date();
   const firstName = user.name.split(/\s+/)[0] || user.name;
@@ -192,24 +210,65 @@ const HomePage: FC = () => {
     return !link?.permission || can(link.permission, link.scope);
   });
 
+  const newInvoice = can("voucher.create") && (
+    <Button
+      type="primary"
+      icon={<PlusOutlined />}
+      onClick={() => navigate("/vouchers/sales-invoices?new")}
+    >
+      New sales invoice
+    </Button>
+  );
+
+  if (showFigures && activeBranch) {
+    return (
+      <div className="home-page">
+        <PageHeader
+          eyebrow={todayFormat.format(now)}
+          eyebrowAlways
+          title={`${getGreeting(now)}, ${firstName}`}
+          documentTitle="Dashboard"
+          description={
+            scope === "company"
+              ? `All branches of ${activeBranch.company.name}, in one view.`
+              : `Here's how ${activeBranch.name} is doing.`
+          }
+          actions={
+            <div className="home-actions">
+              {canAllBranches && (
+                <Segmented<ReportScope>
+                  value={scope}
+                  onChange={setScope}
+                  options={[
+                    { value: "branch", label: "This branch" },
+                    { value: "company", label: "All branches" },
+                  ]}
+                  aria-label="Branches"
+                />
+              )}
+              {newInvoice}
+            </div>
+          }
+        />
+        <FinanceDashboard
+          scope={scope}
+          branchName={activeBranch.name}
+          canViewVouchers={can("voucher.view")}
+          canCreate={can("voucher.create")}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="home-page">
       <PageHeader
         eyebrow={todayFormat.format(now)}
+        eyebrowAlways
         title={`${getGreeting(now)}, ${firstName}`}
         documentTitle="Dashboard"
         description="Here's a quick look at your workspace."
-        actions={
-          can("voucher.create") && (
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => navigate("/vouchers/sales-invoices")}
-            >
-              New sales invoice
-            </Button>
-          )
-        }
+        actions={newInvoice}
       />
 
       <div className="home-stats">
@@ -246,6 +305,12 @@ const HomePage: FC = () => {
           hint={user.isEmailVerified ? "Email verified" : "Email not verified"}
         />
       </div>
+
+      {activeBranch && can("voucher.view") && (
+        <div className="home-recent">
+          <RecentVouchers branchName={activeBranch.name} />
+        </div>
+      )}
 
       {shortcuts.length > 0 && (
         <Section

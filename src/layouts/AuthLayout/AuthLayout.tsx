@@ -25,6 +25,29 @@ const AuthLayout: FC = () => (
           voucher posts balanced ledger entries, and reports are always up to
           date.
         </Typography.Paragraph>
+        {/* A picture of the product, not real figures: bars and a balanced check. */}
+        <div className="auth-layout-preview" aria-hidden="true">
+          <div className="auth-layout-preview-head">
+            <span className="auth-layout-preview-line auth-layout-preview-line-title" />
+            <span className="auth-layout-preview-chip">
+              <CheckCircleFilled /> Debits = Credits
+            </span>
+          </div>
+          <div className="auth-layout-preview-bars">
+            {[38, 52, 44, 66, 58, 74, 63, 88].map((height, index) => (
+              <span
+                key={index}
+                className="auth-layout-preview-bar"
+                style={{ height: `${height}%` }}
+              />
+            ))}
+          </div>
+          <div className="auth-layout-preview-foot">
+            <span className="auth-layout-preview-line" />
+            <span className="auth-layout-preview-line auth-layout-preview-line-short" />
+          </div>
+        </div>
+
         <ul className="auth-layout-features">
           {FEATURES.map((feature) => (
             <li key={feature} className="auth-layout-feature">

@@ -1,0 +1,109 @@
+@use "../../../styles/mixins" as *;
+
+.kpi-tile {
+  @include surface;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px 20px 14px;
+}
+
+.kpi-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpi-tile .kpi-tile-label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.kpi-tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.kpi-tile-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+// Proportional figures for a standalone value.
+.kpi-tile .kpi-tile-value {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.kpi-tile .kpi-tile-currency {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.kpi-tile-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 22px;
+}
+
+.kpi-tile-change {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.kpi-tile-change-good {
+  color: #15803d;
+  background: #f0fdf4;
+}
+
+.kpi-tile-change-bad {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+.kpi-tile-change-flat {
+  color: var(--color-muted);
+  background: var(--color-canvas);
+}
+
+.kpi-tile .kpi-tile-hint {
+  min-width: 0;
+  font-size: 12px;
+}
+
+// A full-width strip along the bottom of the tile.
+.kpi-tile-trend {
+  height: 40px;
+  margin: 2px -6px -6px;
+}

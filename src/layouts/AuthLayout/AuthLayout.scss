@@ -21,11 +21,18 @@
   padding: 48px 56px;
   overflow: hidden;
   color: #fff;
-  background: linear-gradient(
-    135deg,
-    var(--color-primary-active) 0%,
-    var(--color-primary) 100%
-  );
+  // A faint grid over a deep blue, lit from the top right.
+  background:
+    radial-gradient(
+      60% 50% at 85% 10%,
+      rgb(96 165 250 / 0.45) 0%,
+      transparent 70%
+    ),
+    linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px) 0 0 / 32px
+      32px,
+    linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px) 0 0 /
+      32px 32px,
+    linear-gradient(160deg, #1e3a8a 0%, #1d4ed8 55%, #2563eb 100%);
 
   @media (max-width: $screen-md-max) {
     align-items: center;
@@ -37,22 +44,6 @@
 
   @media (max-width: $screen-xs-max) {
     padding: 32px 16px 0;
-  }
-}
-
-.auth-layout-brand::after {
-  content: "";
-  position: absolute;
-  right: -120px;
-  bottom: -120px;
-  width: 360px;
-  height: 360px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.08);
-  pointer-events: none;
-
-  @media (max-width: $screen-md-max) {
-    display: none;
   }
 }
 
@@ -83,14 +74,88 @@
 
 .auth-layout-brand-title {
   margin: 0 0 16px;
-  font-size: 32px;
+  font-size: 34px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   color: inherit;
 }
 
-.auth-layout-brand-text {
+// The product picture: a frosted card with a small bar chart.
+.auth-layout-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   margin: 0 0 32px;
+  padding: 18px 20px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: 0 24px 48px -16px rgb(15 23 42 / 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.auth-layout-preview-head,
+.auth-layout-preview-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-layout-preview-line {
+  display: block;
+  width: 45%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.22);
+}
+
+.auth-layout-preview-line-title {
+  width: 32%;
+  height: 10px;
+  background: rgb(255 255 255 / 0.4);
+}
+
+.auth-layout-preview-line-short {
+  width: 20%;
+}
+
+.auth-layout-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  .anticon {
+    color: #86efac;
+  }
+}
+
+.auth-layout-preview-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 96px;
+  padding-bottom: 1px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.22);
+}
+
+.auth-layout-preview-bar {
+  flex: 1;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #ffffff 0%, rgb(255 255 255 / 0.55) 100%);
+  opacity: 0.85;
+}
+
+.auth-layout-brand-text {
+  margin: 0 0 28px;
   font-size: 15px;
   line-height: 1.6;
   color: rgb(255 255 255 / 0.85);

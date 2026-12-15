@@ -8,6 +8,11 @@ interface PageHeaderProps {
   description?: ReactNode;
   /** Small line above the title, such as the menu section or today's date. */
   eyebrow?: ReactNode;
+  /**
+   * Keep the eyebrow on desktop too. By default it shows only below 992px, where the
+   * top bar has no breadcrumb to name the section.
+   */
+  eyebrowAlways?: boolean;
   /** Buttons on the right; they wrap under the title on small screens. */
   actions?: ReactNode;
   /** Small tags beside the title, such as a status. */
@@ -21,6 +26,7 @@ const PageHeader: FC<PageHeaderProps> = ({
   title,
   description,
   eyebrow,
+  eyebrowAlways = false,
   actions,
   tags,
   documentTitle,
@@ -33,7 +39,14 @@ const PageHeader: FC<PageHeaderProps> = ({
     <div className="page-header">
       <div className="page-header-text">
         {eyebrow && (
-          <Typography.Text type="secondary" className="page-header-eyebrow">
+          <Typography.Text
+            type="secondary"
+            className={
+              eyebrowAlways
+                ? "page-header-eyebrow"
+                : "page-header-eyebrow page-header-eyebrow-compact"
+            }
+          >
             {eyebrow}
           </Typography.Text>
         )}

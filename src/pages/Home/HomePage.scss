@@ -4,11 +4,18 @@
 .home-page {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
 
   @media (max-width: $screen-xs-max) {
     gap: 20px;
   }
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
 // ---- Coloured icon tile, shared by stats and shortcuts ----
@@ -44,6 +51,10 @@
 
 .home-tone-slate {
   color: var(--color-muted);
+}
+
+.home-tone-red {
+  color: var(--color-error);
 }
 
 // ---- Stat tiles: four across, two on tablets, one on phones ----

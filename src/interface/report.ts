@@ -10,7 +10,8 @@ export type ReportKind =
   | "profit-and-loss"
   | "balance-sheet"
   | "party-ageing"
-  | "vat";
+  | "vat"
+  | "dashboard";
 
 /** One branch ("branch") or every branch of its company ("company", Admin). */
 export type ReportScope = "branch" | "company";
@@ -181,6 +182,47 @@ export interface VatReport extends ReportBase {
   adjustments: { outputVat: string; inputVat: string };
 }
 
+/** One month of the dashboard's trend; net figures keep their sign. */
+export interface DashboardMonth {
+  /** "2026-03" */
+  month: string;
+  income: string;
+  expenses: string;
+  netProfit: string;
+  cashIn: string;
+  cashOut: string;
+  /** Cash and bank at the month's end. */
+  cashBalance: string;
+}
+
+export interface Dashboard extends ReportBase {
+  report: "dashboard";
+  asOf: CalendarDate;
+  currency: string;
+  financialYear: { code: string | null; from: CalendarDate };
+  summary: {
+    /** Financial year to asOf. */
+    income: string;
+    expenses: string;
+    netProfit: string;
+    /** At asOf; negative receivables or payables are advances. */
+    cashAndBank: string;
+    receivables: string;
+    payables: string;
+  };
+  /** The 12 months ending with asOf's month, oldest first. */
+  months: DashboardMonth[];
+  receivablesAgeing: AgeingFigures;
+  payablesAgeing: AgeingFigures;
+  /** By amount billed this financial year (invoices − credit notes, incl. VAT). */
+  topCustomers: {
+    party: { id: string; code: string; name: string };
+    amount: string;
+  }[];
+  /** Vouchers dated this financial year. */
+  vouchers: Record<"draft" | "posted" | "cancelled", number>;
+}
+
 export interface ReportByKind {
   "trial-balance": TrialBalance;
   "day-book": DayBook;
@@ -188,4 +230,5 @@ export interface ReportByKind {
   "balance-sheet": BalanceSheet;
   "party-ageing": PartyAgeing;
   vat: VatReport;
+  dashboard: Dashboard;
 }

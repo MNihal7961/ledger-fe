@@ -1,0 +1,52 @@
+@use "../../../styles/breakpoints" as *;
+@use "../../../styles/mixins" as *;
+
+.finance-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: opacity 0.2s;
+}
+
+// Previous figures stay, dimmed, while new ones load: no layout jump.
+.finance-dashboard-refreshing {
+  opacity: 0.6;
+}
+
+.finance-dashboard-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: $screen-lg-max) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: $screen-xs-max) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// A wide chart beside a narrow panel; stacked below 1200px.
+.finance-dashboard-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+
+  > :only-child {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: $screen-lg-max) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.finance-dashboard-skeleton {
+  @include surface;
+  padding: 20px;
+}
+
+.finance-dashboard-skeleton-tall {
+  min-height: 320px;
+}

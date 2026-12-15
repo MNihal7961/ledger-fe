@@ -1,7 +1,7 @@
 @use "../../styles/breakpoints" as *;
 
-// Full-height frame: header on top, side menu on the left, footer at the bottom.
-// Only .app-layout-content scrolls; everything else stays in place.
+// Full-height frame: the sidebar runs top to bottom on the left; the main column has
+// a top bar, then the page. Only .app-layout-content scrolls.
 
 .app-layout {
   height: 100vh;
@@ -20,13 +20,53 @@
   line-height: normal;
   border-bottom: 1px solid var(--color-border);
 
-  // With the sidebar showing, the company tile sits over the branch tile below it.
+  // In line with the page content below it.
   @media (min-width: $screen-lg-min) {
-    padding: 0 24px 0 23px; // 32px tile centred at 39px, as the branch tile and menu icons
+    padding: 0 32px;
   }
 
   @media (max-width: $screen-xs-max) {
     padding: 0 12px;
+  }
+}
+
+// Phones and tablets: the sidebar is hidden, so the top bar carries the brand.
+.app-layout-header-brand {
+  min-width: 0;
+
+  @media (min-width: $screen-lg-min) {
+    display: none;
+  }
+}
+
+// Desktop: where you are, e.g. "Reports / Trial balance".
+.app-layout-trail {
+  min-width: 0;
+
+  @media (max-width: $screen-md-max) {
+    display: none;
+  }
+
+  ol {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  li + li::before {
+    content: "/";
+    margin-inline: 8px;
+    color: var(--color-border);
+  }
+
+  li[aria-current="page"] {
+    color: var(--color-foreground);
+    font-weight: 500;
   }
 }
 
@@ -35,34 +75,6 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-}
-
-// Same blue tile as the app logo, with the company's first letter.
-.app-layout-company-mark {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 22%;
-  background: var(--color-primary);
-}
-
-.app-layout-company-letter {
-  font-size: inherit;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-}
-
-.app-layout-company {
-  max-width: 320px;
-  font-size: 16px;
-  letter-spacing: -0.01em;
-
-  @media (max-width: $screen-xs-max) {
-    max-width: 160px;
-    font-size: 15px;
-  }
 }
 
 // Mobile only: the desktop sidebar has its own collapse bar.
@@ -77,14 +89,75 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  color: var(--color-foreground); // the wordmark text inherits this, not the link colour
+  color: var(
+    --color-foreground
+  ); // the wordmark text inherits this, not the link colour
 }
 
 .app-layout-header-end {
   display: flex;
   flex-shrink: 0;
   align-items: center;
+  gap: 10px;
+}
+
+// Opens the command palette. Looks like a search box; an icon only on phones.
+.app-layout-search {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  width: 240px;
+  height: 34px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-canvas);
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+
+  &:hover {
+    border-color: #cbd5e1;
+    background: var(--color-surface);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: $screen-md-max) {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+.app-layout-search-text {
+  flex: 1;
+  text-align: left;
+
+  @media (max-width: $screen-md-max) {
+    display: none;
+  }
+}
+
+.app-layout-search-kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-surface);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+
+  @media (max-width: $screen-md-max) {
+    display: none;
+  }
 }
 
 // Current financial year, beside the account menu. Hidden on phones.
@@ -140,7 +213,11 @@
 .app-layout-avatar {
   flex-shrink: 0;
   font-weight: 600;
-  background: linear-gradient(135deg, var(--color-primary-hover), var(--color-primary-active));
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-hover),
+    var(--color-primary-active)
+  );
 }
 
 // Name over role; phones show only the avatar.
@@ -168,12 +245,6 @@
   color: var(--color-muted);
 }
 
-// Header excluded: fills the rest of the height.
-.app-layout-body {
-  flex: 1;
-  min-height: 0;
-}
-
 // Desktop sidebar; on mobile the drawer is used instead.
 .app-layout-sider {
   border-right: 1px solid var(--color-border);
@@ -190,6 +261,15 @@
   height: 100%;
 }
 
+// The product logo at the top of the sidebar, as tall as the top bar.
+.app-layout-sider-brand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 56px;
+  padding: 0 16px 0 24px;
+}
+
 .app-layout-sider-menu {
   flex: 1;
   min-height: 0;
@@ -201,12 +281,11 @@
 // menu items (Menu.itemMarginInline), so they line up edge to edge.
 .app-layout-sider-top {
   flex-shrink: 0;
-  padding: 12px 8px;
-  border-bottom: 1px solid var(--color-border);
+  padding: 4px 8px 8px;
 }
 
 .app-layout-sider-menu .side-menu {
-  padding-block: 8px;
+  padding-block: 4px 8px;
 }
 
 // Collapse bar, same inset as the menu items, set off from the menu by a rule.
@@ -255,10 +334,10 @@
 .app-layout-main {
   min-width: 0;
   min-height: 0;
+  height: 100%;
 }
 
-// The only scrolling area. The page grows to push the footer to the bottom
-// on short pages; on long ones the footer comes after the content.
+// The only scrolling area.
 .app-layout-content {
   display: flex;
   flex: 1;
@@ -278,29 +357,4 @@
   @media (max-width: $screen-xs-max) {
     padding: 16px 16px 24px;
   }
-}
-
-.app-layout-footer {
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
-  padding: 14px 32px;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
-
-  @media (max-width: $screen-md-max) {
-    padding: 14px 24px;
-  }
-
-  @media (max-width: $screen-xs-max) {
-    justify-content: center;
-    padding: 12px 16px;
-    text-align: center;
-  }
-}
-
-.app-layout-footer-text {
-  font-size: 12px;
 }

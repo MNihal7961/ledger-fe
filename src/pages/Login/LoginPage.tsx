@@ -24,10 +24,10 @@ const LoginPage: FC = () => {
     <div className="auth-form">
       <div className="auth-form-header">
         <Typography.Title level={2} className="auth-form-title">
-          Log in
+          Welcome back
         </Typography.Title>
         <Typography.Paragraph type="secondary" className="auth-form-subtitle">
-          Enter your email and password to continue.
+          Log in to your Ledger workspace.
         </Typography.Paragraph>
       </div>
 

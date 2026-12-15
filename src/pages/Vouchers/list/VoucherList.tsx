@@ -48,7 +48,6 @@ import type {
   BulkPostResult,
   PaymentStatus,
   VoucherListItem,
-  VoucherSortField,
   VoucherStatus,
 } from "../../../interface/voucher.ts";
 import {
@@ -332,20 +331,10 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
     });
   };
 
-  const sortOrder = (key: VoucherSortField) =>
-    search.sortBy === key
-      ? search.order === "asc"
-        ? ("ascend" as const)
-        : ("descend" as const)
-      : null;
-
   const columns: TableColumnsType<VoucherListItem> = [
     {
       title: "Number",
       key: "number",
-      sorter: true,
-      sortOrder: sortOrder("number"),
-      sortDirections: ["descend", "ascend"],
       render: (_, voucher) => (
         <div className="list-cell-main voucher-list-number">
           <Link to={voucherHref(voucher)} className="voucher-list-link">
@@ -369,9 +358,6 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
       title: "Date",
       key: "date",
       responsive: ["sm"],
-      sorter: true,
-      sortOrder: sortOrder("date"),
-      sortDirections: ["descend", "ascend"],
       render: (_, voucher) => (
         <Typography.Text className="voucher-list-date">
           {formatCalendarDate(voucher.date)}
@@ -407,9 +393,6 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
       title: "Total",
       key: "total",
       align: "right",
-      sorter: true,
-      sortOrder: sortOrder("total"),
-      sortDirections: ["descend", "ascend"],
       render: (_, voucher) => (
         <div className="voucher-list-total">
           <Typography.Text
@@ -458,25 +441,9 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
     },
   ];
 
-  const onTableChange: TableProps<VoucherListItem>["onChange"] = (
-    pagination,
-    _filters,
-    sorter,
-    extra,
-  ) => {
-    if (extra.action === "paginate") {
-      update({ page: pagination.current ?? 1 });
-      return;
-    }
-    if (extra.action === "sort" && !Array.isArray(sorter)) {
-      const key = sorter.columnKey as VoucherSortField | undefined;
-      update(
-        sorter.order && key
-          ? { sortBy: key, order: sorter.order === "ascend" ? "asc" : "desc" }
-          : { sortBy: "date", order: "desc" },
-      );
-    }
-  };
+  // Columns don't sort or filter: the list keeps its order (newest date first).
+  const onTableChange: TableProps<VoucherListItem>["onChange"] = (pagination) =>
+    update({ page: pagination.current ?? 1 });
 
   const range: [Dayjs | null, Dayjs | null] = [
     search.dateFrom ? toDayjs(search.dateFrom) : null,
