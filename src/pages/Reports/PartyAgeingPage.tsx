@@ -44,10 +44,7 @@ const BUCKET_LABEL: Record<AgeingBucket, string> = {
 };
 const BUCKETS: AgeingBucket[] = ["0-30", "31-60", "61-90", "90+"];
 
-/**
- * What each customer owes (or each supplier is owed), split by how long it has
- * been open. Payments settle the oldest amounts first.
- */
+// payments settle the oldest amounts first
 const PartyAgeingPage: FC = () => {
   const { search, update, report, canAllBranches, exporting, exportCsv } =
     useReportPage("party-ageing");

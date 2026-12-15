@@ -38,10 +38,7 @@ import "./Reports.scss";
 
 const PAGE_SIZE = 10;
 
-/**
- * Every posted voucher in a period with the ledger rows it wrote, in date and
- * number order. A cancelled voucher shows twice: as posted, then reversed.
- */
+// a cancelled voucher shows twice, as posted and then reversed
 const DayBookPage: FC = () => {
   const can = usePermission();
   const { activeBranch } = useBranch();

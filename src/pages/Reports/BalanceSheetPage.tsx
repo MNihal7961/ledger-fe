@@ -22,10 +22,7 @@ import { ledgerSearch } from "../../utils/ledger.ts";
 import { useReportPage } from "./useReportPage.ts";
 import "./Reports.scss";
 
-/**
- * What the business owns and owes on a date. Assets = liabilities + equity, with
- * the profit so far carried into equity (there are no year-end closing entries).
- */
+// profit so far is carried into equity, there are no year-end closing entries
 const BalanceSheetPage: FC = () => {
   const { search, update, report, canAllBranches, exporting, exportCsv } =
     useReportPage("balance-sheet");

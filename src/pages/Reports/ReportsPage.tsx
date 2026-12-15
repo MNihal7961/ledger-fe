@@ -17,10 +17,6 @@ import { PATHS } from "../../routes/paths.ts";
 import { formatAmount } from "../../utils/money.ts";
 import "./Reports.scss";
 
-/**
- * Reports: this branch's headline figures for the financial year so far, then
- * every report, grouped.
- */
 const ReportsPage: FC = () => {
   const can = usePermission();
   const { activeBranch } = useBranch();

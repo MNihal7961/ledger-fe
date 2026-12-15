@@ -36,10 +36,6 @@ const GROUP_LABEL: Record<string, string> = {
   expense: "Expense",
 };
 
-/**
- * Every account's opening balance, movement and closing balance for a period,
- * and the proof that total debits equal total credits.
- */
 const TrialBalancePage: FC = () => {
   const can = usePermission();
   const presets = useRangePresets(can("period.view"));

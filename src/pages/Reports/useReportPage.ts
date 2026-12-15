@@ -5,7 +5,7 @@ import {
 } from "../../hooks/api/useReportApi.ts";
 import { usePermission } from "../../hooks/usePermission.ts";
 import type { ReportKind } from "../../interface/report.ts";
-import { exportReport } from "../../services/report.service.ts";
+import reportService from "../../services/report.service.ts";
 import {
   readReportSearch,
   reportSearch,
@@ -13,11 +13,8 @@ import {
   type ReportSearch,
 } from "../../utils/reports.ts";
 
-/**
- * A report page's state: its choices in the address, the figures, and its CSV
- * export. "All branches" needs report.view on a company-wide role (Admin); for
- * anyone else the address can't ask for it.
- */
+// "all branches" needs report.view on a company-wide role (Admin), for anyone
+// else the address can't ask for it
 export const useReportPage = <K extends ReportKind>(
   kind: K,
   limit?: number,
@@ -42,6 +39,7 @@ export const useReportPage = <K extends ReportKind>(
     report,
     canAllBranches,
     exporting: download.isPending,
-    exportCsv: () => download.mutate(() => exportReport(kind, apiParams)),
+    exportCsv: () =>
+      download.mutate(() => reportService.exportReport(kind, apiParams)),
   };
 };
