@@ -76,7 +76,7 @@ const ActionTag: FC<{ action: AuditAction }> = ({ action }) => {
   );
 };
 
-// Mounted only for people who may list users.
+// mounted only for people who may list users
 const UserFilter: FC<{
   value: string | null;
   onChange: (value: string | null) => void;
@@ -100,11 +100,7 @@ const UserFilter: FC<{
   );
 };
 
-/**
- * The audit trail: every voucher change and sign-in across all branches, newest
- * first, with who, when, where from and what changed. Filters live in the address;
- * Export downloads the same filtered entries as CSV.
- */
+// covers all branches; filters live in the address and Export uses the same ones
 const AuditPage: FC = () => {
   const can = usePermission();
   const { branches, activeBranch } = useBranch();
@@ -113,14 +109,14 @@ const AuditPage: FC = () => {
   const update = (change: Partial<AuditSearch>) =>
     setParams(auditSearch({ ...search, page: 1, ...change }));
 
-  // The search box updates the address once typing pauses.
+  // the search box updates the address once typing pauses
   const [searchText, setSearchText] = useState(search.search);
   const debouncedSearch = useDebouncedValue(searchText.trim(), 400);
   useEffect(() => {
     if (debouncedSearch !== search.search.trim()) {
       update({ search: debouncedSearch });
     }
-    // Only typing should trigger this, not every address change.
+    // only typing should trigger this, not every address change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch]);
 
@@ -134,7 +130,7 @@ const AuditPage: FC = () => {
     Boolean(search.userId || search.branchId) ||
     Boolean(search.dateFrom || search.dateTo);
 
-  // Drafts deleted later have no page to open (as far as this page of entries shows).
+  // drafts deleted later have no page to open (as far as this page of entries shows)
   const deletedIds = new Set(
     (logs.data?.logs ?? [])
       .filter((log) => log.action === "voucher.delete" && log.entity.id)
@@ -146,7 +142,7 @@ const AuditPage: FC = () => {
       log.entity.type === "voucher"
         ? voucherTypeOfLabel(log.entity.label)
         : null;
-    // A voucher opens on its history, if it still exists and is in this branch.
+    // opens on the voucher's history, only if it still exists and is in this branch
     const linkable =
       type &&
       log.entity.id &&
@@ -189,7 +185,7 @@ const AuditPage: FC = () => {
           <Typography.Text className="audit-time">
             {formatDateTime(log.at)}
           </Typography.Text>
-          {/* Phones: the action and who, under the time. */}
+          {/* phones: the action and who, under the time */}
           <span className="list-cell-code audit-when-more">
             <ActionTag action={log.action} />
             {log.user?.name ?? log.email ?? ""}
