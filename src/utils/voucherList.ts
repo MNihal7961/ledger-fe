@@ -27,6 +27,8 @@ export interface VoucherListSearch {
   sortBy: VoucherSortField;
   order: "asc" | "desc";
   page: number;
+  /** Maker–checker: only drafts the current user may post. */
+  awaitingApproval: boolean;
 }
 
 export const EMPTY_LIST_SEARCH: VoucherListSearch = {
@@ -43,6 +45,7 @@ export const EMPTY_LIST_SEARCH: VoucherListSearch = {
   sortBy: "date",
   order: "desc",
   page: 1,
+  awaitingApproval: false,
 };
 
 const TYPES: VoucherType[] = ["SI", "PI", "RV", "PV", "JV", "CN", "DN"];
@@ -102,6 +105,7 @@ export const readVoucherListSearch = (
     sortBy: oneOf(SORT_FIELDS, params.get("sort")) ?? "date",
     order: params.get("order") === "asc" ? "asc" : "desc",
     page: Number.isSafeInteger(page) && page >= 1 ? page : 1,
+    awaitingApproval: params.get("approval") === "1",
   };
 };
 
@@ -124,6 +128,7 @@ export const voucherListSearch = (search: VoucherListSearch): string => {
   if (search.sortBy !== "date") set("sort", search.sortBy);
   if (search.order !== "desc") set("order", search.order);
   if (search.page > 1) set("page", String(search.page));
+  if (search.awaitingApproval) set("approval", "1");
   return params.toString();
 };
 
@@ -146,6 +151,7 @@ export const toListParams = (
     ...(search.paymentStatus && { paymentStatus: search.paymentStatus }),
     ...(search.partyId && { partyId: search.partyId }),
     ...(search.createdBy && { createdBy: search.createdBy }),
+    ...(search.awaitingApproval && { awaitingApproval: true }),
     ...(search.dateFrom && { dateFrom: search.dateFrom }),
     ...(search.dateTo && { dateTo: search.dateTo }),
     ...(search.amountMin && { amountMin: normalizeAmount(search.amountMin) }),

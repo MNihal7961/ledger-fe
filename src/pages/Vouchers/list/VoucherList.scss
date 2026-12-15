@@ -123,3 +123,15 @@
 .voucher-list-cancelled td:not(:last-child) {
   opacity: 0.6;
 }
+
+// A foreign voucher's currency, quieter than its amount.
+.voucher-list-currency {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.voucher-list-approval {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

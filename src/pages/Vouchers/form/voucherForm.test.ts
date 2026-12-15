@@ -186,3 +186,78 @@ describe("toVoucherInput: before the form has values", () => {
     }
   });
 });
+
+describe("toVoucherInput: foreign-currency parties", () => {
+  const invoice = base({
+    partyId: "c3",
+    lines: [
+      { itemId: "i1", qty: "10", rate: "50", discountPercent: "", taxId: "t1" },
+    ],
+  });
+
+  it("sends the exchange rate only for a foreign party", () => {
+    const foreign = toVoucherInput(
+      "SI",
+      { ...invoice, exchangeRate: " 3.6725 " },
+      { foreign: true },
+    );
+    assert.ok(foreign && "exchangeRate" in foreign);
+    assert.equal(foreign.exchangeRate, "3.6725");
+
+    const local = toVoucherInput(
+      "SI",
+      { ...invoice, exchangeRate: "3.6725" },
+      { foreign: false },
+    );
+    assert.ok(local);
+    assert.equal("exchangeRate" in local, false);
+  });
+
+  it("doesn't preview a foreign voucher until the rate is valid", () => {
+    for (const rate of ["", "0", "abc"]) {
+      assert.equal(
+        toVoucherInput(
+          "SI",
+          { ...invoice, exchangeRate: rate },
+          { foreign: true, preview: true },
+        ),
+        null,
+        rate,
+      );
+    }
+    assert.ok(
+      toVoucherInput(
+        "SI",
+        { ...invoice, exchangeRate: "3.67" },
+        { foreign: true, preview: true },
+      ),
+    );
+  });
+
+  it("previews a foreign receipt with its invoice links: each clears at its own rate", () => {
+    const receipt = base({
+      partyId: "c3",
+      cashBankAccountId: "bank",
+      amount: "100",
+      exchangeRate: "3.68",
+      allocations: [
+        { invoiceId: "inv1", amount: "100" },
+        { invoiceId: "inv2", amount: "" },
+      ],
+    });
+    const foreign = toVoucherInput("RV", receipt, {
+      foreign: true,
+      preview: true,
+    });
+    assert.ok(foreign && "allocations" in foreign);
+    assert.deepEqual(foreign.allocations, [
+      { invoiceId: "inv1", amount: "100" },
+    ]);
+    assert.equal(foreign.exchangeRate, "3.68");
+
+    // In the base currency the links don't change the ledger: left out as before.
+    const local = toVoucherInput("RV", receipt, { preview: true });
+    assert.ok(local);
+    assert.equal("allocations" in local, false);
+  });
+});

@@ -1,5 +1,6 @@
 import {
   AppstoreOutlined,
+  AuditOutlined,
   BankOutlined,
   BarChartOutlined,
   CalendarOutlined,
@@ -66,6 +67,12 @@ export const PERMISSION_MODULES: PermissionModule[] = [
     icon: <BankOutlined />,
     actions: ["manage"],
   },
+  {
+    key: "audit",
+    label: "Audit trail",
+    icon: <AuditOutlined />,
+    actions: ["view"],
+  },
 ];
 
 export const ACTION_LABELS: Record<string, string> = {
@@ -79,7 +86,10 @@ export const ACTION_LABELS: Record<string, string> = {
 };
 
 /** A module the app doesn't know yet: its key as the label, a generic icon. */
-export const unknownModule = (key: string, actions: string[]): PermissionModule => ({
+export const unknownModule = (
+  key: string,
+  actions: string[],
+): PermissionModule => ({
   key,
   label: key,
   icon: <AppstoreOutlined />,

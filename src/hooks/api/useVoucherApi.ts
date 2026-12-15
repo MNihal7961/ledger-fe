@@ -205,3 +205,9 @@ export const useBulkPostMutation = () => {
     onSuccess: (result) => refresh(null, result.posted > 0),
   });
 };
+
+/** Fetches a voucher's PDF; the caller opens or saves it. */
+export const useVoucherPdfMutation = () =>
+  useMutation({
+    mutationFn: (voucherId: string) => voucherService.getVoucherPdf(voucherId),
+  });

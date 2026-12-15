@@ -118,3 +118,11 @@ export const getVoucher = async (voucherId: string): Promise<Voucher> => {
   const { data } = await apiClient.get<Voucher>(`/vouchers/${voucherId}`);
   return data;
 };
+
+/** The voucher as an A4 PDF, drawn by the server (DRAFT / CANCELLED stamped). */
+export const getVoucherPdf = async (voucherId: string): Promise<Blob> => {
+  const { data } = await apiClient.get<Blob>(`/vouchers/${voucherId}/pdf`, {
+    responseType: "blob",
+  });
+  return data;
+};

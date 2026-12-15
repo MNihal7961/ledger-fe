@@ -2,6 +2,7 @@ import {
   CheckOutlined,
   CloseOutlined,
   FilterOutlined,
+  HourglassOutlined,
 } from "@ant-design/icons";
 import {
   Alert,
@@ -11,6 +12,7 @@ import {
   Empty,
   Input,
   Result,
+  Segmented,
   Select,
   Table,
   Typography,
@@ -38,6 +40,7 @@ import {
   useBulkPostMutation,
   useVoucherListQuery,
 } from "../../../hooks/api/useVoucherApi.ts";
+import { useCompanySettings } from "../../../hooks/useCompanySettings.ts";
 import { useConfirmDialog } from "../../../hooks/useConfirmDialog.tsx";
 import { useDebouncedValue } from "../../../hooks/useDebouncedValue.ts";
 import { usePermission } from "../../../hooks/usePermission.ts";
@@ -53,6 +56,7 @@ import {
   fromDayjs,
   toDayjs,
 } from "../../../utils/calendarDate.ts";
+import { isForeign } from "../../../utils/currency.ts";
 import { formatAmount, isValidAmount } from "../../../utils/money.ts";
 import {
   EMPTY_LIST_SEARCH,
@@ -95,6 +99,7 @@ const LIST_KEYS = [
   "sort",
   "order",
   "page",
+  "approval",
 ];
 
 const voucherHref = (voucher: { type: VoucherListItem["type"]; id: string }) =>
@@ -190,6 +195,7 @@ interface VoucherListProps {
 const VoucherList: FC<VoucherListProps> = ({ type }) => {
   const can = usePermission();
   const confirm = useConfirmDialog();
+  const { baseCurrency, makerChecker } = useCompanySettings();
   const [params, setParams] = useSearchParams();
   const search = readVoucherListSearch(params);
   const update = (change: Partial<VoucherListSearch>) =>
@@ -223,7 +229,14 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
       search.amountMax,
     ),
   );
-  const listParams = toListParams(search, PAGE_SIZE, type?.code);
+  // Maker–checker: the drafts someone else made, for this user to approve.
+  const approvals = makerChecker && can("voucher.post");
+  const awaiting = approvals && search.awaitingApproval;
+  const listParams = toListParams(
+    { ...search, awaitingApproval: awaiting },
+    PAGE_SIZE,
+    type?.code,
+  );
   const list = useVoucherListQuery(listParams);
   const total = list.data?.pagination.total ?? 0;
 
@@ -272,6 +285,7 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
     search.amountMax,
   ].filter(Boolean).length;
   const filtered =
+    search.awaitingApproval ||
     Boolean(search.search) ||
     (!type && search.types.length > 0) ||
     search.statuses.length > 0 ||
@@ -402,8 +416,16 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
             className="list-amount"
             delete={voucher.status === "cancelled"}
           >
+            {isForeign(voucher.currency, baseCurrency) && (
+              <span className="voucher-list-currency">{voucher.currency} </span>
+            )}
             {formatAmount(voucher.total)}
           </Typography.Text>
+          {isForeign(voucher.currency, baseCurrency) && (
+            <Typography.Text type="secondary" className="list-cell-sub">
+              {baseCurrency} {formatAmount(voucher.baseTotal)}
+            </Typography.Text>
+          )}
           {voucher.paymentStatus === "partly_paid" && voucher.outstanding && (
             <Typography.Text type="secondary" className="list-cell-sub">
               {formatAmount(voucher.outstanding)} due
@@ -466,6 +488,26 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
       count={list.data ? total : undefined}
       filters={
         <>
+          {approvals && (
+            <Segmented
+              value={awaiting ? "approval" : "all"}
+              onChange={(value) =>
+                update({ awaitingApproval: value === "approval" })
+              }
+              options={[
+                { value: "all", label: "All" },
+                {
+                  value: "approval",
+                  label: (
+                    <span className="voucher-list-approval">
+                      <HourglassOutlined /> Awaiting my approval
+                    </span>
+                  ),
+                },
+              ]}
+              aria-label="Show"
+            />
+          )}
           <SearchInput
             value={searchText}
             onChange={setSearchText}
@@ -691,11 +733,13 @@ const VoucherList: FC<VoucherListProps> = ({ type }) => {
               <Empty
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
                 description={
-                  filtered
-                    ? "No vouchers match these filters"
-                    : type
-                      ? `No ${type.plural.toLowerCase()} yet`
-                      : "No vouchers yet"
+                  awaiting
+                    ? "Nothing is waiting for your approval"
+                    : filtered
+                      ? "No vouchers match these filters"
+                      : type
+                        ? `No ${type.plural.toLowerCase()} yet`
+                        : "No vouchers yet"
                 }
               />
             ),

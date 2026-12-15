@@ -10,6 +10,7 @@ import {
   MailOutlined,
   PhoneOutlined,
   PlusOutlined,
+  SafetyCertificateOutlined,
   ShopOutlined,
   StopOutlined,
   SwapOutlined,
@@ -315,6 +316,15 @@ const CompanyDetailPage: FC = () => {
             icon={<EnvironmentOutlined />}
             label="Address"
             value={data.address}
+          />
+          <Detail
+            icon={<SafetyCertificateOutlined />}
+            label="Voucher approval"
+            value={
+              data.makerChecker
+                ? "Maker–checker: another user posts"
+                : "Off: makers post their own"
+            }
           />
           <Detail
             icon={<CalendarOutlined />}

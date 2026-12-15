@@ -52,6 +52,8 @@ export interface VoucherLineInput {
 export interface ItemVoucherInput extends VoucherHeaderInput {
   type: ItemVoucherType;
   partyId: string;
+  /** Foreign-currency parties only: base units for 1 foreign unit, e.g. "3.6725". */
+  exchangeRate?: string;
   lines: VoucherLineInput[];
   /** Adjustment to the total, −0.99 to 0.99. */
   roundOff?: string;
@@ -61,7 +63,10 @@ export interface PaymentVoucherInput extends VoucherHeaderInput {
   type: PaymentVoucherType;
   partyId: string;
   cashBankAccountId: string;
+  /** In the party's currency. */
   amount: string;
+  /** Foreign-currency parties only. */
+  exchangeRate?: string;
   /** Which invoices this receipt or payment settles. */
   allocations?: AllocationInput[];
 }
@@ -111,6 +116,9 @@ export interface VoucherLine {
   net: string;
   vat: string;
   total: string;
+  /** net and vat in the base currency (the same as net / vat for a base voucher). */
+  baseNet: string;
+  baseVat: string;
 }
 
 export interface VoucherEntry {
@@ -128,6 +136,14 @@ export interface LedgerRow {
   credit: string;
   /** Added when the voucher was cancelled. */
   isReversal?: boolean;
+  /** A foreign party's row: the same amount in the party's currency. */
+  foreign?: ForeignAmount | null;
+}
+
+export interface ForeignAmount {
+  currency: string;
+  debit: string;
+  credit: string;
 }
 
 export interface UserRef {
@@ -139,6 +155,8 @@ export interface VoucherAllocation {
   invoiceId: string;
   invoiceNumber: string;
   amount: string;
+  /** The invoice's own rate: the link clears the invoice at it. */
+  exchangeRate: string;
 }
 
 export interface VoucherSettlement {
@@ -184,7 +202,16 @@ export interface Voucher {
   narration: string;
   lines: VoucherLine[];
   entries: VoucherEntry[];
+  /** In the party's currency. */
   totals: VoucherTotalsView;
+  /** The party's currency (the base currency for local parties); null on old vouchers. */
+  currency: string | null;
+  /** "1" for base-currency vouchers. */
+  exchangeRate: string;
+  /** What the ledger got, in the base currency. */
+  baseTotals: VoucherTotalsView;
+  /** Receipts and payments: gain (+) or loss (−) against the invoices' rates. */
+  exchangeDifference: string;
   allocations: VoucherAllocation[];
   /** Invoices only: how much has been paid, and by which receipts. */
   settlement: VoucherSettlement | null;
@@ -231,7 +258,10 @@ export interface VoucherListItem {
   party: NamedRef | null;
   reference: string;
   narration: string;
+  /** In the party's currency. */
   total: string;
+  currency: string | null;
+  baseTotal: string;
   paymentStatus: PaymentStatus | null;
   outstanding: string | null;
   createdBy: UserRef | null;
@@ -252,6 +282,8 @@ export interface VoucherListParams {
   paymentStatus?: PaymentStatus;
   partyId?: string;
   createdBy?: string;
+  /** Maker–checker: drafts the current user may post (not created or last edited by them). */
+  awaitingApproval?: boolean;
   dateFrom?: CalendarDate;
   dateTo?: CalendarDate;
   amountMin?: string;

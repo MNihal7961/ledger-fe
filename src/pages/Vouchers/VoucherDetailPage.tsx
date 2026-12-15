@@ -2,7 +2,10 @@ import {
   CheckOutlined,
   CopyOutlined,
   DeleteOutlined,
+  DownloadOutlined,
   EditOutlined,
+  FilePdfOutlined,
+  HourglassOutlined,
   MoreOutlined,
   PrinterOutlined,
   StopOutlined,
@@ -39,14 +42,17 @@ import {
   voucherType,
   type VoucherTypeInfo,
 } from "../../config/voucherTypes.tsx";
+import { useAuth } from "../../context/auth/useAuth.ts";
 import { useBranch } from "../../context/branch/useBranch.ts";
 import {
   useCopyVoucherMutation,
   useDeleteVoucherMutation,
   useNextVoucherNumberQuery,
   usePostVoucherMutation,
+  useVoucherPdfMutation,
   useVoucherQuery,
 } from "../../hooks/api/useVoucherApi.ts";
+import { useCompanySettings } from "../../hooks/useCompanySettings.ts";
 import { useConfirmDialog } from "../../hooks/useConfirmDialog.tsx";
 import { usePermission } from "../../hooks/usePermission.ts";
 import type {
@@ -56,16 +62,18 @@ import type {
   VoucherStatus,
 } from "../../interface/voucher.ts";
 import { ledgerPath } from "../../routes/paths.ts";
+import { saveFile } from "../../services/api/download.ts";
 import { formatCalendarDate } from "../../utils/calendarDate.ts";
+import { isForeign } from "../../utils/currency.ts";
 import { formatDateTime } from "../../utils/format.ts";
 import { formatAmount } from "../../utils/money.ts";
-import { fromMinor, toMinor } from "../../utils/voucherMath.ts";
+import { fromMinor, toMinor, toSignedMinor } from "../../utils/voucherMath.ts";
 import "../../components/common/ListPanel.scss";
 import CancelVoucherModal from "./CancelVoucherModal.tsx";
 import VoucherFormDrawer from "./form/VoucherFormDrawer.tsx";
 import VoucherHistory from "./VoucherHistory.tsx";
 import { PARTY_TYPE } from "./form/voucherForm.ts";
-import { voucherActions } from "./voucherActions.ts";
+import { isOwnDraft, voucherActions } from "./voucherActions.ts";
 import "./form/VoucherForm.scss";
 import "./VoucherDetail.scss";
 
@@ -165,8 +173,12 @@ const ENTRY_COLUMNS: TableColumnsType<VoucherEntry> = [
   amountColumn<VoucherEntry>("Credit", "credit"),
 ];
 
-const TotalsBlock: FC<{ voucher: Voucher }> = ({ voucher }) => {
+const TotalsBlock: FC<{ voucher: Voucher; baseCurrency: string }> = ({
+  voucher,
+  baseCurrency,
+}) => {
   const { totals } = voucher;
+  const foreign = isForeign(voucher.currency, baseCurrency);
   const rows: [string, string][] = [
     ["Amount", totals.amount],
     ["Discount", totals.discount],
@@ -187,11 +199,23 @@ const TotalsBlock: FC<{ voucher: Voucher }> = ({ voucher }) => {
         </div>
       ))}
       <div className="voucher-totals-row voucher-totals-total">
-        <Typography.Text strong>Total</Typography.Text>
+        <Typography.Text strong>
+          {foreign ? `Total (${voucher.currency})` : "Total"}
+        </Typography.Text>
         <Typography.Text strong className="voucher-totals-value">
           {formatAmount(totals.total)}
         </Typography.Text>
       </div>
+      {foreign && (
+        <div className="voucher-totals-row voucher-totals-base">
+          <Typography.Text type="secondary">
+            In {baseCurrency} at {voucher.exchangeRate}
+          </Typography.Text>
+          <Typography.Text type="secondary" className="voucher-totals-value">
+            {formatAmount(voucher.baseTotals.total)}
+          </Typography.Text>
+        </div>
+      )}
     </div>
   );
 };
@@ -254,7 +278,11 @@ const SettlementPanel: FC<{ voucher: Voucher }> = ({ voucher }) => {
 };
 
 /** A receipt's or payment's links: which invoices it settles. */
-const AllocationsPanel: FC<{ voucher: Voucher }> = ({ voucher }) => {
+const AllocationsPanel: FC<{ voucher: Voucher; baseCurrency: string }> = ({
+  voucher,
+  baseCurrency,
+}) => {
+  const foreign = isForeign(voucher.currency, baseCurrency);
   const invoiceType = voucherType(voucher.type === "PV" ? "PI" : "SI");
   const linked = voucher.allocations.reduce(
     (sum, allocation) => sum + (toMinor(allocation.amount) ?? 0n),
@@ -283,6 +311,7 @@ const AllocationsPanel: FC<{ voucher: Voucher }> = ({ voucher }) => {
                 </Link>
                 <Typography.Text type="secondary" className="list-cell-sub">
                   {invoiceType.name}
+                  {foreign && ` · cleared at ${allocation.exchangeRate}`}
                 </Typography.Text>
               </div>
               <Typography.Text className="voucher-detail-amount">
@@ -311,15 +340,21 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const can = usePermission();
   const { activeBranch } = useBranch();
+  const { user } = useAuth();
+  const { baseCurrency, makerChecker } = useCompanySettings();
   const voucher = useVoucherQuery(voucherId);
   const post = usePostVoucherMutation();
   const copy = useCopyVoucherMutation();
   const remove = useDeleteVoucherMutation();
+  const pdf = useVoucherPdfMutation();
   const confirm = useConfirmDialog();
   const [cancelling, setCancelling] = useState(false);
   const data = voucher.data;
   const status = (data?.status ?? "draft") as VoucherStatus;
-  const actions = voucherActions(status, can);
+  const actions = voucherActions(status, can, {
+    makerChecker,
+    ownDraft: data ? isOwnDraft(data, user?.id) : false,
+  });
   const editing = Boolean(data && actions.edit && searchParams.has("edit"));
   const tab = searchParams.get("tab") === "history" ? "history" : "details";
   const setTab = (next: string) =>
@@ -382,7 +417,9 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
 
   const confirmPost = () =>
     confirm({
-      title: `Post this ${name}?`,
+      title: makerChecker
+        ? `Approve and post this ${name}?`
+        : `Post this ${name}?`,
       content: (
         <>
           It gets the next number
@@ -398,11 +435,14 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
           ) : null}{" "}
           and its rows are written to the ledger. A posted voucher can't be
           deleted, only cancelled.
+          {makerChecker &&
+            data?.createdBy &&
+            ` You approve it as the checker; ${data.createdBy.name} stays its maker.`}
         </>
       ),
       icon: <CheckOutlined />,
       tone: "primary",
-      okText: "Post",
+      okText: makerChecker ? "Approve and post" : "Post",
       onOk: () =>
         data?.id
           ? post
@@ -447,7 +487,9 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
     ...(actions.copy
       ? [{ key: "copy", icon: <CopyOutlined />, label: "Copy as new draft" }]
       : []),
-    { key: "print", icon: <PrinterOutlined />, label: "Print or save as PDF" },
+    { key: "pdf", icon: <FilePdfOutlined />, label: "Open PDF" },
+    { key: "download", icon: <DownloadOutlined />, label: "Download PDF" },
+    { key: "print", icon: <PrinterOutlined />, label: "Print this page" },
     ...(actions.cancel || actions.delete ? [{ type: "divider" as const }] : []),
     ...(actions.cancel
       ? [
@@ -470,8 +512,34 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
         ]
       : []),
   ];
+  const pdfName = () =>
+    `${data?.number ?? `draft-${type.code.toLowerCase()}-${data?.date ?? ""}`}.pdf`;
+  // The tab opens now, while the click still counts as the user's: a tab opened
+  // after the download would be blocked as a pop-up.
+  const openPdf = () => {
+    if (!data?.id) return;
+    const tab = window.open("", "_blank");
+    pdf.mutate(data.id, {
+      onSuccess: (blob) => {
+        const url = URL.createObjectURL(blob);
+        if (tab) tab.location.href = url;
+        else saveFile({ blob, fileName: pdfName() });
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      onError: () => tab?.close(),
+    });
+  };
+  const downloadPdf = () => {
+    if (!data?.id) return;
+    pdf.mutate(data.id, {
+      onSuccess: (blob) => saveFile({ blob, fileName: pdfName() }),
+    });
+  };
+
   const onMenu: MenuProps["onClick"] = ({ key }) => {
     if (key === "copy") confirmCopy();
+    else if (key === "pdf") openPdf();
+    else if (key === "download") downloadPdf();
     else if (key === "print") window.print();
     else if (key === "cancel") setCancelling(true);
     else if (key === "delete") confirmDelete();
@@ -479,6 +547,8 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
 
   const title = data ? (data.number ?? `Draft ${name}`) : type.name;
   const isPayment = data?.type === "RV" || data?.type === "PV";
+  const foreign = Boolean(data && isForeign(data.currency, baseCurrency));
+  const exchangeDifference = toSignedMinor(data?.exchangeDifference ?? "0");
   const changed =
     data && data.version > 1 && data.updatedBy && data.updatedAt ? data : null;
 
@@ -510,7 +580,7 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
                   onClick={confirmPost}
                   loading={post.isPending}
                 >
-                  Post
+                  {makerChecker ? "Approve and post" : "Post"}
                 </Button>
               )}
               {actions.edit && (
@@ -528,7 +598,7 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
               >
                 <Button
                   icon={<MoreOutlined />}
-                  loading={copy.isPending || remove.isPending}
+                  loading={copy.isPending || remove.isPending || pdf.isPending}
                 >
                   More
                 </Button>
@@ -559,6 +629,16 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
                   used.
                 </>
               }
+            />
+          )}
+
+          {actions.selfApproval && (
+            <Alert
+              type="info"
+              showIcon
+              icon={<HourglassOutlined />}
+              title="Waiting for approval"
+              description="You created or last edited this draft. Approval is on for this company, so another user with posting rights must post it."
             />
           )}
 
@@ -629,10 +709,55 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
                       </Typography.Text>
                     </Detail>
                   )}
+                  {foreign && (
+                    <Detail label="Currency">
+                      <Typography.Text>
+                        {data.currency}
+                        <Typography.Text type="secondary">
+                          {" · "}1 {data.currency} = {data.exchangeRate}{" "}
+                          {baseCurrency}
+                        </Typography.Text>
+                      </Typography.Text>
+                    </Detail>
+                  )}
                   {isPayment && (
                     <Detail label="Amount">
-                      <Typography.Text strong className="voucher-detail-amount">
-                        {formatAmount(data.totals.total)}
+                      <div className="list-cell-main">
+                        <Typography.Text
+                          strong
+                          className="voucher-detail-amount"
+                        >
+                          {foreign && `${data.currency} `}
+                          {formatAmount(data.totals.total)}
+                        </Typography.Text>
+                        {foreign && (
+                          <Typography.Text
+                            type="secondary"
+                            className="list-cell-sub"
+                          >
+                            {baseCurrency} {formatAmount(data.baseTotals.total)}
+                          </Typography.Text>
+                        )}
+                      </div>
+                    </Detail>
+                  )}
+                  {exchangeDifference !== null && exchangeDifference !== 0n && (
+                    <Detail
+                      label={
+                        exchangeDifference > 0n
+                          ? "Exchange gain"
+                          : "Exchange loss"
+                      }
+                    >
+                      <Typography.Text className="voucher-detail-amount">
+                        {baseCurrency}{" "}
+                        {formatAmount(
+                          fromMinor(
+                            exchangeDifference < 0n
+                              ? -exchangeDifference
+                              : exchangeDifference,
+                          ),
+                        )}
                       </Typography.Text>
                     </Detail>
                   )}
@@ -693,7 +818,7 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
                     size="middle"
                     scroll={{ x: "max-content" }}
                   />
-                  <TotalsBlock voucher={data} />
+                  <TotalsBlock voucher={data} baseCurrency={baseCurrency} />
                 </section>
               )}
 
@@ -715,7 +840,9 @@ const VoucherDetailPage: FC<{ type: VoucherTypeInfo }> = ({ type }) => {
               {data.settlement && data.status !== "draft" && (
                 <SettlementPanel voucher={data} />
               )}
-              {isPayment && <AllocationsPanel voucher={data} />}
+              {isPayment && (
+                <AllocationsPanel voucher={data} baseCurrency={baseCurrency} />
+              )}
 
               <section className="voucher-detail-panel">
                 <div className="voucher-form-panel-head">

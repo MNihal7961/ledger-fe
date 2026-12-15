@@ -204,3 +204,16 @@ describe("toAuditFilters", () => {
     });
   });
 });
+
+describe("multi-currency fields", () => {
+  it("names the currency, rate and base total", () => {
+    assert.equal(changeLabel("currency"), "Currency");
+    assert.equal(changeLabel("exchangeRate"), "Exchange rate");
+    assert.equal(changeLabel("baseTotal"), "Total in base currency");
+  });
+
+  it("keeps the rate's decimals, and formats the base total as money", () => {
+    assert.equal(formatChangeValue("exchangeRate", "3.6725"), "3.6725");
+    assert.equal(formatChangeValue("baseTotal", "1836.25"), "1,836.25");
+  });
+});

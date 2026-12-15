@@ -39,13 +39,24 @@ import {
   useUpdateVoucherMutation,
   useVoucherPreviewQuery,
 } from "../../../hooks/api/useVoucherApi.ts";
+import { useCompanySettings } from "../../../hooks/useCompanySettings.ts";
 import { useConfirmDialog } from "../../../hooks/useConfirmDialog.tsx";
 import { useDebouncedValue } from "../../../hooks/useDebouncedValue.ts";
 import { usePermission } from "../../../hooks/usePermission.ts";
 import type { Voucher, VoucherInput } from "../../../interface/voucher.ts";
 import { ApiError } from "../../../services/api/ApiError.ts";
 import { fromDayjs } from "../../../utils/calendarDate.ts";
-import { fromMinor, sumJournal, toMinor } from "../../../utils/voucherMath.ts";
+import {
+  isForeign,
+  isValidRate,
+  toBaseMinor,
+} from "../../../utils/currency.ts";
+import {
+  fromMinor,
+  sumJournal,
+  toMinor,
+  toSignedMinor,
+} from "../../../utils/voucherMath.ts";
 import { splitFieldErrors, type NamePath } from "../../../utils/fieldPaths.ts";
 import {
   errorScrollOptions,
@@ -75,6 +86,7 @@ const MASTER_LIMIT = 100;
 const HEADER_FIELDS = new Set([
   "date",
   "partyId",
+  "exchangeRate",
   "reference",
   "narration",
   "roundOff",
@@ -127,8 +139,9 @@ const VoucherForm: FC<VoucherFormProps> = ({
   const create = useCreateVoucherMutation();
   const update = useUpdateVoucherMutation();
   const posted = voucher?.status === "posted";
+  const { baseCurrency } = useCompanySettings();
   const [startValues] = useState(() =>
-    voucher ? fromVoucher(voucher) : initialValues(type.code),
+    voucher ? fromVoucher(voucher, baseCurrency) : initialValues(type.code),
   );
   // What this voucher already put on each invoice: that much is payable again.
   const savedAllocations = useMemo(
@@ -185,6 +198,24 @@ const VoucherForm: FC<VoucherFormProps> = ({
   const date = values?.date
     ? fromDayjs(values.date)
     : fromDayjs(startValues.date);
+
+  // A foreign-currency party: amounts are typed in its currency, with a rate to the base.
+  const partyId = values ? values.partyId : startValues.partyId;
+  const currencyOf = (id?: string) =>
+    parties.find((party) => party.id === id)?.currency ??
+    (id && id === voucher?.party?.id ? voucher.currency : null) ??
+    baseCurrency;
+  const currency = currencyOf(partyId);
+  const foreign = kind !== "journal" && isForeign(currency, baseCurrency);
+  const rate = (values?.exchangeRate ?? startValues.exchangeRate).trim();
+  const rateReady = foreign && isValidRate(rate);
+  const inBase = (amount: string) => {
+    const minor = toMinor(amount);
+    const base = minor === null ? null : toBaseMinor(minor, rate);
+    return base === null
+      ? null
+      : `${baseCurrency} ${formatAmount(fromMinor(base))}`;
+  };
   // A posted voucher keeps its number; anything else shows the next one.
   const nextNumber = useNextVoucherNumberQuery(type.code, date, !posted);
 
@@ -201,7 +232,9 @@ const VoucherForm: FC<VoucherFormProps> = ({
 
   // The server's preview runs once typing pauses, and only on a complete enough voucher.
   const previewKey = JSON.stringify(
-    values?.date ? toVoucherInput(type.code, values, { preview: true }) : null,
+    values?.date
+      ? toVoucherInput(type.code, values, { preview: true, foreign })
+      : null,
   );
   const debouncedKey = useDebouncedValue(previewKey, 400);
   const previewInput = useMemo(
@@ -211,6 +244,9 @@ const VoucherForm: FC<VoucherFormProps> = ({
   const preview = useVoucherPreviewQuery(previewInput);
   const previewStale = previewKey !== debouncedKey || preview.isFetching;
   const creditLimit = preview.data?.creditLimit;
+  const exchangeDifference = toSignedMinor(
+    preview.data?.voucher.exchangeDifference ?? "0",
+  );
 
   const save = async (post: boolean) => {
     if (saving.current) return;
@@ -244,6 +280,7 @@ const VoucherForm: FC<VoucherFormProps> = ({
     const input = toVoucherInput(type.code, all, {
       post: posted ? false : post,
       version: voucher?.version,
+      foreign,
     });
     if (!input) return;
 
@@ -305,6 +342,13 @@ const VoucherForm: FC<VoucherFormProps> = ({
         // Invoices belong to a party: another party, other invoices.
         if (kind === "payment" && "partyId" in changed) {
           form.setFieldValue("allocations", []);
+        }
+        // Only a foreign party has a rate; a base-currency one must send none.
+        if (
+          "partyId" in changed &&
+          !isForeign(currencyOf(changed.partyId), baseCurrency)
+        ) {
+          form.setFieldValue("exchangeRate", "");
         }
       }}
     >
@@ -385,8 +429,43 @@ const VoucherForm: FC<VoucherFormProps> = ({
                   }
                   options={parties.map((party) => ({
                     value: party.id,
-                    label: `${party.code} · ${party.name}`,
+                    label: `${party.code} · ${party.name}${party.currency !== baseCurrency ? ` (${party.currency})` : ""}`,
                   }))}
+                />
+              </Form.Item>
+            )}
+
+            {foreign && (
+              <Form.Item
+                name="exchangeRate"
+                label="Exchange rate"
+                extra={`${baseCurrency} for 1 ${currency}. Amounts are entered in ${currency}; the ledger is kept in ${baseCurrency}.`}
+                rules={[
+                  { required: true, message: "Enter the exchange rate" },
+                  {
+                    validator: (_, value: string) =>
+                      !value || isValidRate(value)
+                        ? Promise.resolve()
+                        : Promise.reject(
+                            new Error("Above 0, up to 6 decimals"),
+                          ),
+                  },
+                ]}
+              >
+                <Input
+                  inputMode="decimal"
+                  placeholder="3.6725"
+                  prefix={
+                    <Typography.Text type="secondary">
+                      1 {currency} =
+                    </Typography.Text>
+                  }
+                  suffix={
+                    <Typography.Text type="secondary">
+                      {baseCurrency}
+                    </Typography.Text>
+                  }
+                  className="voucher-form-amount"
                 />
               </Form.Item>
             )}
@@ -411,7 +490,12 @@ const VoucherForm: FC<VoucherFormProps> = ({
                 </Form.Item>
                 <Form.Item
                   name="amount"
-                  label="Amount"
+                  label={foreign ? `Amount (${currency})` : "Amount"}
+                  extra={
+                    rateReady && values?.amount && inBase(values.amount)
+                      ? `= ${inBase(values.amount)}`
+                      : undefined
+                  }
                   rules={[
                     { required: true, message: "Enter the amount" },
                     {
@@ -474,12 +558,18 @@ const VoucherForm: FC<VoucherFormProps> = ({
               form={form}
               items={items.data?.items ?? []}
               taxes={taxes.data ?? []}
+              currency={foreign ? currency : undefined}
+              exchangeRate={foreign ? rate : undefined}
               loading={mastersLoading}
               disabled={busy}
             />
             {/* The foot of the invoice: totals right under the lines they add up. */}
             <div className="voucher-form-totals">
-              <VoucherTotals form={form} taxes={taxes.data ?? []} />
+              <VoucherTotals
+                form={form}
+                taxes={taxes.data ?? []}
+                foreign={foreign ? { currency, baseCurrency, rate } : undefined}
+              />
             </div>
           </section>
         )}
@@ -494,7 +584,9 @@ const VoucherForm: FC<VoucherFormProps> = ({
                 type="secondary"
                 className="voucher-form-panel-note"
               >
-                Optional · the ledger is the same either way
+                {foreign
+                  ? "Optional · each invoice clears at its own rate"
+                  : "Optional · the ledger is the same either way"}
               </Typography.Text>
             </div>
             <AllocationsEditor
@@ -583,6 +675,23 @@ const VoucherForm: FC<VoucherFormProps> = ({
           ) : preview.data ? (
             <div className={previewStale ? "voucher-form-stale" : undefined}>
               <LedgerRows {...preview.data.voucher.ledger} />
+              {exchangeDifference !== null && exchangeDifference !== 0n && (
+                <Typography.Text
+                  type="secondary"
+                  className="voucher-form-exchange"
+                >
+                  Exchange {exchangeDifference > 0n ? "gain" : "loss"} of{" "}
+                  {baseCurrency}{" "}
+                  {formatAmount(
+                    fromMinor(
+                      exchangeDifference < 0n
+                        ? -exchangeDifference
+                        : exchangeDifference,
+                    ),
+                  )}
+                  : the invoices were booked at other rates.
+                </Typography.Text>
+              )}
             </div>
           ) : (
             <Skeleton active paragraph={{ rows: 3 }} title={false} />
@@ -615,6 +724,7 @@ const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
   const confirm = useConfirmDialog();
   const can = usePermission();
   const canPost = can("voucher.post");
+  const { makerChecker } = useCompanySettings();
   // Half the screen from md up; the whole screen below that.
   const { md } = Grid.useBreakpoint();
   const formRef = useRef<VoucherFormHandle>(null);
@@ -664,9 +774,11 @@ const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
       // Fixed at the bottom; only the form above it scrolls.
       footer={
         <div className="voucher-form-bar">
-          {!canPost && !posted && (
+          {!posted && (makerChecker || !canPost) && (
             <Typography.Text type="secondary" className="voucher-form-bar-text">
-              Drafts only: someone with posting rights posts them.
+              {makerChecker
+                ? "Approval is on: save a draft, and another user posts it."
+                : "Drafts only: someone with posting rights posts them."}
             </Typography.Text>
           )}
           <div className="voucher-form-bar-actions">
@@ -674,7 +786,7 @@ const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
               Cancel
             </Button>
             <Button
-              type={posted ? "primary" : "default"}
+              type={posted || !canPost || makerChecker ? "primary" : "default"}
               icon={<SaveOutlined />}
               onClick={() => formRef.current?.save(false)}
               loading={saving === "draft"}
@@ -682,7 +794,7 @@ const VoucherFormDrawer: FC<VoucherFormDrawerProps> = ({
             >
               {posted ? "Save changes" : "Save draft"}
             </Button>
-            {canPost && !posted && (
+            {canPost && !posted && !makerChecker && (
               <Button
                 type="primary"
                 icon={<CheckOutlined />}

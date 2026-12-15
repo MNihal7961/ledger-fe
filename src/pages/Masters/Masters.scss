@@ -43,3 +43,16 @@
   align-items: center;
   gap: 10px;
 }
+
+// A party's name, with its currency when it isn't the base one.
+.party-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.party-currency {
+  margin: 0;
+  font-size: 11px;
+  line-height: 18px;
+}
