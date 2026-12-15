@@ -1,34 +1,103 @@
+@use "../../../styles/breakpoints" as *;
+
 .year-summary {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
-.year-summary-counts {
+.year-summary-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+
+  .anticon {
+    font-size: 10px;
+  }
+}
+
+.year-summary-total {
   display: flex;
-  flex-direction: column;
-  margin: -4px -8px 0;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.year-summary .year-summary-total-number {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+// the year's vouchers split by status, same colours as the dots
+.year-summary-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+
+.year-summary-bar-part {
+  min-width: 6px;
+  border-radius: 999px;
+}
+
+// one tile per status, three across
+.year-summary-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .year-summary-count {
-  display: grid;
-  grid-template-columns: 8px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 8px;
-  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  // 8px at the sides so "Cancelled" still fits three across on a phone
+  padding: 10px 8px 10px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
   color: inherit;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
 
   &:hover,
   &:focus-visible {
+    border-color: rgb(37 99 235 / 0.35);
     background: var(--color-canvas);
   }
 }
 
-// Same colours as the status tags.
+.year-summary-count-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  white-space: nowrap;
+
+  .ant-typography {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // three tiles across a phone are narrow, so "Cancelled" needs a smaller size
+  @media (max-width: $screen-xs-max) {
+    gap: 4px;
+    font-size: 11px;
+  }
+}
+
+// same colours as the status tags
 .year-summary-dot {
+  flex-shrink: 0;
   width: 8px;
   height: 8px;
   border-radius: 999px;
@@ -47,8 +116,43 @@
 }
 
 .year-summary .year-summary-number {
-  font-size: 15px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
+}
+
+// a nudge when drafts are left unposted
+.year-summary-pending {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #92400e;
+  background: #fef3c7;
+  font-size: 13px;
+
+  &:hover,
+  &:focus-visible {
+    color: #92400e;
+    background: #fde68a;
+  }
+}
+
+.year-summary-pending-icon {
+  flex-shrink: 0;
+}
+
+.year-summary .year-summary-pending-text {
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  font-weight: 500;
+}
+
+.year-summary-pending-arrow {
+  font-size: 10px;
 }
 
 .year-summary-create {
@@ -73,30 +177,50 @@
 }
 
 .year-summary-action {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  overflow: hidden;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--color-foreground);
   font-size: 13px;
   font-weight: 500;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   transition:
     border-color 0.15s,
     background-color 0.15s;
 
-  .anticon {
-    color: var(--color-primary);
-    font-size: 11px;
-  }
-
-  &:hover {
+  &:hover,
+  &:focus-visible {
     border-color: var(--color-primary);
     background: var(--color-primary-bg);
     color: var(--color-foreground);
+  }
+}
+
+// smaller version of the shared home-tone icon tile
+.year-summary-action-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.year-summary-action-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .year-summary-count,
+  .year-summary-action {
+    transition: none;
   }
 }

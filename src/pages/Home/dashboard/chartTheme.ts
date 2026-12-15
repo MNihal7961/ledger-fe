@@ -18,7 +18,4 @@ export const CHART_COLORS = {
 // 0–30, 31–60, 61–90, over 90 days, older is darker
 export const AGEING_COLORS = ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"];
 
-// near-black on the light steps, white on the dark
-export const AGEING_TEXT = ["#0b0b0b", "#0b0b0b", "#ffffff", "#ffffff"];
-
 export const AXIS_TICK = { fill: CHART_COLORS.inkMuted, fontSize: 12 };
