@@ -1,9 +1,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { LedgerQuery } from "../../interface/ledger.ts";
-import * as ledgerService from "../../services/ledger.service.ts";
+import ledgerService from "../../services/ledger.service.ts";
 import { queryKeys } from "./queryKeys.ts";
 
-/** Keeps the last page on screen while the next one loads. */
+// keeps the last page on screen while the next one loads
 export const useAccountLedgerQuery = (
   accountId: string | null,
   query: LedgerQuery,

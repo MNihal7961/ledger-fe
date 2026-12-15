@@ -10,7 +10,7 @@ import type {
   RoleAssignmentInput,
   UpdateUserRequest,
 } from "../../interface/user.ts";
-import * as userService from "../../services/user.service.ts";
+import userService from "../../services/user.service.ts";
 import { queryKeys } from "./queryKeys.ts";
 
 export const useUsersQuery = (params: ListUsersParams) =>

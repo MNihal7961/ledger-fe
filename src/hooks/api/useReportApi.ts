@@ -1,10 +1,10 @@
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import type { ReportKind, ReportParams } from "../../interface/report.ts";
 import { saveFile, type DownloadedFile } from "../../services/api/download.ts";
-import * as reportService from "../../services/report.service.ts";
+import reportService from "../../services/report.service.ts";
 import { queryKeys } from "./queryKeys.ts";
 
-/** Keeps the last figures on screen while new choices load. */
+// keeps the last figures on screen while new choices load
 export const useReportQuery = <K extends ReportKind>(
   kind: K,
   params: ReportParams,
@@ -17,7 +17,6 @@ export const useReportQuery = <K extends ReportKind>(
     enabled,
   });
 
-/** Runs a CSV export and saves the file. */
 export const useDownloadMutation = () =>
   useMutation({
     mutationFn: (download: () => Promise<DownloadedFile>) => download(),

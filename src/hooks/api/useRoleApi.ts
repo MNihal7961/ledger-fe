@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../context/auth/useAuth.ts";
-import * as authService from "../../services/auth.service.ts";
-import * as roleService from "../../services/role.service.ts";
+import authService from "../../services/auth.service.ts";
+import roleService from "../../services/role.service.ts";
 import { queryKeys } from "./queryKeys.ts";
 
 export const useRolesQuery = (enabled = true) =>
