@@ -36,16 +36,12 @@ import FinancialYearChip from "./FinancialYearChip.tsx";
 import SideMenu from "./SideMenu.tsx";
 import "./AppLayout.scss";
 
-/**
- * Layout for logged-in pages: a full-height sidebar (logo, workspace switcher, menu) and
- * a main column with the top bar and the page. Only the page area scrolls. From 992px the
- * menu is a sidebar with a collapse bar at its bottom; below that the top bar's button
- * opens it in a drawer. ⌘K / Ctrl+K opens the command palette anywhere.
- */
+// only the page area scrolls; from 992px the menu is a sidebar, below that a drawer
+// ⌘K / Ctrl+K opens the command palette anywhere
 const AppLayout: FC = () => {
   const { user, roles } = useAuth();
   const { activeBranch } = useBranch();
-  // The role that applies right now: in the active branch, else the global one.
+  // in the active branch, else the global one
   const currentRole =
     activeBranch?.roles.join(", ") || roles[0]?.role.name || "No role";
   const logout = useLogoutMutation();
@@ -70,8 +66,7 @@ const AppLayout: FC = () => {
   }, []);
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
-  // The page area scrolls on its own (not the window), so the browser won't reset
-  // it: start each new page at the top instead of where the last one was left.
+  // the page area scrolls on its own, so the browser won't reset it: start each page at the top
   const { pathname } = useLocation();
   const contentRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -96,7 +91,7 @@ const AppLayout: FC = () => {
     else if (key === "logout-all") confirmLogoutAll();
   };
 
-  // The product's mark; the company and branch are in the workspace switcher below.
+  // the company and branch are in the workspace switcher below
   const brand = (compact: boolean) => (
     <Link
       to={PATHS.home}
@@ -121,24 +116,24 @@ const AppLayout: FC = () => {
         <div className="app-layout-sider-inner">
           <div className="app-layout-sider-brand">{brand(collapsed)}</div>
 
-          {/* Branch first: everything below it works in this branch. */}
+          {/* branch first: everything below it works in this branch */}
           <div className="app-layout-sider-top">
             <BranchSwitcher collapsed={collapsed} />
           </div>
 
           <div className="app-layout-sider-menu">
-            {/* Remount on collapse/expand so open sections reset (see SideMenu). */}
+            {/* remount on collapse/expand so open sections reset (see SideMenu) */}
             <SideMenu key={String(collapsed)} collapsed={collapsed} />
           </div>
 
-          {/* Fixed at the bottom of the sidebar; only the menu above it scrolls. */}
+          {/* fixed at the bottom, only the menu above it scrolls */}
           <div className="app-layout-sider-footer">
             <Tooltip title={collapsed ? "Expand" : undefined} placement="right">
               <Button
                 type="text"
                 block
                 icon={
-                  // One chevron: points right to expand, turns to point left to collapse.
+                  // one chevron: right to expand, turns left to collapse
                   <RightOutlined
                     className={
                       collapsed
@@ -166,7 +161,7 @@ const AppLayout: FC = () => {
       <Layout className="app-layout-main">
         <Layout.Header className="app-layout-header">
           <div className="app-layout-header-start">
-            {/* Mobile only (hidden from 992px by CSS): opens the menu drawer. */}
+            {/* mobile only, hidden from 992px by CSS */}
             <Button
               type="text"
               icon={<MenuOutlined />}
@@ -174,7 +169,7 @@ const AppLayout: FC = () => {
               aria-label="Open menu"
               className="app-layout-menu-toggle"
             />
-            {/* Mobile: the brand, as the sidebar is hidden. Desktop: where you are. */}
+            {/* the brand on mobile, where the sidebar is hidden; the trail on desktop */}
             <div className="app-layout-header-brand">{brand(false)}</div>
             {trail.length > 0 && (
               <nav aria-label="Breadcrumb" className="app-layout-trail">
@@ -239,7 +234,7 @@ const AppLayout: FC = () => {
           </div>
         </Layout.Header>
 
-        {/* The only scrolling area. */}
+        {/* the only scrolling area */}
         <Layout.Content ref={contentRef} className="app-layout-content">
           <div className="app-layout-page">
             <Outlet />
@@ -247,7 +242,7 @@ const AppLayout: FC = () => {
         </Layout.Content>
       </Layout>
 
-      {/* Mobile menu. Closes after a link is clicked, and if the screen grows to desktop. */}
+      {/* closes after a link is clicked, and if the screen grows to desktop */}
       <Drawer
         className="app-layout-drawer"
         placement="left"

@@ -32,7 +32,6 @@ interface CommandPaletteProps {
   onClose: () => void;
 }
 
-/** ⌘K / Ctrl+K: jump to any page you can open, or start a new voucher. */
 const CommandPalette: FC<CommandPaletteProps> = ({ open, onClose }) => {
   const can = usePermission();
   const navigate = useNavigate();
@@ -112,7 +111,7 @@ const CommandPalette: FC<CommandPaletteProps> = ({ open, onClose }) => {
     }
   };
 
-  // A group heading only where the group changes, in result order.
+  // a group heading only where the group changes, in result order
   const headings = results.map((command, index) =>
     index === 0 || results[index - 1]?.group !== command.group
       ? command.group
