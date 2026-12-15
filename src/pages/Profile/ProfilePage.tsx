@@ -41,7 +41,6 @@ const HeroMeta: FC<{ icon: ReactNode; label: string; value: string }> = ({
   </div>
 );
 
-/** The logged-in user's details, password, sessions and access. */
 const ProfilePage: FC = () => {
   const { user, roles } = useAuth();
   const { branches } = useBranch();
