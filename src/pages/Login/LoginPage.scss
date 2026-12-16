@@ -32,3 +32,52 @@
   margin-top: 8px;
   margin-bottom: 0;
 }
+
+// demo logins for reviewers, under the form
+.demo-logins {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.demo-logins-title {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.demo-login {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.demo-login-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.demo-login-note {
+  font-size: 12px;
+}
+
+.demo-login-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.demo-login-label {
+  width: 64px;
+  flex-shrink: 0;
+  font-size: 12px;
+}

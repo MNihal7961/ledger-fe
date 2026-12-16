@@ -1,6 +1,7 @@
 import { LockOutlined, MailOutlined } from "@ant-design/icons";
 import { Button, Form, Input, Typography } from "antd";
 import type { FC } from "react";
+import { DEMO_LOGINS } from "../../config/demoLogins.ts";
 import { useLoginMutation } from "../../hooks/api/useAuthApi.ts";
 import { useDocumentTitle } from "../../hooks/useDocumentTitle.ts";
 import type { LoginRequest } from "../../interface/auth.ts";
@@ -78,6 +79,36 @@ const LoginPage: FC = () => {
           </Button>
         </Form.Item>
       </Form>
+
+      <div className="demo-logins">
+        <Typography.Text strong className="demo-logins-title">
+          Demo logins
+        </Typography.Text>
+        {DEMO_LOGINS.map((user) => (
+          <div key={user.email} className="demo-login">
+            <div className="demo-login-head">
+              <Typography.Text strong>{user.role}</Typography.Text>
+              <Typography.Text type="secondary" className="demo-login-note">
+                {user.note}
+              </Typography.Text>
+            </div>
+            <div className="demo-login-row">
+              <Typography.Text type="secondary" className="demo-login-label">
+                Email
+              </Typography.Text>
+              <Typography.Text copyable>{user.email}</Typography.Text>
+            </div>
+            <div className="demo-login-row">
+              <Typography.Text type="secondary" className="demo-login-label">
+                Password
+              </Typography.Text>
+              <Typography.Text type="danger" strong copyable>
+                {user.password}
+              </Typography.Text>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
